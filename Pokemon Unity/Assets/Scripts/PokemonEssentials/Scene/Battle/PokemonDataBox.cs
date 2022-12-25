@@ -246,7 +246,7 @@ namespace PokemonUnity
 			//IColor base_ = PokeBattle_SceneConstants.BOXTEXTBASECOLOR;
 			//IColor shadow = PokeBattle_SceneConstants.BOXTEXTSHADOWCOLOR;
 			string pokename = @battler.Name;
-			//pbSetSystemFont(this.bitmap);
+			//SetSystemFont(this.bitmap);
 			//IList<ITextPosition> textpos = new List<ITextPosition>() {
 			//	new TextPosition (pokename,@spritebaseX+8,6,false,base_,shadow)
 			//};
@@ -282,8 +282,8 @@ namespace PokemonUnity
 				gender.gameObject.SetActive(false);
 				gender.text = string.Empty;
 			}
-			//pbDrawTextPositions(this.bitmap,textpos);
-			//pbSetSmallFont(this.bitmap);
+			//DrawTextPositions(this.bitmap,textpos);
+			//SetSmallFont(this.bitmap);
 			//textpos = new List<ITextPosition>() {
 			//	new TextPosition (Game._INTL("Lv{1}",@battler.Level),@spritebaseX+202,8,true,base_,shadow)
 			//};
@@ -298,7 +298,7 @@ namespace PokemonUnity
 				maxHP.text = sliderHP.maxValue.ToString(); //Set text under hp to match slider maxHealth
 				currentHP.text = sliderHP.value.ToString(); //Set text under hp to match slider currentHealth
 			}
-			//pbDrawTextPositions(this.bitmap,textpos);
+			//DrawTextPositions(this.bitmap,textpos);
 			//IList<ITextPosition> imagepos = new List<ITextPosition>();
 			//ToDo: Uncomment below if UI is setup for generation features/gimmick
 			//if (@battler.IsShiny)
@@ -334,7 +334,7 @@ namespace PokemonUnity
 					spriteCaught?.gameObject.SetActive(true); //gameObject.transform.Find("Caught").gameObject.SetActive(true);
 				}
 			}
-			//pbDrawImagePositions(this.bitmap,imagepos);
+			//DrawImagePositions(this.bitmap,imagepos);
 			//switch (@battler.Status)
 			//{
 			//	case PokemonUnity.Status.SLEEP:
@@ -467,7 +467,7 @@ namespace PokemonUnity
 					{
 						if (@expflash == 0)
 						{
-							//(AudioHandler as IGameAudioPlay).pbSEPlay("expfull");
+							//(AudioHandler as IGameAudioPlay).SEPlay("expfull");
 							this.flash(spriteFillExp, new SeriColor(64, 200, 248), 8); //this.flash(new SeriColor(64, 200, 248), 8);
 							//spriteFillExp.color = new Color(64, 200, 248);
 							@expflash = 8;
@@ -656,13 +656,13 @@ namespace PokemonUnity
 			GameDebug.Log("Run: {0}", System.Reflection.MethodBase.GetCurrentMethod().Name);
 			//this.bitmap.clear();
 			//this.bitmap.blt(0, 0, @databox.bitmap, new Rect(0, 0, @databox.width, @databox.height));
-			//pbSetSystemFont(this.bitmap);
+			//SetSystemFont(this.bitmap);
 			IList<ITextPosition> textpos = new List<ITextPosition>();
 			IColor base_ = PokeBattle_SceneConstants.BOXTEXTBASECOLOR;
 			IColor shadow = PokeBattle_SceneConstants.BOXTEXTSHADOWCOLOR;
 			textpos.Add(new TextPosition(Game._INTL("Safari Balls"), 30, 8, false, base_, shadow));
 			textpos.Add(new TextPosition(Game._INTL("Left: {1}", (@battle as ISafariZone_Scene).ballCount), 30, 38, false, base_, shadow));
-			//pbDrawTextPositions(this.bitmap, textpos);
+			//DrawTextPositions(this.bitmap, textpos);
 		}
 				
 		public override void update()

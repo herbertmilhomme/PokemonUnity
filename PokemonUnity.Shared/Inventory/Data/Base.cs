@@ -94,42 +94,42 @@ namespace PokemonUnity.Inventory
 		{ 
 			get 
 			{
-				return pbIsLetter(Id);
+				return ItemIsLetter(Id);
 			} 
 		}
 		public bool IsPokeBall
 		{ 
 			get 
 			{
-				return pbIsPokeBall(Id);
+				return ItemIsPokeBall(Id);
 			} 
 		}
 		public bool IsBerry 
 		{ 
 			get 
 			{
-				return pbIsBerry(Id);
+				return ItemIsBerry(Id);
 			} 
 		}
 		public bool IsApricon 
 		{ 
 			get 
 			{
-				return pbIsApricon(Id);
+				return ItemIsApricon(Id);
 			}
 		}
 		public bool IsMegaStone
 		{
 			get
 			{
-				return pbIsMegaStone(Id);
+				return ItemIsMegaStone(Id);
 			}
 		}
 		public bool IsGem
 		{
 			get
 			{
-				return pbIsGem(Id);
+				return ItemIsGem(Id);
 			}
 		}
 
@@ -176,7 +176,7 @@ namespace PokemonUnity.Inventory
 		#endregion
 
 		#region Methods
-		public static bool pbIsPokeBall(Items item)
+		public static bool ItemIsPokeBall(Items item)
 		{
 			return item == Items.BEAST_BALL
 				|| item == Items.CHERISH_BALL
@@ -209,7 +209,7 @@ namespace PokemonUnity.Inventory
 				|| item == Items.TIMER_BALL
 				|| item == Items.ULTRA_BALL;
 		}
-		public static bool pbIsLetter(Items item)
+		public static bool ItemIsLetter(Items item)
 		{
 			return item == Items.AIR_MAIL
 				|| item == Items.BEAD_MAIL
@@ -248,7 +248,7 @@ namespace PokemonUnity.Inventory
 				|| item == Items.WAVE_MAIL
 				|| item == Items.WOOD_MAIL;
 		}
-		public static bool pbIsApricon(Items item)
+		public static bool ItemIsApricon(Items item)
 		{
 			return item == Items.BLACK_APRICORN
 				|| item == Items.BLUE_APRICORN
@@ -258,7 +258,7 @@ namespace PokemonUnity.Inventory
 				|| item == Items.WHITE_APRICORN
 				|| item == Items.YELLOW_APRICORN;
 		}
-		public static bool pbIsBerry(Items item)
+		public static bool ItemIsBerry(Items item)
 		{
 			return item == Items.AGUAV_BERRY
 				|| item == Items.APICOT_BERRY
@@ -328,7 +328,7 @@ namespace PokemonUnity.Inventory
 				|| item == Items.WIKI_BERRY
 				|| item == Items.YACHE_BERRY;
 		}
-		public static bool pbIsGem(Items item)
+		public static bool ItemIsGem(Items item)
 		{
 			return item == Items.FIRE_GEM
 				|| item == Items.WATER_GEM
@@ -349,7 +349,7 @@ namespace PokemonUnity.Inventory
 				|| item == Items.NORMAL_GEM
 				|| item == Items.FAIRY_GEM;
 		}
-		public static bool pbIsMegaStone(Items item)
+		public static bool ItemIsMegaStone(Items item)
 		{
 			return item == Items.ABOMASITE
 				|| item == Items.ABSOLITE

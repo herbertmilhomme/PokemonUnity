@@ -62,7 +62,7 @@ namespace PokemonUnity.Character
 		public const string COUNTER = "Counter({0})";
  
 		/// <summary>
-		/// This event can have a berry planted in it.Specifically, this text ensures that the event shows an appropriate berry tree graphic and a patch of watered(or dried out) soil beneath it.The script command pbBerryPlant, run by interacting with the event, is responsible for the actual planting and subsequent interactions with the plant(i.e.to water it and to pick the berries once fully grown).
+		/// This event can have a berry planted in it.Specifically, this text ensures that the event shows an appropriate berry tree graphic and a patch of watered(or dried out) soil beneath it.The script command BerryPlant, run by interacting with the event, is responsible for the actual planting and subsequent interactions with the plant(i.e.to water it and to pick the berries once fully grown).
 		/// </summary>
 		public const string BERRYPLANT = "BerryPlant";
    

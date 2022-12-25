@@ -768,7 +768,7 @@ namespace PokemonUnity.Legacy
 					else
 					{
 						//ToDo: Uncomment and add move to pokemon set
-						//selectedPokemon.pbLearnMove(move);
+						//selectedPokemon.LearnMove(move);
 
 						dialog.DrawDialogBox();
 						AudioClip mfx = Resources.Load<AudioClip>("Audio/mfx/GetAverage");

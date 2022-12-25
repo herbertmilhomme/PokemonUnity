@@ -68,9 +68,9 @@ namespace PokemonUnity
 			//@pic2 = addImage(0, 322, ""); // flashing "Press Enter" picture
 			//@pic2.moveOpacity(0, 0, 0);
 			@index = 0;
-			//data_system = pbLoadRxData("Data/System");
-			//pbBGMPlay(data_system.title_bgm);
-			//pbBGMPlay(title_bgm);
+			//data_system = LoadRxData("Data/System");
+			//BGMPlay(data_system.title_bgm);
+			//BGMPlay(title_bgm);
 			openPic();
 			return this;
 		}
@@ -177,13 +177,13 @@ namespace PokemonUnity
 			//onUpdate.clear();
 			ClearOnUpdate();
 			//  Play random cry
-			//IAudioObject cry = pbCryFile(1 + Core.Rand.Next(PBSpecies.maxValue));
-			//if (cry != null) pbSEPlay(cry, 80, 100);
+			//IAudioObject cry = CryFile(1 + Core.Rand.Next(PBSpecies.maxValue));
+			//if (cry != null) SEPlay(cry, 80, 100);
 			//Unity Custom Sound Script...
 			//  Fade out
 			//@pic.moveOpacity(15, 0, 0);
 			//@pic2.moveOpacity(15, 0, 0);
-			//pbBGMStop(1.0);
+			//BGMStop(1.0);
 			pictureWait();
 			//scene.dispose(); // Close the scene
 			(this as IDisposable).Dispose(); // Close the scene
@@ -192,7 +192,7 @@ namespace PokemonUnity
 			//IPokemonLoad sscreen = new PokemonLoad(sscene);
 			ILoadScene sscene = GameEvents.game.Scenes.Load;
 			ILoadScreen sscreen = GameEvents.game.Screens.Load.initialize(sscene);
-			sscreen.pbStartLoadScreen();
+			sscreen.StartLoadScreen();
 			//transition to load/new game scene
 			//Havent finished translating best way to register data between scenes yet
 		}
@@ -207,13 +207,13 @@ namespace PokemonUnity
 			//onUpdate.clear();
 			ClearOnUpdate();
 			//  Play random cry
-			//cry = pbCryFile(1 + Core.Rand.Next(PBSpecies.maxValue));
-			//IAudioObject cry = pbCryFile(1 + Core.Rand.Next(Kernal.PokemonData.Count));
-			//if (cry != null) pbSEPlay(cry, 80, 100);
+			//cry = CryFile(1 + Core.Rand.Next(PBSpecies.maxValue));
+			//IAudioObject cry = CryFile(1 + Core.Rand.Next(Kernal.PokemonData.Count));
+			//if (cry != null) SEPlay(cry, 80, 100);
 			//  Fade out
 			//@pic.moveOpacity(15, 0, 0);
 			//@pic2.moveOpacity(15, 0, 0);
-			//pbBGMStop(1.0);
+			//BGMStop(1.0);
 			pictureWait();
 			//scene.dispose(); // Close the scene
 			(this as IDisposable).Dispose(); // Close the scene
@@ -222,7 +222,7 @@ namespace PokemonUnity
 			//IPokemonLoad sscreen = new PokemonLoad(sscene);
 			ILoadScene sscene = GameEvents.game.Scenes.Load;
 			ILoadScreen sscreen = GameEvents.game.Screens.Load.initialize(sscene);
-			sscreen.pbStartDeleteScreen();
+			sscreen.StartDeleteScreen();
 			//transition to delete save scene
 		}
 

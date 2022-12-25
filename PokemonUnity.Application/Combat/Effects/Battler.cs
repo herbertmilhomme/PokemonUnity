@@ -235,9 +235,9 @@ namespace PokemonUnity.Combat
 				this.HyperBeam        = 0;
 				this.Illusion         = null;
 				//if self.hasWorkingAbility(:ILLUSION)
-				//  lastpoke=@battle.pbGetLastPokeInTeam(@index)
+				//  lastpoke=@battle.GetLastPokeInTeam(@index)
 				//  if lastpoke!=@pokemonIndex
-				//    this.Illusion     = @battle.pbParty(@index)[lastpoke]
+				//    this.Illusion     = @battle.Party(@index)[lastpoke]
 				//  end
 				//end
 				this.Imprison         = false;

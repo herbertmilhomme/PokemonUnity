@@ -526,10 +526,10 @@ namespace PokemonUnity
 			{
 				@timer -= 1;
 			}
-			//if (Input.trigger(Input.F5) && Game is IGameMessage m && m.pbCurrentEventCommentInput(1, "Cut Scene"))
+			//if (Input.trigger(Input.F5) && Game is IGameMessage m && m.CurrentEventCommentInput(1, "Cut Scene"))
 			//{
 			//	@event = @map_interpreter.get_character(0);
-			//	@map_interpreter.pbSetSelfSwitch(@event.id, "A", true);
+			//	@map_interpreter.SetSelfSwitch(@event.id, "A", true);
 			//	@map_interpreter.command_end();
 			//	@event.start();
 			//}

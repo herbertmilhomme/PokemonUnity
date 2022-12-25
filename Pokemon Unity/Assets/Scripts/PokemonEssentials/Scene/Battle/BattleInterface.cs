@@ -162,36 +162,36 @@ public class BattleInterface : MonoBehaviour
         int ret = -1;
         do //;loop
         {
-            //pbGraphicsUpdate();
-            //pbInputUpdate();
-            //pbFrameUpdate(cw);
+            //GraphicsUpdate();
+            //InputUpdate();
+            //FrameUpdate(cw);
             //  Update selected command
             //if (UnityEngine.Input.GetKeyDown(UnityEngine.KeyCode.LeftArrow) && (cw.index & 1) == 1)
             //{
-            //    //(AudioHandler as IGameAudioPlay).pbPlayCursorSE();
+            //    //(AudioHandler as IGameAudioPlay).PlayCursorSE();
             //    cw.index -= 1;
             //}
             //else if (UnityEngine.Input.GetKeyDown(UnityEngine.KeyCode.RightArrow) && (cw.index & 1) == 0)
             //{
-            //    //(AudioHandler as IGameAudioPlay).pbPlayCursorSE();
+            //    //(AudioHandler as IGameAudioPlay).PlayCursorSE();
             //    cw.index += 1;
             //}
             if (UnityEngine.Input.GetKeyDown(UnityEngine.KeyCode.UpArrow) && (cw.index > 0))
             {
                 Debug.Log("[CommandMenu] Going Up !");
-                //(AudioHandler as IGameAudioPlay).pbPlayCursorSE();
+                //(AudioHandler as IGameAudioPlay).PlayCursorSE();
                 cw.index--; //-= 2;
             }
             else if (UnityEngine.Input.GetKeyDown(UnityEngine.KeyCode.DownArrow) && (cw.index < 3))
             {
                 Debug.Log("[CommandMenu] Going Down !");
-                //(AudioHandler as IGameAudioPlay).pbPlayCursorSE();
+                //(AudioHandler as IGameAudioPlay).PlayCursorSE();
                 cw.index++; //+= 2;
             }
             if (UnityEngine.Input.GetKeyDown(UnityEngine.KeyCode.Space))   // Confirm choice
             {
                 Debug.Log("[CommandMenu] Select !");
-                //(AudioHandler as IGameAudioPlay).pbPlayDecisionSE();
+                //(AudioHandler as IGameAudioPlay).PlayDecisionSE();
                 ret = cw.index;
                 @lastcmd[index] = (PokemonUnity.Combat.MenuCommands)ret;
                 //return ret;
@@ -199,7 +199,7 @@ public class BattleInterface : MonoBehaviour
             }
             else if (UnityEngine.Input.GetKeyDown(UnityEngine.KeyCode.Escape) && index == 2 && @lastcmd[0] != (PokemonUnity.Combat.MenuCommands)2)  // Cancel
             {
-                //(AudioHandler as IGameAudioPlay).pbPlayDecisionSE();
+                //(AudioHandler as IGameAudioPlay).PlayDecisionSE();
                 //return -1;
                 result(-1, lastcmd); yield break;
             }

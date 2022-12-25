@@ -85,7 +85,7 @@ namespace PokemonUnity
 			//GameEntry.Setting.Save();
 			m_NeedRestart = true;
 		}
-		/*def pbDebugMenu
+		/*def DebugMenu
   viewport=Viewport.new(0,0,Graphics.width,Graphics.height)
   viewport.z=99999
   sprites={}
@@ -146,7 +146,7 @@ namespace PokemonUnity
   cmdwindow.x=0
   cmdwindow.y=0
   cmdwindow.visible=true
-  pbFadeInAndShow(sprites)
+  FadeInAndShow(sprites)
   ret=-1
   loop do
 	loop do
@@ -165,17 +165,17 @@ namespace PokemonUnity
 	break if ret==-1
 	cmd=commands.getCommand(ret)
 	if cmd=="switches"
-	  pbFadeOutIn(99999) { pbDebugScreen(0) }
+	  FadeOutIn(99999) { DebugScreen(0) }
 	elsif cmd=="variables"
-	  pbFadeOutIn(99999) { pbDebugScreen(1) }
+	  FadeOutIn(99999) { DebugScreen(1) }
 	elsif cmd=="refreshmap"
 	  $game_map.need_refresh = true
-	  Kernel.pbMessage(_INTL("The map will refresh."))
+	  Kernel.Message(_INTL("The map will refresh."))
 	elsif cmd=="warp"
-	  map=pbWarpToMap()
+	  map=WarpToMap()
 	  if map
-		pbFadeOutAndHide(sprites)
-		pbDisposeSpriteHash(sprites)
+		FadeOutAndHide(sprites)
+		DisposeSpriteHash(sprites)
 		viewport.dispose
 		if $scene.is_a?(Scene_Map)
 		  $game_temp.player_new_map_id=map[0]
@@ -185,7 +185,7 @@ namespace PokemonUnity
 		  $scene.transfer_player
 		  $game_map.refresh
 		else
-		  Kernel.pbCancelVehicles
+		  Kernel.CancelVehicles
 		  $MapFactory.setup(map[0])
 		  $game_player.moveto(map[1],map[2])
 		  $game_player.turn_down
@@ -199,23 +199,23 @@ namespace PokemonUnity
 	  for i in $Trainer.party
 		i.heal
 	  end
-	  Kernel.pbMessage(_INTL("Your Pokémon were healed."))
+	  Kernel.Message(_INTL("Your Pokémon were healed."))
 	elsif cmd=="additem"
-	  item=pbListScreen(_INTL("ADD ITEM"),ItemLister.new(0))
+	  item=ListScreen(_INTL("ADD ITEM"),ItemLister.new(0))
 	  if item && item>0
 		params=ChooseNumberParams.new
 		params.setRange(1,BAGMAXPERSLOT)
 		params.setInitialValue(1)
 		params.setCancelValue(0)
-		qty=Kernel.pbMessageChooseNumber(
+		qty=Kernel.MessageChooseNumber(
 		   _INTL("Choose the number of items."),params
 		)
 		if qty>0
 		  if qty==1
-			Kernel.pbReceiveItem(item)
+			Kernel.ReceiveItem(item)
 		  else
-			Kernel.pbMessage(_INTL("The item was added."))
-			$PokemonBag.pbStoreItem(item,qty)
+			Kernel.Message(_INTL("The item was added."))
+			$PokemonBag.StoreItem(item,qty)
 		  end
 		end
 	  end
@@ -224,7 +224,7 @@ namespace PokemonUnity
 	  params.setRange(1,BAGMAXPERSLOT)
 	  params.setInitialValue(1)
 	  params.setCancelValue(0)
-	  qty=Kernel.pbMessageChooseNumber(
+	  qty=Kernel.MessageChooseNumber(
 		 _INTL("Choose the number of items."),params
 	  )
 	  if qty>0
@@ -234,24 +234,24 @@ namespace PokemonUnity
 		end
 		itemconsts.sort!{|a,b| a<=>b}
 		for i in itemconsts
-		  $PokemonBag.pbStoreItem(i,qty)
+		  $PokemonBag.StoreItem(i,qty)
 		end
-		Kernel.pbMessage(_INTL("The Bag was filled with {1} of each item.",qty))
+		Kernel.Message(_INTL("The Bag was filled with {1} of each item.",qty))
 	  end
 	elsif cmd=="clearbag"
 	  $PokemonBag.clear
-	  Kernel.pbMessage(_INTL("The Bag was cleared."))
+	  Kernel.Message(_INTL("The Bag was cleared."))
 	elsif cmd=="addpokemon"
-	  species=pbChooseSpeciesOrdered(1)
+	  species=ChooseSpeciesOrdered(1)
 	  if species!=0
 		params=ChooseNumberParams.new
 		params.setRange(1,PBExperience::MAXLEVEL)
 		params.setInitialValue(5)
 		params.setCancelValue(0)
-		level=Kernel.pbMessageChooseNumber(
+		level=Kernel.MessageChooseNumber(
 		   _INTL("Set the Pokémon's level."),params)
 		if level>0
-		  pbAddPokemon(species,level)
+		  AddPokemon(species,level)
 		end
 	  end
 	elsif cmd=="fillboxes"
@@ -278,9 +278,9 @@ namespace PokemonUnity
 		end
 		added+=1
 	  end
-	  Kernel.pbMessage(_INTL("Boxes were filled with one Pokémon of each species."))
+	  Kernel.Message(_INTL("Boxes were filled with one Pokémon of each species."))
 	  if !completed
-		Kernel.pbMessage(_INTL("Note: The number of storage spaces ({1} boxes of 30) is less than the number of species.",STORAGEBOXES))
+		Kernel.Message(_INTL("Note: The number of storage spaces ({1} boxes of 30) is less than the number of species.",STORAGEBOXES))
 	  end
 	elsif cmd=="clearboxes"
 	  for i in 0...$PokemonStorage.maxBoxes
@@ -288,67 +288,67 @@ namespace PokemonUnity
 		  $PokemonStorage[i,j]=nil
 		end
 	  end
-	  Kernel.pbMessage(_INTL("The Boxes were cleared."))
+	  Kernel.Message(_INTL("The Boxes were cleared."))
 	elsif cmd=="usepc"
-	  pbPokeCenterPC
+	  PokeCenterPC
 	elsif cmd=="setplayer"
 	  limit=0
 	  for i in 0...8
-		meta=pbGetMetadata(0,MetadataPlayerA+i)
+		meta=GetMetadata(0,MetadataPlayerA+i)
 		if !meta
 		  limit=i
 		  break
 		end
 	  end
 	  if limit<=1
-		Kernel.pbMessage(_INTL("There is only one player defined."))
+		Kernel.Message(_INTL("There is only one player defined."))
 	  else
 		params=ChooseNumberParams.new
 		params.setRange(0,limit-1)
 		params.setDefaultValue($PokemonGlobal.playerID)
-		newid=Kernel.pbMessageChooseNumber(
+		newid=Kernel.MessageChooseNumber(
 		   _INTL("Choose the new player character."),params)
 		if newid!=$PokemonGlobal.playerID
-		  pbChangePlayer(newid)
-		  Kernel.pbMessage(_INTL("The player character was changed."))
+		  ChangePlayer(newid)
+		  Kernel.Message(_INTL("The player character was changed."))
 		end
 	  end
 	elsif cmd=="renameplayer"
-	  trname=pbEnterPlayerName("Your name?",0,7,$Trainer.name)
+	  trname=EnterPlayerName("Your name?",0,7,$Trainer.name)
 	  if trname==""
-		trainertype=pbGetPlayerTrainerType
-		gender=pbGetTrainerTypeGender(trainertype) 
-		trname=pbSuggestTrainerName(gender)
+		trainertype=GetPlayerTrainerType
+		gender=GetTrainerTypeGender(trainertype) 
+		trname=SuggestTrainerName(gender)
 	  end
 	  $Trainer.name=trname
-	  Kernel.pbMessage(_INTL("The player's name was changed to {1}.",$Trainer.name))
+	  Kernel.Message(_INTL("The player's name was changed to {1}.",$Trainer.name))
 	elsif cmd=="randomid"
 	  $Trainer.id=rand(256)
 	  $Trainer.id|=rand(256)<<8
 	  $Trainer.id|=rand(256)<<16
 	  $Trainer.id|=rand(256)<<24
-	  Kernel.pbMessage(_INTL("The player's ID was changed to {1} (2).",$Trainer.publicID,$Trainer.id))
+	  Kernel.Message(_INTL("The player's ID was changed to {1} (2).",$Trainer.publicID,$Trainer.id))
 	elsif cmd=="changeoutfit"
 	  oldoutfit=$Trainer.outfit
 	  params=ChooseNumberParams.new
 	  params.setRange(0,99)
 	  params.setDefaultValue(oldoutfit)
-	  $Trainer.outfit=Kernel.pbMessageChooseNumber(_INTL("Set the player's outfit."),params)
-	  Kernel.pbMessage(_INTL("Player's outfit was changed.")) if $Trainer.outfit!=oldoutfit
+	  $Trainer.outfit=Kernel.MessageChooseNumber(_INTL("Set the player's outfit."),params)
+	  Kernel.Message(_INTL("Player's outfit was changed.")) if $Trainer.outfit!=oldoutfit
 	elsif cmd=="setmoney"
 	  params=ChooseNumberParams.new
 	  params.setMaxDigits(6)
 	  params.setDefaultValue($Trainer.money)
-	  $Trainer.money=Kernel.pbMessageChooseNumber(
+	  $Trainer.money=Kernel.MessageChooseNumber(
 		 _INTL("Set the player's money."),params)
-	  Kernel.pbMessage(_INTL("You now have ${1}.",$Trainer.money))
+	  Kernel.Message(_INTL("You now have ${1}.",$Trainer.money))
 	elsif cmd=="setcoins"
 	  params=ChooseNumberParams.new
 	  params.setRange(0,MAXCOINS)
 	  params.setDefaultValue($PokemonGlobal.coins)
-	  $PokemonGlobal.coins=Kernel.pbMessageChooseNumber(
+	  $PokemonGlobal.coins=Kernel.MessageChooseNumber(
 		 _INTL("Set the player's Coin amount."),params)
-	  Kernel.pbMessage(_INTL("You now have {1} Coins.",$PokemonGlobal.coins))
+	  Kernel.Message(_INTL("You now have {1} Coins.",$PokemonGlobal.coins))
 	elsif cmd=="setbadges"
 	  badgecmd=0
 	  loop do
@@ -356,30 +356,30 @@ namespace PokemonUnity
 		for i in 0...32
 		  badgecmds.push(_INTL("{1} Badge {2}",$Trainer.badges[i] ? "[Y]" : "[  ]",i+1))
 		end
-		badgecmd=Kernel.pbShowCommands(nil,badgecmds,-1,badgecmd)
+		badgecmd=Kernel.ShowCommands(nil,badgecmds,-1,badgecmd)
 		break if badgecmd<0
 		$Trainer.badges[badgecmd]=!$Trainer.badges[badgecmd]
 	  end
 	elsif cmd=="demoparty"
-	  pbCreatePokemon
-	  Kernel.pbMessage(_INTL("Filled party with demo Pokémon."))
+	  CreatePokemon
+	  Kernel.Message(_INTL("Filled party with demo Pokémon."))
 	elsif cmd=="toggleshoes"
 	  $PokemonGlobal.runningShoes=!$PokemonGlobal.runningShoes
-	  Kernel.pbMessage(_INTL("Gave Running Shoes.")) if $PokemonGlobal.runningShoes
-	  Kernel.pbMessage(_INTL("Lost Running Shoes.")) if !$PokemonGlobal.runningShoes
+	  Kernel.Message(_INTL("Gave Running Shoes.")) if $PokemonGlobal.runningShoes
+	  Kernel.Message(_INTL("Lost Running Shoes.")) if !$PokemonGlobal.runningShoes
 	elsif cmd=="togglepokegear"
 	  $Trainer.pokegear=!$Trainer.pokegear
-	  Kernel.pbMessage(_INTL("Gave Pokégear.")) if $Trainer.pokegear
-	  Kernel.pbMessage(_INTL("Lost Pokégear.")) if !$Trainer.pokegear
+	  Kernel.Message(_INTL("Gave Pokégear.")) if $Trainer.pokegear
+	  Kernel.Message(_INTL("Lost Pokégear.")) if !$Trainer.pokegear
 	elsif cmd=="togglepokedex"
 	  $Trainer.pokedex=!$Trainer.pokedex
-	  Kernel.pbMessage(_INTL("Gave Pokédex.")) if $Trainer.pokedex
-	  Kernel.pbMessage(_INTL("Lost Pokédex.")) if !$Trainer.pokedex
+	  Kernel.Message(_INTL("Gave Pokédex.")) if $Trainer.pokedex
+	  Kernel.Message(_INTL("Lost Pokédex.")) if !$Trainer.pokedex
 	elsif cmd=="dexlists"
 	  dexescmd=0
 	  loop do
 		dexescmds=[]
-		d=pbDexNames
+		d=DexNames
 		for i in 0...d.length
 		  name=d[i]
 		  name=name[0] if name.is_a?(Array)
@@ -387,29 +387,29 @@ namespace PokemonUnity
 		  unlocked=$PokemonGlobal.pokedexUnlocked[dexindex]
 		  dexescmds.push(_INTL("{1} {2}",unlocked ? "[Y]" : "[  ]",name))
 		end
-		dexescmd=Kernel.pbShowCommands(nil,dexescmds,-1,dexescmd)
+		dexescmd=Kernel.ShowCommands(nil,dexescmds,-1,dexescmd)
 		break if dexescmd<0
 		dexindex=dexescmd
 		if $PokemonGlobal.pokedexUnlocked[dexindex]
-		  pbLockDex(dexindex)
+		  LockDex(dexindex)
 		else
-		  pbUnlockDex(dexindex)
+		  UnlockDex(dexindex)
 		end
 	  end
 	elsif cmd=="readyrematches"
 	  if !$PokemonGlobal.phoneNumbers || $PokemonGlobal.phoneNumbers.length==0
-		Kernel.pbMessage(_INTL("There are no trainers in the Phone."))
+		Kernel.Message(_INTL("There are no trainers in the Phone."))
 	  else
 		for i in $PokemonGlobal.phoneNumbers
 		  if i.length==8 # A trainer with an event
 			i[4]=2
-			pbSetReadyToBattle(i)
+			SetReadyToBattle(i)
 		  end
 		end
-		Kernel.pbMessage(_INTL("All trainers in the Phone are now ready to rebattle."))
+		Kernel.Message(_INTL("All trainers in the Phone are now ready to rebattle."))
 	  end
 	elsif cmd=="mysterygift"
-	  pbManageMysteryGifts
+	  ManageMysteryGifts
 	elsif cmd=="daycare"
 	  daycarecmd=0
 	  loop do
@@ -421,13 +421,13 @@ namespace PokemonUnity
 		   _INTL("Collect egg"),
 		   _INTL("Dispose egg")
 		]
-		daycarecmd=Kernel.pbShowCommands(nil,daycarecmds,-1,daycarecmd)
+		daycarecmd=Kernel.ShowCommands(nil,daycarecmds,-1,daycarecmd)
 		break if daycarecmd<0
 		case daycarecmd
 		when 0 # Summary
 		  if $PokemonGlobal.daycare
-			num=pbDayCareDeposited
-			Kernel.pbMessage(_INTL("{1} Pokémon are in the Day Care.",num))
+			num=DayCareDeposited
+			Kernel.Message(_INTL("{1} Pokémon are in the Day Care.",num))
 			if num>0
 			  txt=""
 			  for i in 0...num
@@ -439,77 +439,77 @@ namespace PokemonUnity
 				   i,pkmn.name,gender,pkmn.level,initlevel)
 				txt+="\n" if i<num-1
 			  end
-			  Kernel.pbMessage(txt)
+			  Kernel.Message(txt)
 			end
 			if $PokemonGlobal.daycareEgg==1
-			  Kernel.pbMessage(_INTL("An egg is waiting to be picked up."))
-			elsif pbDayCareDeposited==2
-			  if pbDayCareGetCompat==0
-				Kernel.pbMessage(_INTL("The deposited Pokémon can't breed."))
+			  Kernel.Message(_INTL("An egg is waiting to be picked up."))
+			elsif DayCareDeposited==2
+			  if DayCareGetCompat==0
+				Kernel.Message(_INTL("The deposited Pokémon can't breed."))
 			  else
-				Kernel.pbMessage(_INTL("The deposited Pokémon can breed."))
+				Kernel.Message(_INTL("The deposited Pokémon can breed."))
 			  end
 			end
 		  end
 		when 1 # Deposit Pokémon
-		  if pbEggGenerated?
-			Kernel.pbMessage(_INTL("Egg is available, can't deposit Pokémon."))
-		  elsif pbDayCareDeposited==2
-			Kernel.pbMessage(_INTL("Two Pokémon are deposited already."))
+		  if EggGenerated?
+			Kernel.Message(_INTL("Egg is available, can't deposit Pokémon."))
+		  elsif DayCareDeposited==2
+			Kernel.Message(_INTL("Two Pokémon are deposited already."))
 		  elsif $Trainer.party.length==0
-			Kernel.pbMessage(_INTL("Party is empty, can't desposit Pokémon."))
+			Kernel.Message(_INTL("Party is empty, can't desposit Pokémon."))
 		  else
-			pbChooseNonEggPokemon(1,3)
-			if pbGet(1)>=0
-			  pbDayCareDeposit(pbGet(1))
-			  Kernel.pbMessage(_INTL("Deposited {1}.",pbGet(3)))
+			ChooseNonEggPokemon(1,3)
+			if Get(1)>=0
+			  DayCareDeposit(Get(1))
+			  Kernel.Message(_INTL("Deposited {1}.",Get(3)))
 			end
 		  end
 		when 2 # Withdraw Pokémon
-		  if pbEggGenerated?
-			Kernel.pbMessage(_INTL("Egg is available, can't withdraw Pokémon."))
-		  elsif pbDayCareDeposited==0
-			Kernel.pbMessage(_INTL("No Pokémon are in the Day Care."))
+		  if EggGenerated?
+			Kernel.Message(_INTL("Egg is available, can't withdraw Pokémon."))
+		  elsif DayCareDeposited==0
+			Kernel.Message(_INTL("No Pokémon are in the Day Care."))
 		  elsif $Trainer.party.length>=6
-			Kernel.pbMessage(_INTL("Party is full, can't withdraw Pokémon."))
+			Kernel.Message(_INTL("Party is full, can't withdraw Pokémon."))
 		  else
-			pbDayCareChoose(_INTL("Which one do you want back?"),1)
-			if pbGet(1)>=0
-			  pbDayCareGetDeposited(pbGet(1),3,4)
-			  pbDayCareWithdraw(pbGet(1))
-			  Kernel.pbMessage(_INTL("Withdrew {1}.",pbGet(3)))
+			DayCareChoose(_INTL("Which one do you want back?"),1)
+			if Get(1)>=0
+			  DayCareGetDeposited(Get(1),3,4)
+			  DayCareWithdraw(Get(1))
+			  Kernel.Message(_INTL("Withdrew {1}.",Get(3)))
 			end
 		  end
 		when 3 # Generate egg
 		  if $PokemonGlobal.daycareEgg==1
-			Kernel.pbMessage(_INTL("An egg is already waiting."))
-		  elsif pbDayCareDeposited!=2
-			Kernel.pbMessage(_INTL("There aren't 2 Pokémon in the Day Care."))
-		  elsif pbDayCareGetCompat==0
-			Kernel.pbMessage(_INTL("The Pokémon in the Day Care can't breed."))
+			Kernel.Message(_INTL("An egg is already waiting."))
+		  elsif DayCareDeposited!=2
+			Kernel.Message(_INTL("There aren't 2 Pokémon in the Day Care."))
+		  elsif DayCareGetCompat==0
+			Kernel.Message(_INTL("The Pokémon in the Day Care can't breed."))
 		  else
 			$PokemonGlobal.daycareEgg=1
-			Kernel.pbMessage(_INTL("An egg is now waiting in the Day Care."))
+			Kernel.Message(_INTL("An egg is now waiting in the Day Care."))
 		  end
 		when 4 # Collect egg
 		  if $PokemonGlobal.daycareEgg!=1
-			Kernel.pbMessage(_INTL("There is no egg available."))
+			Kernel.Message(_INTL("There is no egg available."))
 		  elsif $Trainer.party.length>=6
-			Kernel.pbMessage(_INTL("Party is full, can't collect the egg."))
+			Kernel.Message(_INTL("Party is full, can't collect the egg."))
 		  else
-			pbDayCareGenerateEgg
+			DayCareGenerateEgg
 			$PokemonGlobal.daycareEgg=0
 			$PokemonGlobal.daycareEggSteps=0
-			Kernel.pbMessage(_INTL("Collected the {1} egg.",
+			Kernel.Message(_INTL("Collected the {1} egg.",
 			   PBSpecies.getName($Trainer.party[$Trainer.party.length-1].species)))
 		  end
 		when 5 # Dispose egg
 		  if $PokemonGlobal.daycareEgg!=1
-			Kernel.pbMessage(_INTL("There is no egg available."))
+			Kernel.Message(_INTL("There is no egg available."))
 		  else
 			$PokemonGlobal.daycareEgg=0
 			$PokemonGlobal.daycareEggSteps=0
-			Kernel.pbMessage(_INTL("Disposed of the egg."))
+			Kernel.Message(_INTL("Disposed of the egg."))
 		  end
 		end
 	  end
@@ -517,10 +517,10 @@ namespace PokemonUnity
 	  for pokemon in $Trainer.party
 		pokemon.eggsteps=1 if pokemon.isEgg?
 	  end
-	  Kernel.pbMessage(_INTL("All eggs on your party now require one step to hatch."))
+	  Kernel.Message(_INTL("All eggs on your party now require one step to hatch."))
 	elsif cmd=="roamerstatus"
 	  if RoamingSpecies.length==0
-		Kernel.pbMessage(_INTL("No roaming Pokémon defined."))
+		Kernel.Message(_INTL("No roaming Pokémon defined."))
 	  else
 		text="\\l[8]"
 		for i in 0...RoamingSpecies.length
@@ -553,37 +553,37 @@ namespace PokemonUnity
 		  end
 		  text+="\n" if i<RoamingSpecies.length-1
 		end
-		Kernel.pbMessage(text)
+		Kernel.Message(text)
 	  end
 	elsif cmd=="roam"
 	  if RoamingSpecies.length==0
-		Kernel.pbMessage(_INTL("No roaming Pokémon defined."))
+		Kernel.Message(_INTL("No roaming Pokémon defined."))
 	  else
-		pbRoamPokemon(true)
+		RoamPokemon(true)
 		$PokemonGlobal.roamedAlready=false
-		Kernel.pbMessage(_INTL("Pokémon have roamed."))
+		Kernel.Message(_INTL("Pokémon have roamed."))
 	  end
 	elsif cmd=="setencounters"
 	  encdata=load_data("Data/encounters.dat")
 	  oldencdata=Marshal.dump(encdata)
 	  mapedited=false
-	  map=pbDefaultMap()
+	  map=DefaultMap()
 	  loop do
-		map=pbListScreen(_INTL("SET ENCOUNTERS"),MapLister.new(map))
+		map=ListScreen(_INTL("SET ENCOUNTERS"),MapLister.new(map))
 		break if map<=0
-		mapedited=true if map==pbDefaultMap()
-		pbEncounterEditorMap(encdata,map)
+		mapedited=true if map==DefaultMap()
+		EncounterEditorMap(encdata,map)
 	  end
 	  save_data(encdata,"Data/encounters.dat")
-	  pbSaveEncounterData()
-	  pbClearData()
+	  SaveEncounterData()
+	  ClearData()
 	elsif cmd=="setmetadata"
-	  pbMetadataScreen(pbDefaultMap())
-	  pbClearData()
+	  MetadataScreen(DefaultMap())
+	  ClearData()
 	elsif cmd=="terraintags"
-	  pbFadeOutIn(99999) { pbTilesetScreen }
+	  FadeOutIn(99999) { TilesetScreen }
 	elsif cmd=="trainertypes"
-	  pbFadeOutIn(99999) { pbTrainerTypeEditor }
+	  FadeOutIn(99999) { TrainerTypeEditor }
 	elsif cmd=="resettrainers"
 	  if $game_map
 		for event in $game_map.events.values
@@ -593,94 +593,94 @@ namespace PokemonUnity
 		  end
 		end
 		$game_map.need_refresh=true
-		Kernel.pbMessage(_INTL("All Trainers on this map were reset."))
+		Kernel.Message(_INTL("All Trainers on this map were reset."))
 	  else
-		Kernel.pbMessage(_INTL("This command can't be used here."))
+		Kernel.Message(_INTL("This command can't be used here."))
 	  end
 	elsif cmd=="testwildbattle"
-	  species=pbChooseSpeciesOrdered(1)
+	  species=ChooseSpeciesOrdered(1)
 	  if species!=0
 		params=ChooseNumberParams.new
 		params.setRange(1,PBExperience::MAXLEVEL)
 		params.setInitialValue(5)
 		params.setCancelValue(0)
-		level=Kernel.pbMessageChooseNumber(
+		level=Kernel.MessageChooseNumber(
 		   _INTL("Set the Pokémon's level."),params)
 		if level>0
-		  pbWildBattle(species,level)
+		  WildBattle(species,level)
 		end
 	  end
 	elsif cmd=="testdoublewildbattle"
-	  Kernel.pbMessage(_INTL("Choose the first Pokémon."))
-	  species1=pbChooseSpeciesOrdered(1)
+	  Kernel.Message(_INTL("Choose the first Pokémon."))
+	  species1=ChooseSpeciesOrdered(1)
 	  if species1!=0
 		params=ChooseNumberParams.new
 		params.setRange(1,PBExperience::MAXLEVEL)
 		params.setInitialValue(5)
 		params.setCancelValue(0)
-		level1=Kernel.pbMessageChooseNumber(
+		level1=Kernel.MessageChooseNumber(
 		   _INTL("Set the first Pokémon's level."),params)
 		if level1>0
-		  Kernel.pbMessage(_INTL("Choose the second Pokémon."))
-		  species2=pbChooseSpeciesOrdered(1)
+		  Kernel.Message(_INTL("Choose the second Pokémon."))
+		  species2=ChooseSpeciesOrdered(1)
 		  if species2!=0
 			params=ChooseNumberParams.new
 			params.setRange(1,PBExperience::MAXLEVEL)
 			params.setInitialValue(5)
 			params.setCancelValue(0)
-			level2=Kernel.pbMessageChooseNumber(
+			level2=Kernel.MessageChooseNumber(
 			   _INTL("Set the second Pokémon's level."),params)
 			if level2>0
-			  pbDoubleWildBattle(species1,level1,species2,level2)
+			  DoubleWildBattle(species1,level1,species2,level2)
 			end
 		  end
 		end
 	  end
 	elsif cmd=="testtrainerbattle"
-	  battle=pbListScreen(_INTL("SINGLE TRAINER"),TrainerBattleLister.new(0,false))
+	  battle=ListScreen(_INTL("SINGLE TRAINER"),TrainerBattleLister.new(0,false))
 	  if battle
 		trainerdata=battle[1]
-		pbTrainerBattle(trainerdata[0],trainerdata[1],"...",false,trainerdata[4],true)
+		TrainerBattle(trainerdata[0],trainerdata[1],"...",false,trainerdata[4],true)
 	  end
 	elsif cmd=="testdoubletrainerbattle"
-	  battle1=pbListScreen(_INTL("DOUBLE TRAINER 1"),TrainerBattleLister.new(0,false))
+	  battle1=ListScreen(_INTL("DOUBLE TRAINER 1"),TrainerBattleLister.new(0,false))
 	  if battle1
-		battle2=pbListScreen(_INTL("DOUBLE TRAINER 2"),TrainerBattleLister.new(0,false))
+		battle2=ListScreen(_INTL("DOUBLE TRAINER 2"),TrainerBattleLister.new(0,false))
 		if battle2
 		  trainerdata1=battle1[1]
 		  trainerdata2=battle2[1]
-		  pbDoubleTrainerBattle(trainerdata1[0],trainerdata1[1],trainerdata1[4],"...",
+		  DoubleTrainerBattle(trainerdata1[0],trainerdata1[1],trainerdata1[4],"...",
 								trainerdata2[0],trainerdata2[1],trainerdata2[4],"...",
 								true)
 		end
 	  end
 	elsif cmd=="relicstone"
-	  pbRelicStone()
+	  RelicStone()
 	elsif cmd=="purifychamber"
-	  pbPurifyChamber()
+	  PurifyChamber()
 	elsif cmd=="extracttext"
-	  pbExtractText
+	  ExtractText
 	elsif cmd=="compiletext"
-	  pbCompileTextUI
+	  CompileTextUI
 	elsif cmd=="compiledata"
-	  msgwindow=Kernel.pbCreateMessageWindow
-	  pbCompileAllData(true) {|msg| Kernel.pbMessageDisplay(msgwindow,msg,false) }
-	  Kernel.pbMessageDisplay(msgwindow,_INTL("All game data was compiled."))
-	  Kernel.pbDisposeMessageWindow(msgwindow)
+	  msgwindow=Kernel.CreateMessageWindow
+	  CompileAllData(true) {|msg| Kernel.MessageDisplay(msgwindow,msg,false) }
+	  Kernel.MessageDisplay(msgwindow,_INTL("All game data was compiled."))
+	  Kernel.DisposeMessageWindow(msgwindow)
 	elsif cmd=="mapconnections"
-	  pbFadeOutIn(99999) { pbEditorScreen }
+	  FadeOutIn(99999) { EditorScreen }
 	elsif cmd=="animeditor"
-	  pbFadeOutIn(99999) { pbAnimationEditor }
+	  FadeOutIn(99999) { AnimationEditor }
 	elsif cmd=="debugconsole"
 	  Console::setup_console
 	elsif cmd=="togglelogging"
 	  $INTERNAL=!$INTERNAL
-	  Kernel.pbMessage(_INTL("Debug logs for battles will be made in the Data folder.")) if $INTERNAL
-	  Kernel.pbMessage(_INTL("Debug logs for battles will not be made.")) if !$INTERNAL
+	  Kernel.Message(_INTL("Debug logs for battles will be made in the Data folder.")) if $INTERNAL
+	  Kernel.Message(_INTL("Debug logs for battles will not be made.")) if !$INTERNAL
 	end
   end
-  pbFadeOutAndHide(sprites)
-  pbDisposeSpriteHash(sprites)
+  FadeOutAndHide(sprites)
+  DisposeSpriteHash(sprites)
   viewport.dispose
 end*/
 	}

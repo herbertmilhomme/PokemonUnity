@@ -32,7 +32,7 @@ namespace PokemonUnity.Combat
   {
     private int pickupUse;
 
-    public int pbGetMoveScore(IBattleMove move, IBattler attacker, IBattler opponent, int skill = 100)
+    public int GetMoveScore(IBattleMove move, IBattler attacker, IBattler opponent, int skill = 100)
     {
       if (skill < 1)
         skill = 1;
@@ -40,9 +40,9 @@ namespace PokemonUnity.Combat
       if (move.Type == Types.SHADOW)
         a1 += 20f;
       if (!opponent.IsNotNullOrNone())
-        opponent = attacker.pbOppositeOpposing;
+        opponent = attacker.OppositeOpposing;
       if (opponent.IsNotNullOrNone() && opponent.isFainted())
-        opponent = opponent.pbPartner;
+        opponent = opponent.Partner;
       int num1 = 0;
       IBattlerEffect battlerEffect1 = opponent is IBattlerEffect ? opponent as IBattlerEffect : (IBattlerEffect) null;
       IBattlerEffect battlerEffect2 = attacker is IBattlerEffect ? attacker as IBattlerEffect : (IBattlerEffect) null;
@@ -51,7 +51,7 @@ namespace PokemonUnity.Combat
       switch (move.Effect)
       {
         case PokemonUnity.Attack.Data.Effects.x002:
-          if (battlerEffect1 != null && battlerEffect1.pbCanSleep(attacker, false))
+          if (battlerEffect1 != null && battlerEffect1.CanSleep(attacker, false))
           {
             a1 += 30f;
             if (skill >= 32 && opponent.effects.Yawn > 0)
@@ -79,7 +79,7 @@ namespace PokemonUnity.Combat
         case PokemonUnity.Attack.Data.Effects.x003:
         case PokemonUnity.Attack.Data.Effects.x022:
         case PokemonUnity.Attack.Data.Effects.x04E:
-          if (battlerEffect1 != null && battlerEffect1.pbCanPoison(attacker, false))
+          if (battlerEffect1 != null && battlerEffect1.CanPoison(attacker, false))
           {
             a1 += 30f;
             if (skill >= 32)
@@ -93,9 +93,9 @@ namespace PokemonUnity.Combat
             }
             if (skill >= 48)
             {
-              if (this.pbRoughStat(opponent, Stats.DEFENSE, skill) > 100)
+              if (this.RoughStat(opponent, Stats.DEFENSE, skill) > 100)
                 a1 += 10f;
-              if (this.pbRoughStat(opponent, Stats.SPDEF, skill) > 100)
+              if (this.RoughStat(opponent, Stats.SPDEF, skill) > 100)
                 a1 += 10f;
               if (opponent.hasWorkingAbility(Abilities.GUTS))
                 a1 -= 40f;
@@ -113,7 +113,7 @@ namespace PokemonUnity.Combat
         case PokemonUnity.Attack.Data.Effects.x005:
         case PokemonUnity.Attack.Data.Effects.x112:
         case PokemonUnity.Attack.Data.Effects.x14D:
-          if (battlerEffect1 != null && battlerEffect1.pbCanBurn(attacker, false))
+          if (battlerEffect1 != null && battlerEffect1.CanBurn(attacker, false))
           {
             a1 += 30f;
             if (skill >= 48)
@@ -136,7 +136,7 @@ namespace PokemonUnity.Combat
         case PokemonUnity.Attack.Data.Effects.x006:
         case PokemonUnity.Attack.Data.Effects.x105:
         case PokemonUnity.Attack.Data.Effects.x113:
-          if (battlerEffect1 != null && battlerEffect1.pbCanFreeze(attacker, false))
+          if (battlerEffect1 != null && battlerEffect1.CanFreeze(attacker, false))
           {
             a1 += 30f;
             if (skill >= 48 && opponent.hasWorkingAbility(Abilities.MARVEL_SCALE))
@@ -153,13 +153,13 @@ namespace PokemonUnity.Combat
         case PokemonUnity.Attack.Data.Effects.x099:
         case PokemonUnity.Attack.Data.Effects.x114:
         case PokemonUnity.Attack.Data.Effects.x14C:
-          if (battlerEffect1 != null && battlerEffect1.pbCanParalyze(attacker, false))
+          if (battlerEffect1 != null && battlerEffect1.CanParalyze(attacker, false))
           {
             a1 += 30f;
             if (skill >= 32)
             {
-              int num2 = this.pbRoughStat(attacker, Stats.SPEED, skill);
-              int num3 = this.pbRoughStat(opponent, Stats.SPEED, skill);
+              int num2 = this.RoughStat(attacker, Stats.SPEED, skill);
+              int num3 = this.RoughStat(opponent, Stats.SPEED, skill);
               if (num2 < num3)
                 a1 += 30f;
               else if (num2 > num3)
@@ -181,9 +181,9 @@ namespace PokemonUnity.Combat
             a1 -= 90f;
           break;
         case PokemonUnity.Attack.Data.Effects.x008:
-          int activePokemonCount1 = attacker.pbNonActivePokemonCount;
-          int activePokemonCount2 = attacker.pbOppositeOpposing.pbNonActivePokemonCount;
-          if (this.pbCheckGlobalAbility(Abilities.DAMP).IsNotNullOrNone())
+          int activePokemonCount1 = attacker.NonActivePokemonCount;
+          int activePokemonCount2 = attacker.OppositeOpposing.NonActivePokemonCount;
+          if (this.CheckGlobalAbility(Abilities.DAMP).IsNotNullOrNone())
           {
             a1 -= 100f;
             break;
@@ -225,7 +225,7 @@ namespace PokemonUnity.Combat
         case PokemonUnity.Attack.Data.Effects.x00B:
           if (move.basedamage == 0)
           {
-            if (battlerEffect2 != null && battlerEffect2.pbTooHigh(Stats.ATTACK))
+            if (battlerEffect2 != null && battlerEffect2.TooHigh(Stats.ATTACK))
             {
               a1 -= 90f;
               break;
@@ -236,7 +236,7 @@ namespace PokemonUnity.Combat
               bool flag = false;
               foreach (IBattleMove move2 in attacker.moves)
               {
-                if (move2.id != Moves.NONE && move2.basedamage > 0 && move2.pbIsPhysical(move2.Type))
+                if (move2.id != Moves.NONE && move2.basedamage > 0 && move2.IsPhysical(move2.Type))
                   flag = true;
               }
               if (flag)
@@ -253,7 +253,7 @@ namespace PokemonUnity.Combat
             bool flag = false;
             foreach (IBattleMove move3 in attacker.moves)
             {
-              if (move3.id != Moves.NONE && move3.basedamage > 0 && move3.pbIsPhysical(move3.Type))
+              if (move3.id != Moves.NONE && move3.basedamage > 0 && move3.IsPhysical(move3.Type))
                 flag = true;
             }
             if (flag)
@@ -265,7 +265,7 @@ namespace PokemonUnity.Combat
         case PokemonUnity.Attack.Data.Effects.x09D:
           if (move.basedamage == 0)
           {
-            if (battlerEffect2 != null && battlerEffect2.pbTooHigh(Stats.DEFENSE))
+            if (battlerEffect2 != null && battlerEffect2.TooHigh(Stats.DEFENSE))
             {
               a1 -= 90f;
               break;
@@ -279,7 +279,7 @@ namespace PokemonUnity.Combat
         case PokemonUnity.Attack.Data.Effects.x011:
           if (move.basedamage == 0)
           {
-            if (battlerEffect2 != null && battlerEffect2.pbTooHigh(Stats.EVASION))
+            if (battlerEffect2 != null && battlerEffect2.TooHigh(Stats.EVASION))
             {
               a1 -= 90f;
               break;
@@ -293,7 +293,7 @@ namespace PokemonUnity.Combat
         case PokemonUnity.Attack.Data.Effects.x014:
           if (move.basedamage == 0)
           {
-            if (battlerEffect1 != null && !battlerEffect1.pbCanReduceStatStage(Stats.DEFENSE, attacker))
+            if (battlerEffect1 != null && !battlerEffect1.CanReduceStatStage(Stats.DEFENSE, attacker))
             {
               a1 -= 90f;
               break;
@@ -307,7 +307,7 @@ namespace PokemonUnity.Combat
         case PokemonUnity.Attack.Data.Effects.x015:
           if (move.basedamage == 0)
           {
-            if (battlerEffect1 != null && !battlerEffect1.pbCanReduceStatStage(Stats.SPEED, attacker))
+            if (battlerEffect1 != null && !battlerEffect1.CanReduceStatStage(Stats.SPEED, attacker))
             {
               a1 -= 90f;
               break;
@@ -315,8 +315,8 @@ namespace PokemonUnity.Combat
             a1 += (float) (opponent.stages[3] * 10);
             if (skill >= 48)
             {
-              int num4 = this.pbRoughStat(attacker, Stats.SPEED, skill);
-              int num5 = this.pbRoughStat(opponent, Stats.SPEED, skill);
+              int num4 = this.RoughStat(attacker, Stats.SPEED, skill);
+              int num5 = this.RoughStat(opponent, Stats.SPEED, skill);
               if (num4 < num5 && num4 * 2 > num5)
                 a1 += 30f;
             }
@@ -328,7 +328,7 @@ namespace PokemonUnity.Combat
         case PokemonUnity.Attack.Data.Effects.x018:
           if (move.basedamage == 0)
           {
-            if (battlerEffect1 != null && !battlerEffect1.pbCanReduceStatStage(Stats.ACCURACY, attacker))
+            if (battlerEffect1 != null && !battlerEffect1.CanReduceStatStage(Stats.ACCURACY, attacker))
             {
               a1 -= 90f;
               break;
@@ -342,7 +342,7 @@ namespace PokemonUnity.Combat
         case PokemonUnity.Attack.Data.Effects.x019:
           if (move.basedamage == 0)
           {
-            if (battlerEffect1 != null && !battlerEffect1.pbCanReduceStatStage(Stats.EVASION, attacker))
+            if (battlerEffect1 != null && !battlerEffect1.CanReduceStatStage(Stats.EVASION, attacker))
             {
               a1 -= 90f;
               break;
@@ -360,7 +360,7 @@ namespace PokemonUnity.Combat
             for (int i = 0; i < 4; ++i)
             {
               IBattler battler = this.battlers[i];
-              num6 = !attacker.pbIsOpposing(i) ? num6 - battler.stages[1] - battler.stages[2] - battler.stages[3] - battler.stages[4] - battler.stages[5] - battler.stages[7] - battler.stages[6] : num6 + battler.stages[1] + battler.stages[2] + battler.stages[3] + battler.stages[4] + battler.stages[5] + battler.stages[7] + battler.stages[6];
+              num6 = !attacker.IsOpposing(i) ? num6 - battler.stages[1] - battler.stages[2] - battler.stages[3] - battler.stages[4] - battler.stages[5] - battler.stages[7] - battler.stages[6] : num6 + battler.stages[1] + battler.stages[2] + battler.stages[3] + battler.stages[4] + battler.stages[5] + battler.stages[7] + battler.stages[6];
             }
             a1 += (float) (num6 * 10);
             break;
@@ -385,11 +385,11 @@ namespace PokemonUnity.Combat
           }
           else
           {
-            IPokemon[] pokemonArray = this.pbParty(opponent.Index);
+            IPokemon[] pokemonArray = this.Party(opponent.Index);
             int num7 = 0;
             for (int pkmnidxTo = 0; pkmnidxTo < pokemonArray.Length; ++pkmnidxTo)
             {
-              if (this.pbCanSwitchLax(opponent.Index, pkmnidxTo, false))
+              if (this.CanSwitchLax(opponent.Index, pkmnidxTo, false))
                 ++num7;
             }
             if (num7 == 0)
@@ -397,11 +397,11 @@ namespace PokemonUnity.Combat
           }
           if ((double) a1 > 20.0)
           {
-            if (opponent.pbOwnSide.Spikes > (byte) 0)
+            if (opponent.OwnSide.Spikes > (byte) 0)
               a1 += 50f;
-            if (opponent.pbOwnSide.ToxicSpikes > (byte) 0)
+            if (opponent.OwnSide.ToxicSpikes > (byte) 0)
               a1 += 50f;
-            if (opponent.pbOwnSide.StealthRock)
+            if (opponent.OwnSide.StealthRock)
               a1 += 50f;
             break;
           }
@@ -415,7 +415,7 @@ namespace PokemonUnity.Combat
           List<Types> typesList1 = new List<Types>();
           foreach (IBattleMove move4 in attacker.moves)
           {
-            if (move4.id != move.id && !attacker.pbHasType(move4.Type))
+            if (move4.id != move.id && !attacker.HasType(move4.Type))
             {
               if (!typesList1.Contains(move4.Type))
                 typesList1.Add(move4.Type);
@@ -442,7 +442,7 @@ namespace PokemonUnity.Combat
           a1 = a1 + 50f - (float) (attacker.HP * 100 / attacker.TotalHP);
           break;
         case PokemonUnity.Attack.Data.Effects.x024:
-          if (attacker.pbOwnSide.LightScreen > (byte) 0)
+          if (attacker.OwnSide.LightScreen > (byte) 0)
           {
             a1 -= 90f;
             break;
@@ -456,7 +456,7 @@ namespace PokemonUnity.Combat
           }
           break;
         case PokemonUnity.Attack.Data.Effects.x026:
-          if (attacker.HP == attacker.TotalHP || (battlerEffect2 != null ? (battlerEffect2.pbCanSleep(attacker, false, ignorestatus: true) ? 1 : 0) : 0) == 0)
+          if (attacker.HP == attacker.TotalHP || (battlerEffect2 != null ? (battlerEffect2.CanSleep(attacker, false, ignorestatus: true) ? 1 : 0) : 0) == 0)
           {
             a1 -= 90f;
             break;
@@ -495,7 +495,7 @@ namespace PokemonUnity.Combat
           a1 += (float) (10 * (attacker.stages[6] - opponent.stages[7]));
           break;
         case PokemonUnity.Attack.Data.Effects.x02F:
-          if (attacker.pbOwnSide.Mist > (byte) 0)
+          if (attacker.OwnSide.Mist > (byte) 0)
           {
             a1 -= 80f;
             break;
@@ -521,7 +521,7 @@ namespace PokemonUnity.Combat
         case PokemonUnity.Attack.Data.Effects.x033:
           if (move.basedamage == 0)
           {
-            if (battlerEffect2 != null && battlerEffect2.pbTooHigh(Stats.ATTACK))
+            if (battlerEffect2 != null && battlerEffect2.TooHigh(Stats.ATTACK))
             {
               a1 -= 90f;
               break;
@@ -534,7 +534,7 @@ namespace PokemonUnity.Combat
               bool flag = false;
               foreach (IBattleMove move5 in attacker.moves)
               {
-                if (move5.id != Moves.NONE && move5.basedamage > 0 && move5.pbIsPhysical(move5.Type))
+                if (move5.id != Moves.NONE && move5.basedamage > 0 && move5.IsPhysical(move5.Type))
                   flag = true;
               }
               if (flag)
@@ -553,7 +553,7 @@ namespace PokemonUnity.Combat
             bool flag = false;
             foreach (IBattleMove move6 in attacker.moves)
             {
-              if (move6.id != Moves.NONE && move6.basedamage > 0 && move6.pbIsPhysical(move6.Type))
+              if (move6.id != Moves.NONE && move6.basedamage > 0 && move6.IsPhysical(move6.Type))
                 flag = true;
             }
             if (flag)
@@ -563,7 +563,7 @@ namespace PokemonUnity.Combat
         case PokemonUnity.Attack.Data.Effects.x034:
           if (move.basedamage == 0)
           {
-            if (battlerEffect2 != null && battlerEffect2.pbTooHigh(Stats.DEFENSE))
+            if (battlerEffect2 != null && battlerEffect2.TooHigh(Stats.DEFENSE))
             {
               a1 -= 90f;
               break;
@@ -582,7 +582,7 @@ namespace PokemonUnity.Combat
         case PokemonUnity.Attack.Data.Effects.x11D:
           if (move.basedamage == 0)
           {
-            if (battlerEffect2 != null && battlerEffect2.pbTooHigh(Stats.SPEED))
+            if (battlerEffect2 != null && battlerEffect2.TooHigh(Stats.SPEED))
             {
               a1 -= 90f;
               break;
@@ -592,8 +592,8 @@ namespace PokemonUnity.Combat
             a1 -= (float) (attacker.stages[3] * 10);
             if (skill >= 48)
             {
-              int num8 = this.pbRoughStat(attacker, Stats.SPEED, skill);
-              int num9 = this.pbRoughStat(opponent, Stats.SPEED, skill);
+              int num8 = this.RoughStat(attacker, Stats.SPEED, skill);
+              int num9 = this.RoughStat(opponent, Stats.SPEED, skill);
               if (num8 < num9 && num8 * 2 > num9)
                 a1 += 30f;
             }
@@ -607,7 +607,7 @@ namespace PokemonUnity.Combat
         case PokemonUnity.Attack.Data.Effects.x036:
           if (move.basedamage == 0)
           {
-            if (battlerEffect2 != null && battlerEffect2.pbTooHigh(Stats.SPATK))
+            if (battlerEffect2 != null && battlerEffect2.TooHigh(Stats.SPATK))
             {
               a1 -= 90f;
               break;
@@ -620,7 +620,7 @@ namespace PokemonUnity.Combat
               bool flag = false;
               foreach (IBattleMove move7 in attacker.moves)
               {
-                if (move7.id != Moves.NONE && move7.basedamage > 0 && move7.pbIsSpecial(move7.Type))
+                if (move7.id != Moves.NONE && move7.basedamage > 0 && move7.IsSpecial(move7.Type))
                   flag = true;
               }
               if (flag)
@@ -639,7 +639,7 @@ namespace PokemonUnity.Combat
             bool flag = false;
             foreach (IBattleMove move8 in attacker.moves)
             {
-              if (move8.id != Moves.NONE && move8.basedamage > 0 && move8.pbIsSpecial(move8.Type))
+              if (move8.id != Moves.NONE && move8.basedamage > 0 && move8.IsSpecial(move8.Type))
                 flag = true;
             }
             if (flag)
@@ -649,7 +649,7 @@ namespace PokemonUnity.Combat
         case PokemonUnity.Attack.Data.Effects.x037:
           if (move.basedamage == 0)
           {
-            if (battlerEffect2 != null && battlerEffect2.pbTooHigh(Stats.SPDEF))
+            if (battlerEffect2 != null && battlerEffect2.TooHigh(Stats.SPDEF))
             {
               a1 -= 90f;
               break;
@@ -670,7 +670,7 @@ namespace PokemonUnity.Combat
         case PokemonUnity.Attack.Data.Effects.x03B:
           if (move.basedamage == 0)
           {
-            if (battlerEffect1 != null && !battlerEffect1.pbCanReduceStatStage(Stats.ATTACK, attacker))
+            if (battlerEffect1 != null && !battlerEffect1.CanReduceStatStage(Stats.ATTACK, attacker))
             {
               a1 -= 90f;
               break;
@@ -683,7 +683,7 @@ namespace PokemonUnity.Combat
               bool flag = false;
               foreach (IBattleMove move9 in opponent.moves)
               {
-                if (move9.id != Moves.NONE && move9.basedamage > 0 && move9.pbIsPhysical(move9.Type))
+                if (move9.id != Moves.NONE && move9.basedamage > 0 && move9.IsPhysical(move9.Type))
                   flag = true;
               }
               if (flag)
@@ -702,7 +702,7 @@ namespace PokemonUnity.Combat
             bool flag = false;
             foreach (IBattleMove move10 in opponent.moves)
             {
-              if (move10.id != Moves.NONE && move10.basedamage > 0 && move10.pbIsPhysical(move10.Type))
+              if (move10.id != Moves.NONE && move10.basedamage > 0 && move10.IsPhysical(move10.Type))
                 flag = true;
             }
             if (flag)
@@ -712,7 +712,7 @@ namespace PokemonUnity.Combat
         case PokemonUnity.Attack.Data.Effects.x03C:
           if (move.basedamage == 0)
           {
-            if (battlerEffect1 != null && !battlerEffect1.pbCanReduceStatStage(Stats.DEFENSE, attacker))
+            if (battlerEffect1 != null && !battlerEffect1.CanReduceStatStage(Stats.DEFENSE, attacker))
             {
               a1 -= 90f;
               break;
@@ -730,7 +730,7 @@ namespace PokemonUnity.Combat
         case PokemonUnity.Attack.Data.Effects.x03D:
           if (move.basedamage == 0)
           {
-            if (battlerEffect1 != null && !battlerEffect1.pbCanReduceStatStage(Stats.SPEED, attacker))
+            if (battlerEffect1 != null && !battlerEffect1.CanReduceStatStage(Stats.SPEED, attacker))
             {
               a1 -= 90f;
               break;
@@ -740,8 +740,8 @@ namespace PokemonUnity.Combat
             a1 += (float) (opponent.stages[3] * 20);
             if (skill >= 48)
             {
-              int num10 = this.pbRoughStat(attacker, Stats.SPEED, skill);
-              int num11 = this.pbRoughStat(opponent, Stats.SPEED, skill);
+              int num10 = this.RoughStat(attacker, Stats.SPEED, skill);
+              int num11 = this.RoughStat(opponent, Stats.SPEED, skill);
               if (num10 < num11 && num10 * 2 > num11)
                 a1 += 30f;
             }
@@ -753,7 +753,7 @@ namespace PokemonUnity.Combat
             a1 += 30f;
           break;
         case PokemonUnity.Attack.Data.Effects.x03E:
-          if ((battlerEffect1 != null ? (battlerEffect1.pbCanReduceStatStage(Stats.SPATK, attacker) ? 1 : 0) : 0) == 0)
+          if ((battlerEffect1 != null ? (battlerEffect1.CanReduceStatStage(Stats.SPATK, attacker) ? 1 : 0) : 0) == 0)
           {
             a1 -= 90f;
             break;
@@ -765,7 +765,7 @@ namespace PokemonUnity.Combat
         case PokemonUnity.Attack.Data.Effects.x03F:
           if (move.basedamage == 0)
           {
-            if (battlerEffect1 != null && !battlerEffect1.pbCanReduceStatStage(Stats.SPDEF, attacker))
+            if (battlerEffect1 != null && !battlerEffect1.CanReduceStatStage(Stats.SPDEF, attacker))
             {
               a1 -= 90f;
               break;
@@ -781,7 +781,7 @@ namespace PokemonUnity.Combat
             a1 += 20f;
           break;
         case PokemonUnity.Attack.Data.Effects.x042:
-          if (attacker.pbOwnSide.Reflect > (byte) 0)
+          if (attacker.OwnSide.Reflect > (byte) 0)
           {
             a1 -= 90f;
             break;
@@ -790,7 +790,7 @@ namespace PokemonUnity.Combat
         case PokemonUnity.Attack.Data.Effects.x048:
           if (move.basedamage == 0)
           {
-            if (battlerEffect1 != null && !battlerEffect1.pbCanReduceStatStage(Stats.SPATK, attacker))
+            if (battlerEffect1 != null && !battlerEffect1.CanReduceStatStage(Stats.SPATK, attacker))
             {
               a1 -= 90f;
               break;
@@ -801,7 +801,7 @@ namespace PokemonUnity.Combat
               bool flag = false;
               foreach (IBattleMove move11 in opponent.moves)
               {
-                if (move11.id != Moves.NONE && move11.basedamage > 0 && move11.pbIsSpecial(move11.Type))
+                if (move11.id != Moves.NONE && move11.basedamage > 0 && move11.IsSpecial(move11.Type))
                   flag = true;
               }
               if (flag)
@@ -818,7 +818,7 @@ namespace PokemonUnity.Combat
             bool flag = false;
             foreach (IBattleMove move12 in opponent.moves)
             {
-              if (move12.id != Moves.NONE && move12.basedamage > 0 && move12.pbIsSpecial(move12.Type))
+              if (move12.id != Moves.NONE && move12.basedamage > 0 && move12.IsSpecial(move12.Type))
                 flag = true;
             }
             if (flag)
@@ -828,7 +828,7 @@ namespace PokemonUnity.Combat
         case PokemonUnity.Attack.Data.Effects.x049:
           if (move.basedamage == 0)
           {
-            if (battlerEffect1 != null && !battlerEffect1.pbCanReduceStatStage(Stats.SPDEF, attacker))
+            if (battlerEffect1 != null && !battlerEffect1.CanReduceStatStage(Stats.SPDEF, attacker))
             {
               a1 -= 90f;
               break;
@@ -851,7 +851,7 @@ namespace PokemonUnity.Combat
         case PokemonUnity.Attack.Data.Effects.x04D:
         case PokemonUnity.Attack.Data.Effects.x10C:
         case PokemonUnity.Attack.Data.Effects.x14E:
-          if (battlerEffect1 != null && battlerEffect1.pbCanConfuse(attacker, false))
+          if (battlerEffect1 != null && battlerEffect1.CanConfuse(attacker, false))
           {
             a1 += 30f;
             break;
@@ -904,7 +904,7 @@ namespace PokemonUnity.Combat
             a1 -= 90f;
             break;
           }
-          if (skill >= 32 && opponent.pbHasType(Types.GRASS))
+          if (skill >= 32 && opponent.HasType(Types.GRASS))
           {
             a1 -= 90f;
             break;
@@ -947,7 +947,7 @@ namespace PokemonUnity.Combat
             a1 -= 90f;
             break;
           }
-          if ((double) this.pbRoughStat(attacker, Stats.ATTACK, skill) * 1.5 < (double) this.pbRoughStat(attacker, Stats.SPATK, skill))
+          if ((double) this.RoughStat(attacker, Stats.ATTACK, skill) * 1.5 < (double) this.RoughStat(attacker, Stats.SPATK, skill))
             a1 -= 60f;
           else if (skill >= 32 && opponent.lastMoveUsed > Moves.NONE)
           {
@@ -959,8 +959,8 @@ namespace PokemonUnity.Combat
           }
           break;
         case PokemonUnity.Attack.Data.Effects.x05B:
-          int num13 = this.pbRoughStat(attacker, Stats.SPEED, skill);
-          int num14 = this.pbRoughStat(opponent, Stats.SPEED, skill);
+          int num13 = this.RoughStat(attacker, Stats.SPEED, skill);
+          int num14 = this.RoughStat(opponent, Stats.SPEED, skill);
           if (opponent.effects.Encore > 0)
           {
             a1 -= 90f;
@@ -985,7 +985,7 @@ namespace PokemonUnity.Combat
               {
                 nullable1 = moveData.Power;
                 int num16 = 0;
-                if (!(nullable1.GetValueOrDefault() == num16 & nullable1.HasValue) && moveData.Target == (Targets) 0 && (double) this.pbTypeModifier(moveData.Type, opponent, attacker) == 0.0)
+                if (!(nullable1.GetValueOrDefault() == num16 & nullable1.HasValue) && moveData.Target == (Targets) 0 && (double) this.TypeModifier(moveData.Type, opponent, attacker) == 0.0)
                   a1 += 60f;
               }
             }
@@ -1036,7 +1036,7 @@ namespace PokemonUnity.Combat
           {
             if (move14.id == opponent.lastMoveUsed)
             {
-              atk = move14.pbType(move.Type, attacker, opponent);
+              atk = move14.GetType(move.Type, attacker, opponent);
               break;
             }
           }
@@ -1049,7 +1049,7 @@ namespace PokemonUnity.Combat
             List<Types> typesList2 = new List<Types>();
             foreach (Types key in (IEnumerable<Types>) Kernal.TypeData.Keys)
             {
-              if (!attacker.pbHasType(key) && (double) atk.GetEffectiveness(key) < 2.0)
+              if (!attacker.HasType(key) && (double) atk.GetEffectiveness(key) < 2.0)
                 typesList2.Add(key);
             }
             if (typesList2.Count == 0)
@@ -1120,7 +1120,7 @@ namespace PokemonUnity.Combat
           }
           break;
         case PokemonUnity.Attack.Data.Effects.x067:
-          IPokemon[] pokemonArray1 = this.pbParty(attacker.Index);
+          IPokemon[] pokemonArray1 = this.Party(attacker.Index);
           int num17 = 0;
           for (int index = 0; index < pokemonArray1.Length; ++index)
           {
@@ -1166,7 +1166,7 @@ namespace PokemonUnity.Combat
         case PokemonUnity.Attack.Data.Effects.x06D:
           if (move.basedamage == 0)
           {
-            if (battlerEffect2 != null && battlerEffect2.pbTooHigh(Stats.EVASION))
+            if (battlerEffect2 != null && battlerEffect2.TooHigh(Stats.EVASION))
             {
               a1 -= 90f;
               break;
@@ -1182,7 +1182,7 @@ namespace PokemonUnity.Combat
             a1 += 20f;
           break;
         case PokemonUnity.Attack.Data.Effects.x06E:
-          if (attacker.pbHasType(Types.GHOST))
+          if (attacker.HasType(Types.GHOST))
           {
             if (opponent.effects.Curse)
             {
@@ -1191,7 +1191,7 @@ namespace PokemonUnity.Combat
             }
             if (attacker.HP <= attacker.TotalHP / 2)
             {
-              if (attacker.pbNonActivePokemonCount == 0)
+              if (attacker.NonActivePokemonCount == 0)
               {
                 a1 -= 90f;
               }
@@ -1222,22 +1222,22 @@ namespace PokemonUnity.Combat
             a1 += 30f;
           break;
         case PokemonUnity.Attack.Data.Effects.x071:
-          if (attacker.pbOpposingSide.Spikes >= (byte) 3)
+          if (attacker.OpposingSide.Spikes >= (byte) 3)
           {
             a1 -= 90f;
             break;
           }
-          if (!this.pbCanChooseNonActive(attacker.pbOpposing1.Index) && !this.pbCanChooseNonActive(attacker.pbOpposing2.Index))
+          if (!this.CanChooseNonActive(attacker.Opposing1.Index) && !this.CanChooseNonActive(attacker.Opposing2.Index))
           {
             a1 -= 90f;
             break;
           }
-          a1 = (float) ((double) (a1 + (float) (5 * attacker.pbOppositeOpposing.pbNonActivePokemonCount)) + (double) new int[3]
+          a1 = (float) ((double) (a1 + (float) (5 * attacker.OppositeOpposing.NonActivePokemonCount)) + (double) new int[3]
           {
             40,
             26,
             13
-          }[(int) attacker.pbOpposingSide.Spikes]);
+          }[(int) attacker.OpposingSide.Spikes]);
           break;
         case PokemonUnity.Attack.Data.Effects.x072:
           if (opponent.effects.Foresight)
@@ -1245,7 +1245,7 @@ namespace PokemonUnity.Combat
             a1 -= 90f;
             break;
           }
-          if (opponent.pbHasType(Types.GHOST))
+          if (opponent.HasType(Types.GHOST))
           {
             a1 += 70f;
             break;
@@ -1257,7 +1257,7 @@ namespace PokemonUnity.Combat
           }
           break;
         case PokemonUnity.Attack.Data.Effects.x073:
-          if (attacker.pbNonActivePokemonCount == 0)
+          if (attacker.NonActivePokemonCount == 0)
           {
             a1 -= 90f;
             break;
@@ -1266,12 +1266,12 @@ namespace PokemonUnity.Combat
             a1 -= 90f;
           break;
         case PokemonUnity.Attack.Data.Effects.x074:
-          if (this.pbCheckGlobalAbility(Abilities.AIR_LOCK).IsNotNullOrNone() || this.pbCheckGlobalAbility(Abilities.CLOUD_NINE).IsNotNullOrNone())
+          if (this.CheckGlobalAbility(Abilities.AIR_LOCK).IsNotNullOrNone() || this.CheckGlobalAbility(Abilities.CLOUD_NINE).IsNotNullOrNone())
           {
             a1 -= 90f;
             break;
           }
-          if (this.pbWeather == Weather.SANDSTORM)
+          if (this.Weather == Weather.SANDSTORM)
           {
             a1 -= 90f;
             break;
@@ -1294,7 +1294,7 @@ namespace PokemonUnity.Combat
           a1 -= (float) ((int) attacker.effects.ProtectRate * 40);
           break;
         case PokemonUnity.Attack.Data.Effects.x077:
-          if (battlerEffect1 != null && !battlerEffect1.pbCanConfuse(attacker, false))
+          if (battlerEffect1 != null && !battlerEffect1.CanConfuse(attacker, false))
           {
             a1 -= 90f;
             break;
@@ -1330,14 +1330,14 @@ namespace PokemonUnity.Combat
             a1 -= 80f;
             flag1 = false;
           }
-          if (skill >= 48 && flag1 && opponent.hasWorkingItem(Items.DESTINY_KNOT) && battlerEffect2 != null && battlerEffect2.pbCanAttract(opponent, false))
+          if (skill >= 48 && flag1 && opponent.hasWorkingItem(Items.DESTINY_KNOT) && battlerEffect2 != null && battlerEffect2.CanAttract(opponent, false))
           {
             a1 -= 30f;
             break;
           }
           break;
         case PokemonUnity.Attack.Data.Effects.x07D:
-          if (attacker.pbOwnSide.Safeguard > (byte) 0)
+          if (attacker.OwnSide.Safeguard > (byte) 0)
           {
             a1 -= 80f;
             break;
@@ -1350,7 +1350,7 @@ namespace PokemonUnity.Combat
           a1 += 30f;
           break;
         case PokemonUnity.Attack.Data.Effects.x080:
-          if (!this.pbCanChooseNonActive(attacker.Index))
+          if (!this.CanChooseNonActive(attacker.Index))
           {
             a1 -= 80f;
             break;
@@ -1380,13 +1380,13 @@ namespace PokemonUnity.Combat
             a1 += 30f;
           if (attacker.effects.LeechSeed >= 0)
             a1 += 30f;
-          if (attacker.pbNonActivePokemonCount > 0)
+          if (attacker.NonActivePokemonCount > 0)
           {
-            if (attacker.pbOwnSide.Spikes > (byte) 0)
+            if (attacker.OwnSide.Spikes > (byte) 0)
               a1 += 80f;
-            if (attacker.pbOwnSide.ToxicSpikes > (byte) 0)
+            if (attacker.OwnSide.ToxicSpikes > (byte) 0)
               a1 += 80f;
-            if (attacker.pbOwnSide.StealthRock)
+            if (attacker.OwnSide.StealthRock)
               a1 += 80f;
             break;
           }
@@ -1409,7 +1409,7 @@ namespace PokemonUnity.Combat
             a1 -= 90f;
             break;
           }
-          switch (this.pbWeather)
+          switch (this.Weather)
           {
             case Weather.RAINDANCE:
             case Weather.SANDSTORM:
@@ -1423,12 +1423,12 @@ namespace PokemonUnity.Combat
           a1 = a1 + 50f - (float) (attacker.HP * 100 / attacker.TotalHP);
           break;
         case PokemonUnity.Attack.Data.Effects.x089:
-          if (this.pbCheckGlobalAbility(Abilities.AIR_LOCK).IsNotNullOrNone() || this.pbCheckGlobalAbility(Abilities.CLOUD_NINE).IsNotNullOrNone())
+          if (this.CheckGlobalAbility(Abilities.AIR_LOCK).IsNotNullOrNone() || this.CheckGlobalAbility(Abilities.CLOUD_NINE).IsNotNullOrNone())
           {
             a1 -= 90f;
             break;
           }
-          if (this.pbWeather == Weather.RAINDANCE)
+          if (this.Weather == Weather.RAINDANCE)
           {
             a1 -= 90f;
             break;
@@ -1440,12 +1440,12 @@ namespace PokemonUnity.Combat
           }
           break;
         case PokemonUnity.Attack.Data.Effects.x08A:
-          if (this.pbCheckGlobalAbility(Abilities.AIR_LOCK).IsNotNullOrNone() || this.pbCheckGlobalAbility(Abilities.CLOUD_NINE).IsNotNullOrNone())
+          if (this.CheckGlobalAbility(Abilities.AIR_LOCK).IsNotNullOrNone() || this.CheckGlobalAbility(Abilities.CLOUD_NINE).IsNotNullOrNone())
           {
             a1 -= 90f;
             break;
           }
-          if (this.pbWeather == Weather.SUNNYDAY)
+          if (this.Weather == Weather.SUNNYDAY)
           {
             a1 -= 90f;
             break;
@@ -1481,7 +1481,7 @@ namespace PokemonUnity.Combat
           }
           break;
         case PokemonUnity.Attack.Data.Effects.x08F:
-          if (battlerEffect2 != null && battlerEffect2.pbTooHigh(Stats.ATTACK) || attacker.HP <= attacker.TotalHP / 2)
+          if (battlerEffect2 != null && battlerEffect2.TooHigh(Stats.ATTACK) || attacker.HP <= attacker.TotalHP / 2)
           {
             a1 -= 100f;
             break;
@@ -1492,7 +1492,7 @@ namespace PokemonUnity.Combat
             bool flag4 = false;
             foreach (IBattleMove move20 in attacker.moves)
             {
-              if (move20.id != Moves.NONE && move20.basedamage > 0 && move20.pbIsPhysical(move20.Type))
+              if (move20.id != Moves.NONE && move20.basedamage > 0 && move20.IsPhysical(move20.Type))
                 flag4 = true;
             }
             if (flag4)
@@ -1537,7 +1537,7 @@ namespace PokemonUnity.Combat
             a1 -= 90f;
             break;
           }
-          if ((double) this.pbRoughStat(attacker, Stats.ATTACK, skill) > (double) this.pbRoughStat(attacker, Stats.SPATK, skill) * 1.5)
+          if ((double) this.RoughStat(attacker, Stats.ATTACK, skill) > (double) this.RoughStat(attacker, Stats.SPATK, skill) * 1.5)
             a1 -= 60f;
           else if (skill >= 32 && opponent.lastMoveUsed > Moves.NONE)
           {
@@ -1561,7 +1561,7 @@ namespace PokemonUnity.Combat
             a1 -= 100f;
             break;
           }
-          if (attacker.pbNonActivePokemonCount == 0)
+          if (attacker.NonActivePokemonCount == 0)
           {
             a1 -= 70f;
             break;
@@ -1636,12 +1636,12 @@ namespace PokemonUnity.Combat
           a1 = a1 + (float) num24 - (float) (attacker.HP * num24 * 2 / attacker.TotalHP);
           break;
         case PokemonUnity.Attack.Data.Effects.x0A5:
-          if (this.pbCheckGlobalAbility(Abilities.AIR_LOCK).IsNotNullOrNone() || this.pbCheckGlobalAbility(Abilities.CLOUD_NINE).IsNotNullOrNone())
+          if (this.CheckGlobalAbility(Abilities.AIR_LOCK).IsNotNullOrNone() || this.CheckGlobalAbility(Abilities.CLOUD_NINE).IsNotNullOrNone())
           {
             a1 -= 90f;
             break;
           }
-          if (this.pbWeather == Weather.HAIL)
+          if (this.Weather == Weather.HAIL)
           {
             a1 -= 90f;
             break;
@@ -1655,7 +1655,7 @@ namespace PokemonUnity.Combat
           }
           break;
         case PokemonUnity.Attack.Data.Effects.x0A7:
-          if (battlerEffect1 != null && !battlerEffect1.pbCanConfuse(attacker, false))
+          if (battlerEffect1 != null && !battlerEffect1.CanConfuse(attacker, false))
           {
             a1 -= 90f;
             break;
@@ -1664,12 +1664,12 @@ namespace PokemonUnity.Combat
             a1 += 30f;
           break;
         case PokemonUnity.Attack.Data.Effects.x0A9:
-          if ((battlerEffect1 == null || !battlerEffect1.pbCanReduceStatStage(Stats.ATTACK, attacker)) && (battlerEffect1 != null ? (battlerEffect1.pbCanReduceStatStage(Stats.SPATK, attacker) ? 1 : 0) : 0) == 0)
+          if ((battlerEffect1 == null || !battlerEffect1.CanReduceStatStage(Stats.ATTACK, attacker)) && (battlerEffect1 != null ? (battlerEffect1.CanReduceStatStage(Stats.SPATK, attacker) ? 1 : 0) : 0) == 0)
           {
             a1 -= 100f;
             break;
           }
-          if (attacker.pbNonActivePokemonCount == 0)
+          if (attacker.NonActivePokemonCount == 0)
           {
             a1 -= 100f;
             break;
@@ -1700,7 +1700,7 @@ namespace PokemonUnity.Combat
             a1 -= 100f;
             break;
           }
-          if (attacker.pbPartner.isFainted())
+          if (attacker.Partner.isFainted())
           {
             a1 -= 90f;
             break;
@@ -1718,7 +1718,7 @@ namespace PokemonUnity.Combat
           }
           if (move.basedamage == 0)
           {
-            if (battlerEffect2 != null && battlerEffect2.pbTooHigh(Stats.SPDEF))
+            if (battlerEffect2 != null && battlerEffect2.TooHigh(Stats.SPDEF))
               a1 -= 90f;
             else
               a1 -= (float) (attacker.stages[5] * 20);
@@ -1742,7 +1742,7 @@ namespace PokemonUnity.Combat
           }
           break;
         case PokemonUnity.Attack.Data.Effects.x0B1:
-          if (attacker.pbPartner.isFainted())
+          if (attacker.Partner.isFainted())
           {
             a1 -= 90f;
             break;
@@ -1776,9 +1776,9 @@ namespace PokemonUnity.Combat
             a1 -= 90f;
           if (skill >= 48)
           {
-            if (opponent.Ability == Abilities.TRUANT && attacker.pbIsOpposing(opponent.Index))
+            if (opponent.Ability == Abilities.TRUANT && attacker.IsOpposing(opponent.Index))
               a1 -= 90f;
-            else if (opponent.Ability == Abilities.SLOW_START && attacker.pbIsOpposing(opponent.Index))
+            else if (opponent.Ability == Abilities.SLOW_START && attacker.IsOpposing(opponent.Index))
               a1 -= 90f;
             break;
           }
@@ -1814,24 +1814,24 @@ namespace PokemonUnity.Combat
           }
           break;
         case PokemonUnity.Attack.Data.Effects.x0BA:
-          int num26 = this.pbRoughStat(attacker, Stats.SPEED, skill);
-          if (this.pbRoughStat(opponent, Stats.SPEED, skill) > num26)
+          int num26 = this.RoughStat(attacker, Stats.SPEED, skill);
+          if (this.RoughStat(opponent, Stats.SPEED, skill) > num26)
           {
             a1 += 30f;
             break;
           }
           break;
         case PokemonUnity.Attack.Data.Effects.x0BB:
-          if (attacker.pbOpposingSide.Reflect > (byte) 0)
+          if (attacker.OpposingSide.Reflect > (byte) 0)
             a1 += 20f;
-          if (attacker.pbOpposingSide.LightScreen > (byte) 0)
+          if (attacker.OpposingSide.LightScreen > (byte) 0)
           {
             a1 += 20f;
             break;
           }
           break;
         case PokemonUnity.Attack.Data.Effects.x0BC:
-          if (opponent.effects.Yawn > 0 || (battlerEffect1 != null ? (battlerEffect1.pbCanSleep(attacker, false) ? 1 : 0) : 0) == 0)
+          if (opponent.effects.Yawn > 0 || (battlerEffect1 != null ? (battlerEffect1.CanSleep(attacker, false) ? 1 : 0) : 0) == 0)
           {
             if (skill >= 32)
             {
@@ -1881,9 +1881,9 @@ namespace PokemonUnity.Combat
             a1 -= 90f;
           if (skill >= 48)
           {
-            if (opponent.Ability == Abilities.TRUANT && attacker.pbIsOpposing(opponent.Index))
+            if (opponent.Ability == Abilities.TRUANT && attacker.IsOpposing(opponent.Index))
               a1 -= 90f;
-            else if (opponent.Ability == Abilities.SLOW_START && attacker.pbIsOpposing(opponent.Index))
+            else if (opponent.Ability == Abilities.SLOW_START && attacker.IsOpposing(opponent.Index))
               a1 -= 90f;
             break;
           }
@@ -1947,7 +1947,7 @@ namespace PokemonUnity.Combat
           a1 += (float) (num27 / 2);
           break;
         case PokemonUnity.Attack.Data.Effects.x0CF:
-          if (battlerEffect2 != null && battlerEffect2.pbTooHigh(Stats.DEFENSE) && battlerEffect2 != null && battlerEffect2.pbTooHigh(Stats.SPDEF))
+          if (battlerEffect2 != null && battlerEffect2.TooHigh(Stats.DEFENSE) && battlerEffect2 != null && battlerEffect2.TooHigh(Stats.SPDEF))
           {
             a1 -= 90f;
             break;
@@ -1955,7 +1955,7 @@ namespace PokemonUnity.Combat
           a1 = a1 - (float) (attacker.stages[2] * 10) - (float) (attacker.stages[5] * 10);
           break;
         case PokemonUnity.Attack.Data.Effects.x0D1:
-          if (battlerEffect2 != null && battlerEffect2.pbTooHigh(Stats.ATTACK) && battlerEffect2 != null && battlerEffect2.pbTooHigh(Stats.DEFENSE))
+          if (battlerEffect2 != null && battlerEffect2.TooHigh(Stats.ATTACK) && battlerEffect2 != null && battlerEffect2.TooHigh(Stats.DEFENSE))
           {
             a1 -= 90f;
             break;
@@ -1966,7 +1966,7 @@ namespace PokemonUnity.Combat
             bool flag7 = false;
             foreach (IBattleMove move23 in attacker.moves)
             {
-              if (move23.id != Moves.NONE && move23.basedamage > 0 && move23.pbIsPhysical(move23.Type))
+              if (move23.id != Moves.NONE && move23.basedamage > 0 && move23.IsPhysical(move23.Type))
                 flag7 = true;
             }
             if (flag7)
@@ -1983,7 +1983,7 @@ namespace PokemonUnity.Combat
           }
           break;
         case PokemonUnity.Attack.Data.Effects.x0D4:
-          if (battlerEffect2 != null && battlerEffect2.pbTooHigh(Stats.SPATK) && battlerEffect2 != null && battlerEffect2.pbTooHigh(Stats.SPDEF))
+          if (battlerEffect2 != null && battlerEffect2.TooHigh(Stats.SPATK) && battlerEffect2 != null && battlerEffect2.TooHigh(Stats.SPDEF))
           {
             a1 -= 90f;
             break;
@@ -1996,7 +1996,7 @@ namespace PokemonUnity.Combat
             bool flag8 = false;
             foreach (IBattleMove move24 in attacker.moves)
             {
-              if (move24.id != Moves.NONE && move24.basedamage > 0 && move24.pbIsSpecial(move24.Type))
+              if (move24.id != Moves.NONE && move24.basedamage > 0 && move24.IsSpecial(move24.Type))
                 flag8 = true;
             }
             if (flag8)
@@ -2008,7 +2008,7 @@ namespace PokemonUnity.Combat
         case PokemonUnity.Attack.Data.Effects.x0D5:
           if (attacker.turncount == 0)
             a1 += 40f;
-          if (battlerEffect2 != null && battlerEffect2.pbTooHigh(Stats.ATTACK) && battlerEffect2 != null && battlerEffect2.pbTooHigh(Stats.SPEED))
+          if (battlerEffect2 != null && battlerEffect2.TooHigh(Stats.ATTACK) && battlerEffect2 != null && battlerEffect2.TooHigh(Stats.SPEED))
           {
             a1 -= 90f;
             break;
@@ -2019,7 +2019,7 @@ namespace PokemonUnity.Combat
             bool flag9 = false;
             foreach (IBattleMove move25 in attacker.moves)
             {
-              if (move25.id != Moves.NONE && move25.basedamage > 0 && move25.pbIsPhysical(move25.Type))
+              if (move25.id != Moves.NONE && move25.basedamage > 0 && move25.IsPhysical(move25.Type))
                 flag9 = true;
             }
             if (flag9)
@@ -2029,8 +2029,8 @@ namespace PokemonUnity.Combat
           }
           if (skill >= 48)
           {
-            int num28 = this.pbRoughStat(attacker, Stats.SPEED, skill);
-            int num29 = this.pbRoughStat(opponent, Stats.SPEED, skill);
+            int num28 = this.RoughStat(attacker, Stats.SPEED, skill);
+            int num29 = this.RoughStat(opponent, Stats.SPEED, skill);
             if (num28 < num29 && num28 * 2 > num29)
               a1 += 20f;
           }
@@ -2055,7 +2055,7 @@ namespace PokemonUnity.Combat
               Types.ROCK,
               Types.GROUND
             }[(int) this.environment];
-            if (attacker.pbHasType(type))
+            if (attacker.HasType(type))
               a1 -= 90f;
             break;
           }
@@ -2075,7 +2075,7 @@ namespace PokemonUnity.Combat
               a1 -= 20f;
             if (attacker.effects.Telekinesis > 0)
               a1 -= 20f;
-            if (attacker.pbHasType(Types.FLYING))
+            if (attacker.HasType(Types.FLYING))
               a1 -= 20f;
             if (attacker.hasWorkingAbility(Abilities.LEVITATE))
               a1 -= 20f;
@@ -2089,7 +2089,7 @@ namespace PokemonUnity.Combat
               a1 += 20f;
             if (Kernal.MoveData[opponent.effects.TwoTurnAttack].Effect == PokemonUnity.Attack.Data.Effects.x09C || Kernal.MoveData[opponent.effects.TwoTurnAttack].Effect == PokemonUnity.Attack.Data.Effects.x108 || Kernal.MoveData[opponent.effects.TwoTurnAttack].Effect == PokemonUnity.Attack.Data.Effects.x138)
               a1 += 20f;
-            if (opponent.pbHasType(Types.FLYING))
+            if (opponent.HasType(Types.FLYING))
               a1 += 20f;
             if (opponent.hasWorkingAbility(Abilities.LEVITATE))
               a1 += 20f;
@@ -2104,7 +2104,7 @@ namespace PokemonUnity.Combat
             a1 -= 90f;
             break;
           }
-          if (opponent.pbHasType(Types.DARK))
+          if (opponent.HasType(Types.DARK))
           {
             a1 += 70f;
             break;
@@ -2131,21 +2131,21 @@ namespace PokemonUnity.Combat
           break;
         case PokemonUnity.Attack.Data.Effects.x0E1:
         case PokemonUnity.Attack.Data.Effects.x13B:
-          if (opponent.effects.Substitute == 0 && skill >= 48 && Game.GameData is IItemCheck gameData1 && gameData1.pbIsBerry(opponent.Item))
+          if (opponent.effects.Substitute == 0 && skill >= 48 && Game.GameData is IItemCheck gameData1 && gameData1.IsBerry(opponent.Item))
           {
             a1 += 30f;
             break;
           }
           break;
         case PokemonUnity.Attack.Data.Effects.x0E2:
-          if (attacker.pbOwnSide.Tailwind > (byte) 0)
+          if (attacker.OwnSide.Tailwind > (byte) 0)
           {
             a1 -= 90f;
             break;
           }
           break;
         case PokemonUnity.Attack.Data.Effects.x0E3:
-          if (battlerEffect1 != null && battlerEffect1.pbTooHigh(Stats.ATTACK) && battlerEffect1 != null && battlerEffect1.pbTooHigh(Stats.DEFENSE) && battlerEffect1 != null && battlerEffect1.pbTooHigh(Stats.SPEED) && battlerEffect1 != null && battlerEffect1.pbTooHigh(Stats.SPATK) && battlerEffect1 != null && battlerEffect1.pbTooHigh(Stats.SPDEF) && battlerEffect1 != null && battlerEffect1.pbTooHigh(Stats.ACCURACY) && battlerEffect1 != null && battlerEffect1.pbTooHigh(Stats.EVASION))
+          if (battlerEffect1 != null && battlerEffect1.TooHigh(Stats.ATTACK) && battlerEffect1 != null && battlerEffect1.TooHigh(Stats.DEFENSE) && battlerEffect1 != null && battlerEffect1.TooHigh(Stats.SPEED) && battlerEffect1 != null && battlerEffect1.TooHigh(Stats.SPATK) && battlerEffect1 != null && battlerEffect1.TooHigh(Stats.SPDEF) && battlerEffect1 != null && battlerEffect1.TooHigh(Stats.ACCURACY) && battlerEffect1 != null && battlerEffect1.TooHigh(Stats.EVASION))
           {
             a1 -= 90f;
             break;
@@ -2167,8 +2167,8 @@ namespace PokemonUnity.Combat
           a1 += (float) (num31 / 2);
           break;
         case PokemonUnity.Attack.Data.Effects.x0E7:
-          int num32 = this.pbRoughStat(attacker, Stats.SPEED, skill);
-          if (this.pbRoughStat(opponent, Stats.SPEED, skill) > num32)
+          int num32 = this.RoughStat(attacker, Stats.SPEED, skill);
+          if (this.RoughStat(opponent, Stats.SPEED, skill) > num32)
           {
             a1 += 30f;
             break;
@@ -2189,7 +2189,7 @@ namespace PokemonUnity.Combat
           }
           break;
         case PokemonUnity.Attack.Data.Effects.x0EA:
-          if (attacker.Item == Items.NONE || this.pbIsUnlosableItem(attacker, attacker.Item) || Game.GameData is IItemCheck gameData2 && gameData2.pbIsPokeBall(attacker.Item) || attacker.hasWorkingAbility(Abilities.KLUTZ) || attacker.effects.Embargo > 0)
+          if (attacker.Item == Items.NONE || this.IsUnlosableItem(attacker, attacker.Item) || Game.GameData is IItemCheck gameData2 && gameData2.IsPokeBall(attacker.Item) || attacker.hasWorkingAbility(Abilities.KLUTZ) || attacker.effects.Embargo > 0)
           {
             a1 -= 90f;
             break;
@@ -2213,8 +2213,8 @@ namespace PokemonUnity.Combat
         case PokemonUnity.Attack.Data.Effects.x0EF:
           if (skill >= 32)
           {
-            int num33 = this.pbRoughStat(attacker, Stats.ATTACK, skill);
-            int num34 = this.pbRoughStat(attacker, Stats.DEFENSE, skill);
+            int num33 = this.RoughStat(attacker, Stats.ATTACK, skill);
+            int num34 = this.RoughStat(attacker, Stats.DEFENSE, skill);
             if (num33 == num34 || attacker.effects.PowerTrick)
             {
               a1 -= 90f;
@@ -2248,7 +2248,7 @@ namespace PokemonUnity.Combat
           }
           break;
         case PokemonUnity.Attack.Data.Effects.x0F1:
-          if (attacker.pbOwnSide.LuckyChant > (byte) 0)
+          if (attacker.OwnSide.LuckyChant > (byte) 0)
           {
             a1 -= 90f;
             break;
@@ -2301,21 +2301,21 @@ namespace PokemonUnity.Combat
           }
           break;
         case PokemonUnity.Attack.Data.Effects.x0FA:
-          if (attacker.pbOpposingSide.ToxicSpikes >= (byte) 2)
+          if (attacker.OpposingSide.ToxicSpikes >= (byte) 2)
           {
             a1 -= 90f;
             break;
           }
-          if (!this.pbCanChooseNonActive(attacker.pbOpposing1.Index) && !this.pbCanChooseNonActive(attacker.pbOpposing2.Index))
+          if (!this.CanChooseNonActive(attacker.Opposing1.Index) && !this.CanChooseNonActive(attacker.Opposing2.Index))
           {
             a1 -= 90f;
             break;
           }
-          a1 = (float) ((double) (a1 + (float) (4 * attacker.pbOppositeOpposing.pbNonActivePokemonCount)) + (double) new int[2]
+          a1 = (float) ((double) (a1 + (float) (4 * attacker.OppositeOpposing.NonActivePokemonCount)) + (double) new int[2]
           {
             26,
             13
-          }[(int) attacker.pbOpposingSide.ToxicSpikes]);
+          }[(int) attacker.OpposingSide.ToxicSpikes]);
           break;
         case PokemonUnity.Attack.Data.Effects.x0FB:
           if (skill >= 32)
@@ -2343,7 +2343,7 @@ namespace PokemonUnity.Combat
           break;
         case PokemonUnity.Attack.Data.Effects.x0FE:
           a1 -= 30f;
-          if (battlerEffect1 != null && battlerEffect1.pbCanBurn(attacker, false))
+          if (battlerEffect1 != null && battlerEffect1.CanBurn(attacker, false))
           {
             a1 += 30f;
             if (skill >= 48)
@@ -2363,16 +2363,16 @@ namespace PokemonUnity.Combat
         case PokemonUnity.Attack.Data.Effects.x103:
           if (move.basedamage == 0)
           {
-            if (battlerEffect1 != null && !battlerEffect1.pbCanReduceStatStage(Stats.EVASION, attacker))
+            if (battlerEffect1 != null && !battlerEffect1.CanReduceStatStage(Stats.EVASION, attacker))
               a1 -= 90f;
             else
               a1 += (float) (opponent.stages[7] * 10);
           }
           else if (opponent.stages[7] > 0)
             a1 += 20f;
-          if (opponent.pbOwnSide.Reflect > (byte) 0 || opponent.pbOwnSide.LightScreen > (byte) 0 || opponent.pbOwnSide.Mist > (byte) 0 || opponent.pbOwnSide.Safeguard > (byte) 0)
+          if (opponent.OwnSide.Reflect > (byte) 0 || opponent.OwnSide.LightScreen > (byte) 0 || opponent.OwnSide.Mist > (byte) 0 || opponent.OwnSide.Safeguard > (byte) 0)
             a1 += 30f;
-          if (opponent.pbOwnSide.Spikes > (byte) 0 || opponent.pbOwnSide.ToxicSpikes > (byte) 0 || opponent.pbOwnSide.StealthRock)
+          if (opponent.OwnSide.Spikes > (byte) 0 || opponent.OwnSide.ToxicSpikes > (byte) 0 || opponent.OwnSide.StealthRock)
           {
             a1 -= 30f;
             break;
@@ -2387,13 +2387,13 @@ namespace PokemonUnity.Combat
           break;
         case PokemonUnity.Attack.Data.Effects.x107:
           a1 -= 30f;
-          if (battlerEffect1 != null && battlerEffect1.pbCanParalyze(attacker, false))
+          if (battlerEffect1 != null && battlerEffect1.CanParalyze(attacker, false))
           {
             a1 += 30f;
             if (skill >= 32)
             {
-              int num37 = this.pbRoughStat(attacker, Stats.SPEED, skill);
-              int num38 = this.pbRoughStat(opponent, Stats.SPEED, skill);
+              int num37 = this.RoughStat(attacker, Stats.SPEED, skill);
+              int num38 = this.RoughStat(opponent, Stats.SPEED, skill);
               if (num37 < num38)
                 a1 += 30f;
               else if (num37 > num38)
@@ -2432,7 +2432,7 @@ label_780:
           }
           if (move.basedamage == 0)
           {
-            if (battlerEffect1 != null && !battlerEffect1.pbCanReduceStatStage(Stats.SPATK, attacker))
+            if (battlerEffect1 != null && !battlerEffect1.CanReduceStatStage(Stats.SPATK, attacker))
             {
               a1 -= 90f;
               break;
@@ -2445,7 +2445,7 @@ label_780:
               bool flag10 = false;
               foreach (IBattleMove move26 in opponent.moves)
               {
-                if (move26.id != Moves.NONE && move26.basedamage > 0 && move26.pbIsSpecial(move26.Type))
+                if (move26.id != Moves.NONE && move26.basedamage > 0 && move26.IsSpecial(move26.Type))
                   flag10 = true;
               }
               if (flag10)
@@ -2464,7 +2464,7 @@ label_780:
             bool flag11 = false;
             foreach (IBattleMove move27 in opponent.moves)
             {
-              if (move27.id != Moves.NONE && move27.basedamage > 0 && move27.pbIsSpecial(move27.Type))
+              if (move27.id != Moves.NONE && move27.basedamage > 0 && move27.IsSpecial(move27.Type))
                 flag11 = true;
             }
             if (flag11)
@@ -2472,17 +2472,17 @@ label_780:
           }
           break;
         case PokemonUnity.Attack.Data.Effects.x10B:
-          if (attacker.pbOpposingSide.StealthRock)
+          if (attacker.OpposingSide.StealthRock)
           {
             a1 -= 90f;
             break;
           }
-          if (!this.pbCanChooseNonActive(attacker.pbOpposing1.Index) && !this.pbCanChooseNonActive(attacker.pbOpposing2.Index))
+          if (!this.CanChooseNonActive(attacker.Opposing1.Index) && !this.CanChooseNonActive(attacker.Opposing2.Index))
           {
             a1 -= 90f;
             break;
           }
-          a1 += (float) (5 * attacker.pbOppositeOpposing.pbNonActivePokemonCount);
+          a1 += (float) (5 * attacker.OppositeOpposing.NonActivePokemonCount);
           break;
         case PokemonUnity.Attack.Data.Effects.x10E:
           a1 -= 40f;
@@ -2490,7 +2490,7 @@ label_780:
         case PokemonUnity.Attack.Data.Effects.x115:
           if (move.basedamage == 0)
           {
-            if (battlerEffect2 != null && battlerEffect2.pbTooHigh(Stats.SPATK))
+            if (battlerEffect2 != null && battlerEffect2.TooHigh(Stats.SPATK))
             {
               a1 -= 90f;
               break;
@@ -2501,7 +2501,7 @@ label_780:
               bool flag12 = false;
               foreach (IBattleMove move28 in attacker.moves)
               {
-                if (move28.id != Moves.NONE && move28.basedamage > 0 && move28.pbIsSpecial(move28.Type))
+                if (move28.id != Moves.NONE && move28.basedamage > 0 && move28.IsSpecial(move28.Type))
                   flag12 = true;
               }
               if (flag12)
@@ -2518,7 +2518,7 @@ label_780:
             bool flag13 = false;
             foreach (IBattleMove move29 in attacker.moves)
             {
-              if (move29.id != Moves.NONE && move29.basedamage > 0 && move29.pbIsSpecial(move29.Type))
+              if (move29.id != Moves.NONE && move29.basedamage > 0 && move29.IsSpecial(move29.Type))
                 flag13 = true;
             }
             if (flag13)
@@ -2526,7 +2526,7 @@ label_780:
           }
           break;
         case PokemonUnity.Attack.Data.Effects.x116:
-          if (battlerEffect2 != null && battlerEffect2.pbTooHigh(Stats.ATTACK) && battlerEffect2 != null && battlerEffect2.pbTooHigh(Stats.ACCURACY))
+          if (battlerEffect2 != null && battlerEffect2.TooHigh(Stats.ATTACK) && battlerEffect2 != null && battlerEffect2.TooHigh(Stats.ACCURACY))
           {
             a1 -= 90f;
             break;
@@ -2537,7 +2537,7 @@ label_780:
             bool flag14 = false;
             foreach (IBattleMove move30 in attacker.moves)
             {
-              if (move30.id != Moves.NONE && move30.basedamage > 0 && move30.pbIsPhysical(move30.Type))
+              if (move30.id != Moves.NONE && move30.basedamage > 0 && move30.IsPhysical(move30.Type))
                 flag14 = true;
             }
             if (flag14)
@@ -2549,10 +2549,10 @@ label_780:
         case PokemonUnity.Attack.Data.Effects.x118:
           if (skill >= 32)
           {
-            int num40 = this.pbRoughStat(attacker, Stats.DEFENSE, skill);
-            int num41 = this.pbRoughStat(attacker, Stats.SPDEF, skill);
-            int num42 = this.pbRoughStat(opponent, Stats.DEFENSE, skill);
-            int num43 = this.pbRoughStat(opponent, Stats.SPDEF, skill);
+            int num40 = this.RoughStat(attacker, Stats.DEFENSE, skill);
+            int num41 = this.RoughStat(attacker, Stats.SPDEF, skill);
+            int num42 = this.RoughStat(opponent, Stats.DEFENSE, skill);
+            int num43 = this.RoughStat(opponent, Stats.SPDEF, skill);
             if (num40 < num42 && num41 < num43)
             {
               a1 += 50f;
@@ -2571,10 +2571,10 @@ label_780:
         case PokemonUnity.Attack.Data.Effects.x119:
           if (skill >= 32)
           {
-            int num44 = this.pbRoughStat(attacker, Stats.ATTACK, skill);
-            int num45 = this.pbRoughStat(attacker, Stats.SPATK, skill);
-            int num46 = this.pbRoughStat(opponent, Stats.ATTACK, skill);
-            int num47 = this.pbRoughStat(opponent, Stats.SPATK, skill);
+            int num44 = this.RoughStat(attacker, Stats.ATTACK, skill);
+            int num45 = this.RoughStat(attacker, Stats.SPATK, skill);
+            int num46 = this.RoughStat(opponent, Stats.ATTACK, skill);
+            int num47 = this.RoughStat(opponent, Stats.SPATK, skill);
             if (num44 < num46 && num45 < num47)
             {
               a1 += 50f;
@@ -2615,7 +2615,7 @@ label_780:
               a1 += 20f;
             if (Kernal.MoveData[opponent.effects.TwoTurnAttack].Effect == PokemonUnity.Attack.Data.Effects.x09C || Kernal.MoveData[opponent.effects.TwoTurnAttack].Effect == PokemonUnity.Attack.Data.Effects.x108)
               a1 += 20f;
-            if (opponent.pbHasType(Types.FLYING))
+            if (opponent.HasType(Types.FLYING))
               a1 += 20f;
             if (opponent.hasWorkingAbility(Abilities.LEVITATE))
               a1 += 20f;
@@ -2625,14 +2625,14 @@ label_780:
           }
           break;
         case PokemonUnity.Attack.Data.Effects.x122:
-          if (!opponent.pbPartner.isFainted())
+          if (!opponent.Partner.isFainted())
           {
             a1 += 10f;
             break;
           }
           break;
         case PokemonUnity.Attack.Data.Effects.x123:
-          if (battlerEffect2 != null && battlerEffect2.pbTooHigh(Stats.SPEED) && battlerEffect2 != null && battlerEffect2.pbTooHigh(Stats.SPATK) && battlerEffect2 != null && battlerEffect2.pbTooHigh(Stats.SPDEF))
+          if (battlerEffect2 != null && battlerEffect2.TooHigh(Stats.SPEED) && battlerEffect2 != null && battlerEffect2.TooHigh(Stats.SPATK) && battlerEffect2 != null && battlerEffect2.TooHigh(Stats.SPDEF))
           {
             a1 -= 90f;
             break;
@@ -2643,7 +2643,7 @@ label_780:
             bool flag15 = false;
             foreach (IBattleMove move31 in attacker.moves)
             {
-              if (move31.id != Moves.NONE && move31.basedamage > 0 && move31.pbIsSpecial(move31.Type))
+              if (move31.id != Moves.NONE && move31.basedamage > 0 && move31.IsSpecial(move31.Type))
                 flag15 = true;
             }
             if (flag15)
@@ -2653,14 +2653,14 @@ label_780:
           }
           if (skill >= 48)
           {
-            int num48 = this.pbRoughStat(attacker, Stats.SPEED, skill);
-            int num49 = this.pbRoughStat(opponent, Stats.SPEED, skill);
+            int num48 = this.RoughStat(attacker, Stats.SPEED, skill);
+            int num49 = this.RoughStat(opponent, Stats.SPEED, skill);
             if (num48 < num49 && num48 * 2 > num49)
               a1 += 20f;
           }
           break;
         case PokemonUnity.Attack.Data.Effects.x125:
-          if (!opponent.pbHasType(attacker.Type1) && !opponent.pbHasType(attacker.Type2))
+          if (!opponent.HasType(attacker.Type1) && !opponent.HasType(attacker.Type2))
           {
             a1 -= 90f;
             break;
@@ -2672,7 +2672,7 @@ label_780:
             a1 -= 90f;
             break;
           }
-          if (opponent.pbHasType(Types.WATER))
+          if (opponent.HasType(Types.WATER))
           {
             a1 -= 90f;
             break;
@@ -2681,7 +2681,7 @@ label_780:
         case PokemonUnity.Attack.Data.Effects.x128:
           if (move.basedamage == 0)
           {
-            if (battlerEffect2 != null && battlerEffect2.pbTooHigh(Stats.SPEED))
+            if (battlerEffect2 != null && battlerEffect2.TooHigh(Stats.SPEED))
             {
               a1 -= 90f;
               break;
@@ -2689,8 +2689,8 @@ label_780:
             a1 -= (float) (attacker.stages[3] * 10);
             if (skill >= 48)
             {
-              int num50 = this.pbRoughStat(attacker, Stats.SPEED, skill);
-              int num51 = this.pbRoughStat(opponent, Stats.SPEED, skill);
+              int num50 = this.RoughStat(attacker, Stats.SPEED, skill);
+              int num51 = this.RoughStat(opponent, Stats.SPEED, skill);
               if (num50 < num51 && num50 * 2 > num51)
                 a1 += 30f;
             }
@@ -2724,16 +2724,16 @@ label_780:
               a1 -= 90f;
             if (skill >= 48)
             {
-              if (attacker.Ability == Abilities.TRUANT && attacker.pbIsOpposing(opponent.Index))
+              if (attacker.Ability == Abilities.TRUANT && attacker.IsOpposing(opponent.Index))
                 a1 += 90f;
-              else if (attacker.Ability == Abilities.SLOW_START && attacker.pbIsOpposing(opponent.Index))
+              else if (attacker.Ability == Abilities.SLOW_START && attacker.IsOpposing(opponent.Index))
                 a1 += 90f;
             }
             break;
           }
           break;
         case PokemonUnity.Attack.Data.Effects.x12E:
-          if (skill >= 32 && this.doublebattle && !attacker.pbPartner.isFainted() && ((IEnumerable<IBattleMove>) attacker.pbPartner.moves).Any<IBattleMove>((Func<IBattleMove, bool>) (n => n.id == move.id)))
+          if (skill >= 32 && this.doublebattle && !attacker.Partner.isFainted() && ((IEnumerable<IBattleMove>) attacker.Partner.moves).Any<IBattleMove>((Func<IBattleMove, bool>) (n => n.id == move.id)))
           {
             a1 += 20f;
             break;
@@ -2787,7 +2787,7 @@ label_780:
           }
           break;
         case PokemonUnity.Attack.Data.Effects.x136:
-          if (attacker.pbIsOpposing(opponent.Index))
+          if (attacker.IsOpposing(opponent.Index))
           {
             a1 -= 100f;
             break;
@@ -2796,7 +2796,7 @@ label_780:
             a1 += 20f;
           break;
         case PokemonUnity.Attack.Data.Effects.x139:
-          if (battlerEffect2 != null && battlerEffect2.pbTooHigh(Stats.ATTACK) && battlerEffect2 != null && battlerEffect2.pbTooHigh(Stats.SPEED))
+          if (battlerEffect2 != null && battlerEffect2.TooHigh(Stats.ATTACK) && battlerEffect2 != null && battlerEffect2.TooHigh(Stats.SPEED))
           {
             a1 -= 90f;
             break;
@@ -2807,7 +2807,7 @@ label_780:
             bool flag18 = false;
             foreach (IBattleMove move33 in attacker.moves)
             {
-              if (move33.id != Moves.NONE && move33.basedamage > 0 && move33.pbIsPhysical(move33.Type))
+              if (move33.id != Moves.NONE && move33.basedamage > 0 && move33.IsPhysical(move33.Type))
                 flag18 = true;
             }
             if (flag18)
@@ -2817,8 +2817,8 @@ label_780:
           }
           if (skill >= 48)
           {
-            int num52 = this.pbRoughStat(attacker, Stats.SPEED, skill);
-            int num53 = this.pbRoughStat(opponent, Stats.SPEED, skill);
+            int num52 = this.RoughStat(attacker, Stats.SPEED, skill);
+            int num53 = this.RoughStat(opponent, Stats.SPEED, skill);
             if (num52 < num53 && num52 * 2 > num53)
               a1 += 30f;
           }
@@ -2826,18 +2826,18 @@ label_780:
         case PokemonUnity.Attack.Data.Effects.x13A:
           if (!opponent.effects.Ingrain && (skill < 48 || !opponent.hasWorkingAbility(Abilities.SUCTION_CUPS)))
           {
-            if (opponent.pbOwnSide.Spikes > (byte) 0)
+            if (opponent.OwnSide.Spikes > (byte) 0)
               a1 += 40f;
-            if (opponent.pbOwnSide.ToxicSpikes > (byte) 0)
+            if (opponent.OwnSide.ToxicSpikes > (byte) 0)
               a1 += 40f;
-            if (opponent.pbOwnSide.StealthRock)
+            if (opponent.OwnSide.StealthRock)
               a1 += 40f;
             break;
           }
           break;
         case PokemonUnity.Attack.Data.Effects.x13D:
         case PokemonUnity.Attack.Data.Effects.x148:
-          if (battlerEffect2 != null && battlerEffect2.pbTooHigh(Stats.ATTACK) && battlerEffect2 != null && battlerEffect2.pbTooHigh(Stats.SPATK))
+          if (battlerEffect2 != null && battlerEffect2.TooHigh(Stats.ATTACK) && battlerEffect2 != null && battlerEffect2.TooHigh(Stats.SPATK))
           {
             a1 -= 90f;
             break;
@@ -2859,7 +2859,7 @@ label_780:
             else if (skill >= 48)
               a1 -= 90f;
           }
-          if (move.Effect == PokemonUnity.Attack.Data.Effects.x13D && this.pbWeather == Weather.SUNNYDAY)
+          if (move.Effect == PokemonUnity.Attack.Data.Effects.x13D && this.Weather == Weather.SUNNYDAY)
             a1 += 20f;
           break;
         case PokemonUnity.Attack.Data.Effects.x13F:
@@ -2868,7 +2868,7 @@ label_780:
             a1 -= 90f;
             break;
           }
-          if (attacker.pbHasType(opponent.Type1) && attacker.pbHasType(opponent.Type2) && opponent.pbHasType(attacker.Type1) && opponent.pbHasType(attacker.Type2))
+          if (attacker.HasType(opponent.Type1) && attacker.HasType(opponent.Type2) && opponent.HasType(attacker.Type1) && opponent.HasType(attacker.Type2))
           {
             a1 -= 90f;
             break;
@@ -2877,7 +2877,7 @@ label_780:
         case PokemonUnity.Attack.Data.Effects.x142:
           if (move.basedamage == 0)
           {
-            if (battlerEffect2 != null && battlerEffect2.pbTooHigh(Stats.SPATK))
+            if (battlerEffect2 != null && battlerEffect2.TooHigh(Stats.SPATK))
             {
               a1 -= 90f;
               break;
@@ -2890,7 +2890,7 @@ label_780:
               bool flag20 = false;
               foreach (IBattleMove move35 in attacker.moves)
               {
-                if (move35.id != Moves.NONE && move35.basedamage > 0 && move35.pbIsSpecial(move35.Type))
+                if (move35.id != Moves.NONE && move35.basedamage > 0 && move35.IsSpecial(move35.Type))
                   flag20 = true;
               }
               if (flag20)
@@ -2909,7 +2909,7 @@ label_780:
             bool flag21 = false;
             foreach (IBattleMove move36 in attacker.moves)
             {
-              if (move36.id != Moves.NONE && move36.basedamage > 0 && move36.pbIsSpecial(move36.Type))
+              if (move36.id != Moves.NONE && move36.basedamage > 0 && move36.IsSpecial(move36.Type))
                 flag21 = true;
             }
             if (flag21)
@@ -2917,7 +2917,7 @@ label_780:
           }
           break;
         case PokemonUnity.Attack.Data.Effects.x143:
-          if (battlerEffect2 != null && battlerEffect2.pbTooHigh(Stats.ATTACK) && battlerEffect2 != null && battlerEffect2.pbTooHigh(Stats.DEFENSE) && battlerEffect2 != null && battlerEffect2.pbTooHigh(Stats.ACCURACY))
+          if (battlerEffect2 != null && battlerEffect2.TooHigh(Stats.ATTACK) && battlerEffect2 != null && battlerEffect2.TooHigh(Stats.DEFENSE) && battlerEffect2 != null && battlerEffect2.TooHigh(Stats.ACCURACY))
           {
             a1 -= 90f;
             break;
@@ -2928,7 +2928,7 @@ label_780:
             bool flag22 = false;
             foreach (IBattleMove move37 in attacker.moves)
             {
-              if (move37.id != Moves.NONE && move37.basedamage > 0 && move37.pbIsPhysical(move37.Type))
+              if (move37.id != Moves.NONE && move37.basedamage > 0 && move37.IsPhysical(move37.Type))
                 flag22 = true;
             }
             if (flag22)
@@ -2951,7 +2951,7 @@ label_780:
         case PokemonUnity.Attack.Data.Effects.x149:
           if (move.basedamage == 0)
           {
-            if (battlerEffect2 != null && battlerEffect2.pbTooHigh(Stats.DEFENSE))
+            if (battlerEffect2 != null && battlerEffect2.TooHigh(Stats.DEFENSE))
             {
               a1 -= 90f;
               break;
@@ -2982,10 +2982,10 @@ label_780:
           for (int index = 0; index < 4; ++index)
           {
             IBattler battler = this.battlers[index];
-            if (battler.pbHasType(Types.GRASS) && !battler.isAirborne() && battler is IBattlerEffect battlerEffect3 && (!battlerEffect3.pbTooHigh(Stats.ATTACK) || !battlerEffect3.pbTooHigh(Stats.SPATK)))
+            if (battler.HasType(Types.GRASS) && !battler.isAirborne() && battler is IBattlerEffect battlerEffect3 && (!battlerEffect3.TooHigh(Stats.ATTACK) || !battlerEffect3.TooHigh(Stats.SPATK)))
             {
               ++num55;
-              if (attacker.pbIsOpposing(battler.Index))
+              if (attacker.IsOpposing(battler.Index))
                 a1 -= 20f;
               else
                 a1 = a1 - (float) (attacker.stages[1] * 10) - (float) (attacker.stages[4] * 10);
@@ -2998,21 +2998,21 @@ label_780:
           }
           break;
         case PokemonUnity.Attack.Data.Effects.x155:
-          if (opponent.pbOwnSide.StickyWeb)
+          if (opponent.OwnSide.StickyWeb)
           {
             a1 -= 95f;
             break;
           }
           break;
         case PokemonUnity.Attack.Data.Effects.x156:
-          if ((battlerEffect2 == null || !battlerEffect2.pbTooHigh(Stats.ATTACK)) && opponent.HP <= opponent.TotalHP / 4)
+          if ((battlerEffect2 == null || !battlerEffect2.TooHigh(Stats.ATTACK)) && opponent.HP <= opponent.TotalHP / 4)
           {
             a1 += 20f;
             break;
           }
           break;
         case PokemonUnity.Attack.Data.Effects.x157:
-          if (opponent.pbHasType(Types.GHOST))
+          if (opponent.HasType(Types.GHOST))
           {
             a1 -= 90f;
             break;
@@ -3080,10 +3080,10 @@ label_780:
           for (int index = 0; index < 4; ++index)
           {
             IBattler battler = this.battlers[index];
-            if (battler.pbHasType(Types.GRASS) && battler is IBattlerEffect battlerEffect4 && !battlerEffect4.pbTooHigh(Stats.DEFENSE))
+            if (battler.HasType(Types.GRASS) && battler is IBattlerEffect battlerEffect4 && !battlerEffect4.TooHigh(Stats.DEFENSE))
             {
               ++num60;
-              if (attacker.pbIsOpposing(battler.Index))
+              if (attacker.IsOpposing(battler.Index))
                 a1 -= 20f;
               else
                 a1 -= (float) (attacker.stages[2] * 10);
@@ -3096,7 +3096,7 @@ label_780:
           }
           break;
         case PokemonUnity.Attack.Data.Effects.x162:
-          if (this.pbRoughStat(attacker, Stats.SPEED, skill) > this.pbRoughStat(opponent, Stats.SPEED, skill))
+          if (this.RoughStat(attacker, Stats.SPEED, skill) > this.RoughStat(opponent, Stats.SPEED, skill))
           {
             a1 -= 90f;
             break;
@@ -3117,7 +3117,7 @@ label_780:
             a1 += 30f;
           break;
         case PokemonUnity.Attack.Data.Effects.x165:
-          if ((battlerEffect1 != null ? (battlerEffect1.pbCanReduceStatStage(Stats.ATTACK, attacker) ? 1 : 0) : 0) == 0)
+          if ((battlerEffect1 != null ? (battlerEffect1.CanReduceStatStage(Stats.ATTACK, attacker) ? 1 : 0) : 0) == 0)
           {
             a1 -= 90f;
             break;
@@ -3128,7 +3128,7 @@ label_780:
             bool flag23 = false;
             foreach (IBattleMove move38 in opponent.moves)
             {
-              if (move38.id != Moves.NONE && move38.basedamage > 0 && move38.pbIsPhysical(move38.Type))
+              if (move38.id != Moves.NONE && move38.basedamage > 0 && move38.IsPhysical(move38.Type))
                 flag23 = true;
             }
             if (flag23)
@@ -3157,22 +3157,22 @@ label_780:
             a1 -= 100f;
             break;
           }
-          if (attacker.pbPartner.isFainted())
+          if (attacker.Partner.isFainted())
           {
             a1 -= 90f;
             break;
           }
-          a1 -= (float) (attacker.pbPartner.stages[5] * 10);
+          a1 -= (float) (attacker.Partner.stages[5] * 10);
           break;
         case PokemonUnity.Attack.Data.Effects.x16C:
           int num61 = 0;
           for (int index = 0; index < 4; ++index)
           {
             IBattler battler = this.battlers[index];
-            if (battler.Status == Status.POISON && battler is IBattlerEffect battlerEffect5 && (!battlerEffect5.pbTooLow(Stats.ATTACK) || !battlerEffect5.pbTooLow(Stats.SPATK) || !battlerEffect5.pbTooLow(Stats.SPEED)))
+            if (battler.Status == Status.POISON && battler is IBattlerEffect battlerEffect5 && (!battlerEffect5.TooLow(Stats.ATTACK) || !battlerEffect5.TooLow(Stats.SPATK) || !battlerEffect5.TooLow(Stats.SPEED)))
             {
               ++num61;
-              if (attacker.pbIsOpposing(battler.Index))
+              if (attacker.IsOpposing(battler.Index))
                 a1 = a1 + (float) (attacker.stages[1] * 10) + (float) (attacker.stages[4] * 10) + (float) (attacker.stages[3] * 10);
               else
                 a1 -= 20f;
@@ -3187,7 +3187,7 @@ label_780:
         case PokemonUnity.Attack.Data.Effects.x16D:
           if (move.basedamage == 0)
           {
-            if (battlerEffect1 != null && !battlerEffect1.pbCanReduceStatStage(Stats.ATTACK, attacker))
+            if (battlerEffect1 != null && !battlerEffect1.CanReduceStatStage(Stats.ATTACK, attacker))
             {
               a1 -= 90f;
               break;
@@ -3198,7 +3198,7 @@ label_780:
               bool flag24 = false;
               foreach (IBattleMove move39 in opponent.moves)
               {
-                if (move39.id != Moves.NONE && move39.basedamage > 0 && move39.pbIsPhysical(move39.Type))
+                if (move39.id != Moves.NONE && move39.basedamage > 0 && move39.IsPhysical(move39.Type))
                   flag24 = true;
               }
               if (flag24)
@@ -3215,7 +3215,7 @@ label_780:
             bool flag25 = false;
             foreach (IBattleMove move40 in opponent.moves)
             {
-              if (move40.id != Moves.NONE && move40.basedamage > 0 && move40.pbIsPhysical(move40.Type))
+              if (move40.id != Moves.NONE && move40.basedamage > 0 && move40.IsPhysical(move40.Type))
                 flag25 = true;
             }
             if (flag25)
@@ -3223,7 +3223,7 @@ label_780:
           }
           break;
         case PokemonUnity.Attack.Data.Effects.x16E:
-          if (battlerEffect2 != null && battlerEffect2.pbTooHigh(Stats.SPATK) && battlerEffect2 != null && battlerEffect2.pbTooHigh(Stats.SPDEF) && battlerEffect2 != null && battlerEffect2.pbTooHigh(Stats.SPEED))
+          if (battlerEffect2 != null && battlerEffect2.TooHigh(Stats.SPATK) && battlerEffect2 != null && battlerEffect2.TooHigh(Stats.SPDEF) && battlerEffect2 != null && battlerEffect2.TooHigh(Stats.SPEED))
           {
             a1 -= 90f;
             break;
@@ -3234,7 +3234,7 @@ label_780:
             bool flag26 = false;
             foreach (IBattleMove move41 in attacker.moves)
             {
-              if (move41.id != Moves.NONE && move41.basedamage > 0 && move41.pbIsSpecial(move41.Type))
+              if (move41.id != Moves.NONE && move41.basedamage > 0 && move41.IsSpecial(move41.Type))
                 flag26 = true;
             }
             if (flag26)
@@ -3244,21 +3244,21 @@ label_780:
           }
           if (skill >= 48)
           {
-            int num62 = this.pbRoughStat(attacker, Stats.SPEED, skill);
-            int num63 = this.pbRoughStat(opponent, Stats.SPEED, skill);
+            int num62 = this.RoughStat(attacker, Stats.SPEED, skill);
+            int num63 = this.RoughStat(opponent, Stats.SPEED, skill);
             if (num62 < num63 && num62 * 2 > num63)
               a1 += 30f;
           }
           break;
         case PokemonUnity.Attack.Data.Effects.x16F:
-          if (battlerEffect2 != null && battlerEffect2.pbTooHigh(Stats.DEFENSE) && battlerEffect2 != null && battlerEffect2.pbTooHigh(Stats.SPDEF) && !attacker.pbPartner.isFainted() && attacker.pbPartner is IBattlerEffect pbPartner && pbPartner.pbTooHigh(Stats.DEFENSE) && pbPartner.pbTooHigh(Stats.SPDEF))
+          if (battlerEffect2 != null && battlerEffect2.TooHigh(Stats.DEFENSE) && battlerEffect2 != null && battlerEffect2.TooHigh(Stats.SPDEF) && !attacker.Partner.isFainted() && attacker.Partner is IBattlerEffect Partner && Partner.TooHigh(Stats.DEFENSE) && Partner.TooHigh(Stats.SPDEF))
           {
             a1 -= 90f;
             break;
           }
           a1 = a1 - (float) (attacker.stages[2] * 10) - (float) (attacker.stages[5] * 10);
-          if (!attacker.pbPartner.isFainted())
-            a1 = a1 - (float) (attacker.pbPartner.stages[2] * 10) - (float) (attacker.pbPartner.stages[5] * 10);
+          if (!attacker.Partner.isFainted())
+            a1 = a1 - (float) (attacker.Partner.stages[2] * 10) - (float) (attacker.Partner.stages[5] * 10);
           break;
         case PokemonUnity.Attack.Data.Effects.x170:
           a1 -= 90f;
@@ -3279,7 +3279,7 @@ label_780:
           }
           break;
         case PokemonUnity.Attack.Data.Effects.x178:
-          if (opponent.pbHasType(Types.GRASS))
+          if (opponent.HasType(Types.GRASS))
           {
             a1 -= 90f;
             break;
@@ -3296,16 +3296,16 @@ label_780:
             a1 = 0.0f;
           break;
         case PokemonUnity.Attack.Data.Effects.x17A:
-          if (this.pbRoughStat(attacker, Stats.SPEED, skill) > this.pbRoughStat(opponent, Stats.SPEED, skill))
+          if (this.RoughStat(attacker, Stats.SPEED, skill) > this.RoughStat(opponent, Stats.SPEED, skill))
           {
             a1 -= 90f;
             break;
           }
-          if (opponent.pbHasMoveType(Types.FIRE))
+          if (opponent.HasMoveType(Types.FIRE))
             a1 += 30f;
           break;
         case PokemonUnity.Attack.Data.Effects.x17C:
-          if (battlerEffect1 != null && battlerEffect1.pbCanFreeze(attacker, false))
+          if (battlerEffect1 != null && battlerEffect1.CanFreeze(attacker, false))
           {
             a1 += 30f;
             if (skill >= 48 && opponent.hasWorkingAbility(Abilities.MARVEL_SCALE))
@@ -3321,7 +3321,7 @@ label_780:
       }
       else
       {
-        if (attacker.pbNonActivePokemonCount == 0 && skill >= 32 && (skill < 48 || opponent.pbNonActivePokemonCount <= 0))
+        if (attacker.NonActivePokemonCount == 0 && skill >= 32 && (skill < 48 || opponent.NonActivePokemonCount <= 0))
         {
           if (move.basedamage == 0)
             a1 /= 1.5f;
@@ -3448,7 +3448,7 @@ label_1648:
         float num65;
         if (move.basedamage > 0)
         {
-          float num66 = this.pbTypeModifier(move.Type, attacker, opponent);
+          float num66 = this.TypeModifier(move.Type, attacker, opponent);
           if ((double) num66 == 0.0 || (double) a1 <= 0.0)
             num65 = 0.0f;
           else if (skill >= 32 && (double) num66 <= 8.0 && opponent.hasWorkingAbility(Abilities.WONDER_GUARD))
@@ -3471,9 +3471,9 @@ label_1648:
             if (move.basedamage == 1)
               basedamage = 60;
             if (skill >= 32)
-              basedamage = this.pbBetterBaseDamage(move, attacker, opponent, skill, basedamage);
-            int num67 = this.pbRoughDamage(move, attacker, opponent, skill, (double) basedamage);
-            int num68 = this.pbRoughAccuracy(move, attacker, opponent, skill);
+              basedamage = this.BetterBaseDamage(move, attacker, opponent, skill, basedamage);
+            int num67 = this.RoughDamage(move, attacker, opponent, skill, (double) basedamage);
+            int num68 = this.RoughAccuracy(move, attacker, opponent, skill);
             float num69 = (float) (num67 * num68) / 100f;
             nullable1 = Kernal.MoveMetaData[move.id].MaxTurns;
             int num70 = 1;
@@ -3504,7 +3504,7 @@ label_1648:
         }
         else
         {
-          num65 = (a1 - 10f) * ((float) this.pbRoughAccuracy(move, attacker, opponent, skill) / 100f);
+          num65 = (a1 - 10f) * ((float) this.RoughAccuracy(move, attacker, opponent, skill) / 100f);
           if ((double) num65 <= 10.0 && skill >= 48)
             num65 = 0.0f;
         }
@@ -3515,9 +3515,9 @@ label_1648:
       return moveScore;
     }
 
-    public float pbTypeModifier(Types type, IBattler attacker, IBattler opponent)
+    public float TypeModifier(Types type, IBattler attacker, IBattler opponent)
     {
-      if (type < Types.NONE || type == Types.GROUND && opponent.pbHasType(Types.FLYING) && opponent.hasWorkingItem(Items.IRON_BALL))
+      if (type < Types.NONE || type == Types.GROUND && opponent.HasType(Types.FLYING) && opponent.hasWorkingItem(Items.IRON_BALL))
         return 8f;
       Types atk = type;
       Types target1 = opponent.Type1;
@@ -3551,9 +3551,9 @@ label_1648:
       return num1 * num2 * num3;
     }
 
-    public float pbTypeModifier2(IBattler battlerThis, IBattler battlerOther) => battlerThis.Type1 == battlerThis.Type2 ? 4f * this.pbTypeModifier(battlerThis.Type1, battlerThis, battlerOther) : this.pbTypeModifier(battlerThis.Type1, battlerThis, battlerOther) * this.pbTypeModifier(battlerThis.Type2, battlerThis, battlerOther) * 2f;
+    public float TypeModifier2(IBattler battlerThis, IBattler battlerOther) => battlerThis.Type1 == battlerThis.Type2 ? 4f * this.TypeModifier(battlerThis.Type1, battlerThis, battlerOther) : this.TypeModifier(battlerThis.Type1, battlerThis, battlerOther) * this.TypeModifier(battlerThis.Type2, battlerThis, battlerOther) * 2f;
 
-    public int pbRoughStat(IBattler battler, Stats stat, int skill)
+    public int RoughStat(IBattler battler, Stats stat, int skill)
     {
       if (skill >= 48 && stat == Stats.SPEED)
         return battler.SPE;
@@ -3612,7 +3612,7 @@ label_1648:
       return (int) Math.Floor((double) num * 1.0 * (double) numArray1[index] / (double) numArray2[index]);
     }
 
-    public int pbBetterBaseDamage(
+    public int BetterBaseDamage(
       IBattleMove move,
       IBattler attacker,
       IBattler opponent,
@@ -3694,7 +3694,7 @@ label_1648:
           basedamage = 20;
           break;
         case PokemonUnity.Attack.Data.Effects.x088:
-          basedamage = PokeBattle_Move_090.pbHiddenPower(attacker.IV).Value;
+          basedamage = PokeBattle_Move_090.HiddenPower(attacker.IV).Value;
           break;
         case PokemonUnity.Attack.Data.Effects.x091:
           basedamage = 60;
@@ -3715,14 +3715,14 @@ label_1648:
           }
           break;
         case PokemonUnity.Attack.Data.Effects.x098:
-          if (this.pbWeather != Weather.NONE && this.pbWeather != Weather.SUNNYDAY)
+          if (this.Weather != Weather.NONE && this.Weather != Weather.SUNNYDAY)
           {
             basedamage = (int) Math.Floor((double) basedamage * 0.5);
             break;
           }
           break;
         case PokemonUnity.Attack.Data.Effects.x09B:
-          IPokemon[] pokemonArray = this.pbParty(attacker.Index);
+          IPokemon[] pokemonArray = this.Party(attacker.Index);
           int num2 = 0;
           for (int index = 0; index < pokemonArray.Length; ++index)
           {
@@ -3772,7 +3772,7 @@ label_1648:
           }
           break;
         case PokemonUnity.Attack.Data.Effects.x0CC:
-          if ((uint) this.pbWeather > 0U)
+          if ((uint) this.Weather > 0U)
           {
             basedamage *= 2;
             break;
@@ -3786,7 +3786,7 @@ label_1648:
           }
           break;
         case PokemonUnity.Attack.Data.Effects.x0DC:
-          basedamage = Math.Max(Math.Min((int) Math.Floor(25.0 * (double) this.pbRoughStat(opponent, Stats.SPEED, skill) / (double) this.pbRoughStat(attacker, Stats.SPEED, skill)), 150), 1);
+          basedamage = Math.Max(Math.Min((int) Math.Floor(25.0 * (double) this.RoughStat(opponent, Stats.SPEED, skill) / (double) this.RoughStat(attacker, Stats.SPEED, skill)), 150), 1);
           break;
         case PokemonUnity.Attack.Data.Effects.x0DE:
           if (opponent.HP <= (int) Math.Floor((double) opponent.TotalHP / 2.0))
@@ -3958,7 +3958,7 @@ label_1648:
           }
           break;
         case PokemonUnity.Attack.Data.Effects.x12F:
-          basedamage *= (int) attacker.pbOwnSide.EchoedVoiceCounter;
+          basedamage *= (int) attacker.OwnSide.EchoedVoiceCounter;
           break;
         case PokemonUnity.Attack.Data.Effects.x132:
           int num7 = 0;
@@ -4016,7 +4016,7 @@ label_1648:
       return basedamage;
     }
 
-    public int pbRoughDamage(
+    public int RoughDamage(
       IBattleMove move,
       IBattler attacker,
       IBattler opponent,
@@ -4027,16 +4027,16 @@ label_1648:
         return (int) basedamage;
       Types type = move.Type;
       if (skill >= 48)
-        type = move.pbType(type, attacker, opponent);
+        type = move.GetType(type, attacker, opponent);
       if (skill >= 48 && attacker.hasWorkingAbility(Abilities.TECHNICIAN) && basedamage <= 60.0)
         basedamage = (double) (int) Math.Round(basedamage * 1.5);
       if (skill >= 32 && attacker.hasWorkingAbility(Abilities.IRON_FIST) && move.Flags.Punching)
         basedamage = (double) (int) Math.Round(basedamage * 1.2);
       if (skill >= 32 && attacker.hasWorkingAbility(Abilities.RECKLESS) && (move.Effect == PokemonUnity.Attack.Data.Effects.x031 || move.Effect == PokemonUnity.Attack.Data.Effects.x0C7 || move.Effect == PokemonUnity.Attack.Data.Effects.x10E || move.Effect == PokemonUnity.Attack.Data.Effects.x107 || move.Effect == PokemonUnity.Attack.Data.Effects.x0FE || move.Effect == PokemonUnity.Attack.Data.Effects.x02E || move.Effect == PokemonUnity.Attack.Data.Effects.x712))
         basedamage = (double) (int) Math.Round(basedamage * 1.2);
-      if (skill >= 48 && attacker.hasWorkingAbility(Abilities.FLARE_BOOST) && attacker.Status == Status.BURN && move.pbIsSpecial(type))
+      if (skill >= 48 && attacker.hasWorkingAbility(Abilities.FLARE_BOOST) && attacker.Status == Status.BURN && move.IsSpecial(type))
         basedamage = (double) (int) Math.Round(basedamage * 1.5);
-      if (skill >= 48 && attacker.hasWorkingAbility(Abilities.TOXIC_BOOST) && attacker.Status == Status.POISON && move.pbIsPhysical(type))
+      if (skill >= 48 && attacker.hasWorkingAbility(Abilities.TOXIC_BOOST) && attacker.Status == Status.POISON && move.IsPhysical(type))
         basedamage = (double) (int) Math.Round(basedamage * 1.5);
       if (skill >= 32 && attacker.hasWorkingAbility(Abilities.RIVALRY) && attacker.Gender.HasValue && opponent.Gender.HasValue)
       {
@@ -4044,7 +4044,7 @@ label_1648:
         bool? gender2 = opponent.Gender;
         basedamage = !(gender1.GetValueOrDefault() == gender2.GetValueOrDefault() & gender1.HasValue == gender2.HasValue) ? (double) (int) Math.Round(basedamage * 0.75) : (double) (int) Math.Round(basedamage * 1.25);
       }
-      if (skill >= 32 && attacker.hasWorkingAbility(Abilities.SAND_FORCE) && this.pbWeather == Weather.SANDSTORM && (type == Types.ROCK || type == Types.GROUND || type == Types.STEEL))
+      if (skill >= 32 && attacker.hasWorkingAbility(Abilities.SAND_FORCE) && this.Weather == Weather.SANDSTORM && (type == Types.ROCK || type == Types.GROUND || type == Types.STEEL))
         basedamage = (double) (int) Math.Round(basedamage * 1.3);
       if (skill >= 100 && opponent.hasWorkingAbility(Abilities.HEATPROOF) && type == Types.FIRE)
         basedamage = (double) (int) Math.Round(basedamage * 0.5);
@@ -4068,9 +4068,9 @@ label_1648:
         basedamage = (double) (int) Math.Round(basedamage * 1.2);
       if (attacker.hasWorkingItem(Items.ODD_INCENSE) && type == Types.PSYCHIC)
         basedamage = (double) (int) Math.Round(basedamage * 1.2);
-      if (attacker.hasWorkingItem(Items.MUSCLE_BAND) && move.pbIsPhysical(type))
+      if (attacker.hasWorkingItem(Items.MUSCLE_BAND) && move.IsPhysical(type))
         basedamage = (double) (int) Math.Round(basedamage * 1.1);
-      if (attacker.hasWorkingItem(Items.WISE_GLASSES) && move.pbIsSpecial(type))
+      if (attacker.hasWorkingItem(Items.WISE_GLASSES) && move.IsSpecial(type))
         basedamage = (double) (int) Math.Round(basedamage * 1.1);
       if (attacker.Species == Pokemons.PALKIA && attacker.hasWorkingItem(Items.LUSTROUS_ORB) && (type == Types.DRAGON || type == Types.WATER))
         basedamage = (double) (int) Math.Round(basedamage * 1.2);
@@ -4102,93 +4102,93 @@ label_1648:
           }
         }
       }
-      int num1 = this.pbRoughStat(attacker, Stats.ATTACK, skill);
+      int num1 = this.RoughStat(attacker, Stats.ATTACK, skill);
       if (move.Effect == PokemonUnity.Attack.Data.Effects.x12A)
-        num1 = this.pbRoughStat(opponent, Stats.ATTACK, skill);
-      if (type >= Types.NONE && move.pbIsSpecial(type))
+        num1 = this.RoughStat(opponent, Stats.ATTACK, skill);
+      if (type >= Types.NONE && move.IsSpecial(type))
       {
-        num1 = this.pbRoughStat(attacker, Stats.SPATK, skill);
+        num1 = this.RoughStat(attacker, Stats.SPATK, skill);
         if (move.Effect == PokemonUnity.Attack.Data.Effects.x12A)
-          num1 = this.pbRoughStat(opponent, Stats.SPATK, skill);
+          num1 = this.RoughStat(opponent, Stats.SPATK, skill);
       }
-      if (skill >= 48 && attacker.hasWorkingAbility(Abilities.HUSTLE) && move.pbIsPhysical(type))
+      if (skill >= 48 && attacker.hasWorkingAbility(Abilities.HUSTLE) && move.IsPhysical(type))
         num1 = (int) Math.Round((double) num1 * 1.5);
       if (skill >= 100 && opponent.hasWorkingAbility(Abilities.THICK_FAT) && (type == Types.ICE || type == Types.FIRE))
         num1 = (int) Math.Round((double) num1 * 0.5);
       if (skill >= 32 && attacker.HP <= (int) Math.Floor((double) attacker.TotalHP / 3.0) && (attacker.hasWorkingAbility(Abilities.OVERGROW) && type == Types.GRASS || attacker.hasWorkingAbility(Abilities.BLAZE) && type == Types.FIRE || attacker.hasWorkingAbility(Abilities.TORRENT) && type == Types.WATER || attacker.hasWorkingAbility(Abilities.SWARM) && type == Types.BUG))
         num1 = (int) Math.Round((double) num1 * 1.5);
-      if (skill >= 48 && attacker.hasWorkingAbility(Abilities.GUTS) && attacker.Status != Status.NONE && move.pbIsPhysical(type))
+      if (skill >= 48 && attacker.hasWorkingAbility(Abilities.GUTS) && attacker.Status != Status.NONE && move.IsPhysical(type))
         num1 = (int) Math.Round((double) num1 * 1.5);
-      if (skill >= 32 && (attacker.hasWorkingAbility(Abilities.PLUS) || attacker.hasWorkingAbility(Abilities.MINUS)) && move.pbIsSpecial(type))
+      if (skill >= 32 && (attacker.hasWorkingAbility(Abilities.PLUS) || attacker.hasWorkingAbility(Abilities.MINUS)) && move.IsSpecial(type))
       {
-        IBattler pbPartner = attacker.pbPartner;
-        if (pbPartner.hasWorkingAbility(Abilities.PLUS) || pbPartner.hasWorkingAbility(Abilities.MINUS))
+        IBattler Partner = attacker.Partner;
+        if (Partner.hasWorkingAbility(Abilities.PLUS) || Partner.hasWorkingAbility(Abilities.MINUS))
           num1 = (int) Math.Round((double) num1 * 1.5);
       }
       if (skill >= 32 && attacker.hasWorkingAbility(Abilities.DEFEATIST) && attacker.HP <= (int) Math.Floor((double) attacker.TotalHP / 2.0))
         num1 = (int) Math.Round((double) num1 * 0.5);
       if (skill >= 32 && (attacker.hasWorkingAbility(Abilities.PURE_POWER) || attacker.hasWorkingAbility(Abilities.HUGE_POWER)))
         num1 = (int) Math.Round((double) num1 * 2.0);
-      if (skill >= 48 && attacker.hasWorkingAbility(Abilities.SOLAR_POWER) && this.pbWeather == Weather.SUNNYDAY && move.pbIsSpecial(type))
+      if (skill >= 48 && attacker.hasWorkingAbility(Abilities.SOLAR_POWER) && this.Weather == Weather.SUNNYDAY && move.IsSpecial(type))
         num1 = (int) Math.Round((double) num1 * 1.5);
       if (skill >= 48 && attacker.hasWorkingAbility(Abilities.FLASH_FIRE) && attacker.effects.FlashFire && type == Types.FIRE)
         num1 = (int) Math.Round((double) num1 * 1.5);
-      if (skill >= 32 && attacker.hasWorkingAbility(Abilities.SLOW_START) && attacker.turncount < 5 && move.pbIsPhysical(type))
+      if (skill >= 32 && attacker.hasWorkingAbility(Abilities.SLOW_START) && attacker.turncount < 5 && move.IsPhysical(type))
         num1 = (int) Math.Round((double) num1 * 0.5);
-      if (skill >= 48 && this.pbWeather == Weather.SUNNYDAY && move.pbIsPhysical(type))
+      if (skill >= 48 && this.Weather == Weather.SUNNYDAY && move.IsPhysical(type))
       {
         if (attacker.hasWorkingAbility(Abilities.FLOWER_GIFT) && attacker.Species == Pokemons.CHERRIM)
           num1 = (int) Math.Round((double) num1 * 1.5);
-        if (this.doublebattle && attacker.pbPartner.hasWorkingAbility(Abilities.FLOWER_GIFT) && attacker.pbPartner.Species == Pokemons.CHERRIM)
+        if (this.doublebattle && attacker.Partner.hasWorkingAbility(Abilities.FLOWER_GIFT) && attacker.Partner.Species == Pokemons.CHERRIM)
           num1 = (int) Math.Round((double) num1 * 1.5);
       }
-      if (attacker.hasWorkingItem(Items.THICK_CLUB) && (attacker.Species == Pokemons.CUBONE || attacker.Species == Pokemons.MAROWAK) && move.pbIsPhysical(type))
+      if (attacker.hasWorkingItem(Items.THICK_CLUB) && (attacker.Species == Pokemons.CUBONE || attacker.Species == Pokemons.MAROWAK) && move.IsPhysical(type))
         num1 = (int) Math.Round((double) num1 * 2.0);
-      if (attacker.hasWorkingItem(Items.DEEP_SEA_TOOTH) && attacker.Species == Pokemons.CLAMPERL && move.pbIsSpecial(type))
+      if (attacker.hasWorkingItem(Items.DEEP_SEA_TOOTH) && attacker.Species == Pokemons.CLAMPERL && move.IsSpecial(type))
         num1 = (int) Math.Round((double) num1 * 2.0);
       if (attacker.hasWorkingItem(Items.LIGHT_BALL) && attacker.Species == Pokemons.PIKACHU)
         num1 = (int) Math.Round((double) num1 * 2.0);
-      if (attacker.hasWorkingItem(Items.SOUL_DEW) && (attacker.Species == Pokemons.LATIAS || attacker.Species == Pokemons.LATIOS) && move.pbIsSpecial(type))
+      if (attacker.hasWorkingItem(Items.SOUL_DEW) && (attacker.Species == Pokemons.LATIAS || attacker.Species == Pokemons.LATIOS) && move.IsSpecial(type))
         num1 = (int) Math.Round((double) num1 * 1.5);
-      if (attacker.hasWorkingItem(Items.CHOICE_BAND) && move.pbIsPhysical(type))
+      if (attacker.hasWorkingItem(Items.CHOICE_BAND) && move.IsPhysical(type))
         num1 = (int) Math.Round((double) num1 * 1.5);
-      if (attacker.hasWorkingItem(Items.CHOICE_SPECS) && move.pbIsSpecial(type))
+      if (attacker.hasWorkingItem(Items.CHOICE_SPECS) && move.IsSpecial(type))
         num1 = (int) Math.Round((double) num1 * 1.5);
-      int num2 = this.pbRoughStat(opponent, Stats.DEFENSE, skill);
+      int num2 = this.RoughStat(opponent, Stats.DEFENSE, skill);
       bool flag = false;
-      if (type >= Types.NONE && move.pbIsSpecial(type) && move.Effect != PokemonUnity.Attack.Data.Effects.x11B)
+      if (type >= Types.NONE && move.IsSpecial(type) && move.Effect != PokemonUnity.Attack.Data.Effects.x11B)
       {
-        num2 = this.pbRoughStat(opponent, Stats.SPDEF, skill);
+        num2 = this.RoughStat(opponent, Stats.SPDEF, skill);
         flag = true;
       }
-      if (skill >= 48 && ((this.pbWeather != Weather.SANDSTORM ? 0 : (opponent.pbHasType(Types.ROCK) ? 1 : 0)) & (flag ? 1 : 0)) != 0)
+      if (skill >= 48 && ((this.Weather != Weather.SANDSTORM ? 0 : (opponent.HasType(Types.ROCK) ? 1 : 0)) & (flag ? 1 : 0)) != 0)
         num2 = (int) Math.Round((double) num2 * 1.5);
-      if (skill >= 100 && opponent.hasWorkingAbility(Abilities.MARVEL_SCALE) && opponent.Status > Status.NONE && move.pbIsPhysical(type))
+      if (skill >= 100 && opponent.hasWorkingAbility(Abilities.MARVEL_SCALE) && opponent.Status > Status.NONE && move.IsPhysical(type))
         num2 = (int) Math.Round((double) num2 * 1.5);
-      if (skill >= 100 && this.pbWeather == Weather.SUNNYDAY && move.pbIsSpecial(type))
+      if (skill >= 100 && this.Weather == Weather.SUNNYDAY && move.IsSpecial(type))
       {
         if (opponent.hasWorkingAbility(Abilities.FLOWER_GIFT) && opponent.Species == Pokemons.CHERRIM)
           num2 = (int) Math.Round((double) num2 * 1.5);
-        if (opponent.pbPartner.hasWorkingAbility(Abilities.FLOWER_GIFT) && opponent.pbPartner.Species == Pokemons.CHERRIM)
+        if (opponent.Partner.hasWorkingAbility(Abilities.FLOWER_GIFT) && opponent.Partner.Species == Pokemons.CHERRIM)
           num2 = (int) Math.Round((double) num2 * 1.5);
       }
       if (skill >= 48)
       {
         if (opponent.hasWorkingItem(Items.EVIOLITE) && Kernal.PokemonEvolutionsData[opponent.Species].Length > 0)
           num2 = (int) Math.Round((double) num2 * 1.5);
-        if (opponent.hasWorkingItem(Items.DEEP_SEA_SCALE) && opponent.Species == Pokemons.CLAMPERL && move.pbIsSpecial(type))
+        if (opponent.hasWorkingItem(Items.DEEP_SEA_SCALE) && opponent.Species == Pokemons.CLAMPERL && move.IsSpecial(type))
           num2 = (int) Math.Round((double) num2 * 2.0);
-        if (opponent.hasWorkingItem(Items.METAL_POWDER) && opponent.Species == Pokemons.DITTO && !opponent.effects.Transform && move.pbIsPhysical(type))
+        if (opponent.hasWorkingItem(Items.METAL_POWDER) && opponent.Species == Pokemons.DITTO && !opponent.effects.Transform && move.IsPhysical(type))
           num2 = (int) Math.Round((double) num2 * 2.0);
-        if (opponent.hasWorkingItem(Items.SOUL_DEW) && (opponent.Species == Pokemons.LATIAS || opponent.Species == Pokemons.LATIOS) && move.pbIsSpecial(type))
+        if (opponent.hasWorkingItem(Items.SOUL_DEW) && (opponent.Species == Pokemons.LATIAS || opponent.Species == Pokemons.LATIOS) && move.IsSpecial(type))
           num2 = (int) Math.Round((double) num2 * 1.5);
       }
       double num3 = Math.Floor(Math.Floor(Math.Floor(2.0 * (double) attacker.Level / 5.0 + 2.0) * basedamage * (double) num1 / (double) num2) / 50.0) + 2.0;
-      if (skill >= 48 && move.pbTargetsMultiple(attacker))
+      if (skill >= 48 && move.TargetsMultiple(attacker))
         num3 = (double) (int) Math.Round(num3 * 0.75);
       if (skill >= 32)
       {
-        switch (this.pbWeather)
+        switch (this.Weather)
         {
           case Weather.RAINDANCE:
             if (type == Types.FIRE)
@@ -4216,24 +4216,24 @@ label_1648:
             break;
         }
       }
-      if (skill >= 32 && attacker.pbHasType(type))
+      if (skill >= 32 && attacker.HasType(type))
         num3 = !attacker.hasWorkingAbility(Abilities.ADAPTABILITY) || skill < 48 ? (double) (int) Math.Round(num3 * 1.5) : (double) (int) Math.Round(num3 * 2.0);
-      float num4 = this.pbTypeModifier(type, attacker, opponent);
+      float num4 = this.TypeModifier(type, attacker, opponent);
       if (skill >= 48)
         num3 = (double) (int) Math.Round(num3 * (double) num4 * 1.0 / 8.0);
-      if (skill >= 32 && attacker.Status == Status.BURN && move.pbIsPhysical(type) && !attacker.hasWorkingAbility(Abilities.GUTS))
+      if (skill >= 32 && attacker.Status == Status.BURN && move.IsPhysical(type) && !attacker.hasWorkingAbility(Abilities.GUTS))
         num3 = (double) (int) Math.Round(num3 * 0.5);
       if (num3 < 1.0)
         num3 = 1.0;
-      if (skill >= 48 && opponent.pbOwnSide.Reflect > (byte) 0 && move.pbIsPhysical(type))
-        num3 = opponent.pbPartner.isFainted() ? (double) (int) Math.Round(num3 * 0.5) : (double) (int) Math.Round(num3 * 0.66);
-      if (skill >= 48 && opponent.pbOwnSide.LightScreen > (byte) 0 && move.pbIsSpecial(type))
-        num3 = opponent.pbPartner.isFainted() ? (double) (int) Math.Round(num3 * 0.5) : (double) (int) Math.Round(num3 * 0.66);
+      if (skill >= 48 && opponent.OwnSide.Reflect > (byte) 0 && move.IsPhysical(type))
+        num3 = opponent.Partner.isFainted() ? (double) (int) Math.Round(num3 * 0.5) : (double) (int) Math.Round(num3 * 0.66);
+      if (skill >= 48 && opponent.OwnSide.LightScreen > (byte) 0 && move.IsSpecial(type))
+        num3 = opponent.Partner.isFainted() ? (double) (int) Math.Round(num3 * 0.5) : (double) (int) Math.Round(num3 * 0.66);
       if (skill >= 100 && opponent.hasWorkingAbility(Abilities.MULTISCALE) && opponent.HP == opponent.TotalHP)
         num3 = (double) (int) Math.Round(num3 * 0.5);
       if (skill >= 100 && attacker.hasWorkingAbility(Abilities.TINTED_LENS) && (double) num4 < 8.0)
         num3 = (double) (int) Math.Round(num3 * 2.0);
-      if (skill >= 100 && opponent.pbPartner.hasWorkingAbility(Abilities.FRIEND_GUARD))
+      if (skill >= 100 && opponent.Partner.hasWorkingAbility(Abilities.FRIEND_GUARD))
         num3 = (double) (int) Math.Round(num3 * 0.75);
       if (skill >= 100 && (opponent.hasWorkingAbility(Abilities.SOLID_ROCK) || opponent.hasWorkingAbility(Abilities.FILTER)) && (double) num4 > 8.0)
         num3 = (double) (int) Math.Round(num3 * 0.75);
@@ -4281,11 +4281,11 @@ label_1648:
       return (int) num3;
     }
 
-    public int pbRoughAccuracy(IBattleMove move, IBattler attacker, IBattler opponent, int skill)
+    public int RoughAccuracy(IBattleMove move, IBattler attacker, IBattler opponent, int skill)
     {
       float num1 = 0.0f;
       int accuracy = move.Accuracy;
-      if (skill >= 32 && this.pbWeather == Weather.SUNNYDAY && (move.Effect == PokemonUnity.Attack.Data.Effects.x099 || move.Effect == PokemonUnity.Attack.Data.Effects.x14E))
+      if (skill >= 32 && this.Weather == Weather.SUNNYDAY && (move.Effect == PokemonUnity.Attack.Data.Effects.x099 || move.Effect == PokemonUnity.Attack.Data.Effects.x14E))
         num1 = 50f;
       int num2 = attacker.stages[6];
       if (opponent.hasWorkingAbility(Abilities.UNAWARE))
@@ -4308,7 +4308,7 @@ label_1648:
           num6 *= 1.1f;
         if (skill >= 48)
         {
-          IBattler pokemon = !this.doublebattle ? (IBattler) null : attacker.pbPartner;
+          IBattler pokemon = !this.doublebattle ? (IBattler) null : attacker.Partner;
           if (pokemon.IsNotNullOrNone() && pokemon.hasWorkingAbility(Abilities.VICTORY_STAR))
             num6 *= 1.1f;
         }
@@ -4320,13 +4320,13 @@ label_1648:
           num6 *= 0.8f;
         if (skill >= 100)
         {
-          if (opponent.hasWorkingAbility(Abilities.WONDER_SKIN) && move.basedamage == 0 && attacker.pbIsOpposing(opponent.Index))
+          if (opponent.hasWorkingAbility(Abilities.WONDER_SKIN) && move.basedamage == 0 && attacker.IsOpposing(opponent.Index))
             num6 /= 2f;
           if (opponent.hasWorkingAbility(Abilities.TANGLED_FEET) && opponent.effects.Confusion > 0)
             num6 /= 1.2f;
-          if (this.pbWeather == Weather.SANDSTORM && opponent.hasWorkingAbility(Abilities.SAND_VEIL))
+          if (this.Weather == Weather.SANDSTORM && opponent.hasWorkingAbility(Abilities.SAND_VEIL))
             num6 /= 1.2f;
-          if (this.pbWeather == Weather.HAIL && opponent.hasWorkingAbility(Abilities.SNOW_CLOAK))
+          if (this.Weather == Weather.HAIL && opponent.hasWorkingAbility(Abilities.SNOW_CLOAK))
             num6 /= 1.2f;
         }
         if (skill >= 48)
@@ -4351,7 +4351,7 @@ label_1648:
           num6 = 125f;
         if (opponent.effects.Telekinesis > 0)
           num6 = 125f;
-        switch (this.pbWeather)
+        switch (this.Weather)
         {
           case Weather.RAINDANCE:
             if (move.Effect == PokemonUnity.Attack.Data.Effects.x099 || move.Effect == PokemonUnity.Attack.Data.Effects.x14E)
@@ -4380,7 +4380,7 @@ label_1648:
       return (int) num6;
     }
 
-    public void pbChooseMoves(int index)
+    public void ChooseMoves(int index)
     {
       IBattler battler = this.battlers[index];
       int[] scores = new int[4];
@@ -4389,7 +4389,7 @@ label_1648:
       int maxValue = 0;
       int idxTarget = -1;
       int skill = 0;
-      bool flag1 = (this.opponent == null || this.opponent.Length == 0) && this.pbIsOpposing(index);
+      bool flag1 = (this.opponent == null || this.opponent.Length == 0) && this.IsOpposing(index);
       if (flag1)
       {
         for (int idxMove = 0; idxMove < 4; ++idxMove)
@@ -4404,29 +4404,29 @@ label_1648:
       }
       else
       {
-        skill = (int) Kernal.TrainerMetaData[this.pbGetOwner(battler.Index).trainertype].SkillLevel;
-        IBattler opponent = battler.pbOppositeOpposing;
-        if (this.doublebattle && !opponent.isFainted() && !opponent.pbPartner.isFainted())
+        skill = (int) Kernal.TrainerMetaData[this.GetOwner(battler.Index).trainertype].SkillLevel;
+        IBattler opponent = battler.OppositeOpposing;
+        if (this.doublebattle && !opponent.isFainted() && !opponent.Partner.isFainted())
         {
-          IBattler pbPartner = opponent.pbPartner;
+          IBattler Partner = opponent.Partner;
           List<int[]> source = new List<int[]>();
           numArray = new int[4]{ -1, -1, -1, -1 };
           for (int idxMove = 0; idxMove < 4; ++idxMove)
           {
             if (this.CanChooseMove(index, idxMove, false))
             {
-              int num1 = this.pbGetMoveScore(battler.moves[idxMove], battler, opponent, skill);
-              int num2 = this.pbGetMoveScore(battler.moves[idxMove], battler, pbPartner, skill);
+              int num1 = this.GetMoveScore(battler.moves[idxMove], battler, opponent, skill);
+              int num2 = this.GetMoveScore(battler.moves[idxMove], battler, Partner, skill);
               if (battler.moves[idxMove].Target == Targets.ALL_POKEMON || battler.moves[idxMove].Target == Targets.ALL_OTHER_POKEMON || battler.moves[idxMove].Target == Targets.ENTIRE_FIELD || battler.moves[idxMove].Target == Targets.USERS_FIELD)
               {
-                if (battler.pbPartner.isFainted())
+                if (battler.Partner.isFainted())
                 {
                   num1 = num1;
                   num2 = num2;
                 }
                 else
                 {
-                  int moveScore = this.pbGetMoveScore(battler.moves[idxMove], battler, battler.pbPartner, skill);
+                  int moveScore = this.GetMoveScore(battler.moves[idxMove], battler, battler.Partner, skill);
                   if (moveScore >= 140)
                   {
                     num1 = 0;
@@ -4462,7 +4462,7 @@ label_1648:
                 idxMove * 2 + 1,
                 idxMove,
                 num2,
-                pbPartner.Index
+                Partner.Index
               });
             }
           }
@@ -4487,12 +4487,12 @@ label_1648:
         else
         {
           if (this.doublebattle && opponent.isFainted())
-            opponent = opponent.pbPartner;
+            opponent = opponent.Partner;
           for (int idxMove = 0; idxMove < 4; ++idxMove)
           {
             if (this.CanChooseMove(index, idxMove, false))
             {
-              scores[idxMove] = this.pbGetMoveScore(battler.moves[idxMove], battler, opponent, skill);
+              scores[idxMove] = this.GetMoveScore(battler.moves[idxMove], battler, opponent, skill);
               intList1.Add(idxMove);
             }
             if (scores[idxMove] < 0)
@@ -4540,7 +4540,7 @@ label_1648:
         }
       }
       GameDebug.Log(message);
-      if (!flag1 && num3 > 100 && this.pbStdDev(scores) >= 40 && (uint) Core.Rand.Next(10) > 0U)
+      if (!flag1 && num3 > 100 && this.StdDev(scores) >= 40 && (uint) Core.Rand.Next(10) > 0U)
       {
         List<int> intList2 = new List<int>();
         for (int index8 = 0; index8 < 4; ++index8)
@@ -4556,12 +4556,12 @@ label_1648:
         {
           int idxMove = intList2[Core.Rand.Next(intList2.Count)];
           GameDebug.Log("[AI] Prefer #" + Game._INTL(battler.moves[idxMove].id.ToString(TextScripts.Name)));
-          this.pbRegisterMove(index, idxMove, false);
+          this.RegisterMove(index, idxMove, false);
           if (numArray != null)
             idxTarget = numArray[idxMove];
           if (!this.doublebattle || idxTarget < 0)
             return;
-          this.pbRegisterTarget(index, idxTarget);
+          this.RegisterTarget(index, idxTarget);
           return;
         }
       }
@@ -4585,19 +4585,19 @@ label_1648:
           }
           flag2 = flag3 && (uint) Core.Rand.Next(10) > 0U;
         }
-        if (flag2 && this.pbEnemyShouldWithdrawEx(index, true))
+        if (flag2 && this.EnemyShouldWithdrawEx(index, true))
         {
           GameDebug.Log("[AI] Switching due to terrible moves");
-          GameDebug.Log(string.Format("{0},{1},{2},\r\n\t\t\t\t\t\t\t{3},\r\n\t\t\t\t\t\t\t{4}", (object) index, (object) this.choices[index].Action, (object) this.choices[index].Index, (object) this.pbCanChooseNonActive(index), (object) this.battlers[index].pbNonActivePokemonCount));
+          GameDebug.Log(string.Format("{0},{1},{2},\r\n\t\t\t\t\t\t\t{3},\r\n\t\t\t\t\t\t\t{4}", (object) index, (object) this.choices[index].Action, (object) this.choices[index].Index, (object) this.CanChooseNonActive(index), (object) this.battlers[index].NonActivePokemonCount));
           return;
         }
       }
       if (num3 <= 0)
       {
         if (intList1.Count > 0)
-          this.pbRegisterMove(index, intList1[Core.Rand.Next(intList1.Count)], false);
+          this.RegisterMove(index, intList1[Core.Rand.Next(intList1.Count)], false);
         else
-          this.pbAutoChooseMove(index, true);
+          this.AutoChooseMove(index, true);
       }
       else
       {
@@ -4610,7 +4610,7 @@ label_1648:
             num10 += scores[idxMove];
             if (num9 < num10)
             {
-              this.pbRegisterMove(index, idxMove, false);
+              this.RegisterMove(index, idxMove, false);
               if (numArray != null)
               {
                 idxTarget = numArray[idxMove];
@@ -4625,21 +4625,21 @@ label_1648:
         GameDebug.Log("[AI] Will use #" + this.choices[index].Move.Name);
       if (!this.doublebattle || idxTarget < 0)
         return;
-      this.pbRegisterTarget(index, idxTarget);
+      this.RegisterTarget(index, idxTarget);
     }
 
-    public bool pbEnemyShouldMegaEvolve(int index) => this.pbCanMegaEvolve(index);
+    public bool EnemyShouldMegaEvolve(int index) => this.CanMegaEvolve(index);
 
-    public bool pbEnemyShouldUseItem(int index)
+    public bool EnemyShouldUseItem(int index)
     {
-      Items use = this.pbEnemyItemToUse(index);
+      Items use = this.EnemyItemToUse(index);
       if (use <= Items.NONE)
         return false;
-      this.pbRegisterItem(index, use, new int?());
+      this.RegisterItem(index, use, new int?());
       return true;
     }
 
-    public bool pbEnemyItemAlreadyUsed(int index, Items item, Items[] items)
+    public bool EnemyItemAlreadyUsed(int index, Items item, Items[] items)
     {
       if (this.choices[1].Action == ChoiceAction.UseItem && (Items) this.choices[1].Index == item)
       {
@@ -4655,11 +4655,11 @@ label_1648:
       return false;
     }
 
-    public Items pbEnemyItemToUse(int index)
+    public Items EnemyItemToUse(int index)
     {
       if (!this.internalbattle)
         return Items.NONE;
-      Items[] ownerItems = this.pbGetOwnerItems(index);
+      Items[] ownerItems = this.GetOwnerItems(index);
       if (ownerItems == null)
         return Items.NONE;
       IBattler battler = this.battlers[index];
@@ -4668,12 +4668,12 @@ label_1648:
       bool flag = false;
       foreach (Items items in ownerItems)
       {
-        if (!this.pbEnemyItemAlreadyUsed(index, items, ownerItems) && (items == Items.POTION || items == Items.SUPER_POTION || items == Items.HYPER_POTION || items == Items.MAX_POTION || items == Items.FULL_RESTORE))
+        if (!this.EnemyItemAlreadyUsed(index, items, ownerItems) && (items == Items.POTION || items == Items.SUPER_POTION || items == Items.HYPER_POTION || items == Items.MAX_POTION || items == Items.FULL_RESTORE))
           flag = true;
       }
       foreach (Items use in ownerItems)
       {
-        if (!this.pbEnemyItemAlreadyUsed(index, use, ownerItems))
+        if (!this.EnemyItemAlreadyUsed(index, use, ownerItems))
         {
           int num1;
           switch (use)
@@ -4733,7 +4733,7 @@ label_1648:
                 nullable1 = new Stats?(Stats.ACCURACY);
               Stats? nullable2 = nullable1;
               Stats stats = Stats.HP;
-              if (nullable2.GetValueOrDefault() > stats & nullable2.HasValue && battler is IBattlerEffect battlerEffect && !battlerEffect.pbTooHigh(nullable1.Value) && Core.Rand.Next(10) < 3 - battler.stages[(int) nullable1.Value])
+              if (nullable2.GetValueOrDefault() > stats & nullable2.HasValue && battler is IBattlerEffect battlerEffect && !battlerEffect.TooHigh(nullable1.Value) && Core.Rand.Next(10) < 3 - battler.stages[(int) nullable1.Value])
                 return use;
             }
           }
@@ -4743,25 +4743,25 @@ label_41:;
       return Items.NONE;
     }
 
-    public virtual bool pbEnemyShouldWithdraw(int index) => this.pbEnemyShouldWithdrawEx(index, false);
+    public virtual bool EnemyShouldWithdraw(int index) => this.EnemyShouldWithdrawEx(index, false);
 
-    public bool pbEnemyShouldWithdrawEx(int index, bool alwaysSwitch)
+    public bool EnemyShouldWithdrawEx(int index, bool alwaysSwitch)
     {
       if (this.opponent == null)
         return false;
       bool flag = alwaysSwitch;
       int idxMove1 = -1;
       Types type = Types.NONE;
-      int skillLevel = (int) Kernal.TrainerMetaData[this.pbGetOwner(index).trainertype].SkillLevel;
+      int skillLevel = (int) Kernal.TrainerMetaData[this.GetOwner(index).trainertype].SkillLevel;
       if (this.opponent != null && !flag && this.battlers[index].turncount > 0 && skillLevel >= 48)
       {
-        IBattler battler = this.battlers[index].pbOppositeOpposing;
+        IBattler battler = this.battlers[index].OppositeOpposing;
         if (battler.isFainted())
-          battler = battler.pbPartner;
+          battler = battler.Partner;
         if (!battler.isFainted() && battler.lastMoveUsed > Moves.NONE && Math.Abs(battler.Level - this.battlers[index].Level) <= 6)
         {
           MoveData moveData = Kernal.MoveData[battler.lastMoveUsed];
-          float num1 = this.pbTypeModifier(moveData.Type, this.battlers[index], this.battlers[index]);
+          float num1 = this.TypeModifier(moveData.Type, this.battlers[index], this.battlers[index]);
           type = moveData.Type;
           int? power1 = moveData.Power;
           int num2 = 70;
@@ -4804,22 +4804,22 @@ label_41:;
         int num5 = 0;
         IBattler battler = this.battlers[index];
         int encoreIndex = this.battlers[index].effects.EncoreIndex;
-        if (!battler.pbOpposing1.isFainted())
+        if (!battler.Opposing1.isFainted())
         {
-          num4 += this.pbGetMoveScore(battler.moves[encoreIndex], battler, battler.pbOpposing1, skillLevel);
+          num4 += this.GetMoveScore(battler.moves[encoreIndex], battler, battler.Opposing1, skillLevel);
           ++num5;
         }
-        if (!battler.pbOpposing2.isFainted())
+        if (!battler.Opposing2.isFainted())
         {
-          num4 += this.pbGetMoveScore(battler.moves[encoreIndex], battler, battler.pbOpposing2, skillLevel);
+          num4 += this.GetMoveScore(battler.moves[encoreIndex], battler, battler.Opposing2, skillLevel);
           ++num5;
         }
         if (num5 > 0 && num4 / num5 <= 20 && Core.Rand.Next(10) < 8)
           flag = true;
       }
-      if (skillLevel >= 48 && !this.doublebattle && !this.battlers[index].pbOppositeOpposing.isFainted())
+      if (skillLevel >= 48 && !this.doublebattle && !this.battlers[index].OppositeOpposing.isFainted())
       {
-        IBattler oppositeOpposing = this.battlers[index].pbOppositeOpposing;
+        IBattler oppositeOpposing = this.battlers[index].OppositeOpposing;
         if ((oppositeOpposing.effects.HyperBeam > 0 || oppositeOpposing.hasWorkingAbility(Abilities.TRUANT) && oppositeOpposing.effects.Truant) && Core.Rand.Next(100) < 80)
           flag = false;
       }
@@ -4838,26 +4838,26 @@ label_41:;
         IBattler[] array = ((IEnumerable<IBattler>) this.battlers).Where<IBattler>((Func<IBattler, bool>) (b => b.Index % 2 == index % 2)).ToArray<IBattler>();
         for (int i = 0; i < array.Length; i++)
         {
-          if (this.pbCanSwitch(index, i, false, false))
+          if (this.CanSwitch(index, i, false, false))
           {
             if (this.battlers[index].effects.PerishSong != 1)
             {
-              int spikes = (int) this.battlers[index].pbOwnSide.Spikes;
-              if ((spikes == 1 && array[i].HP <= array[i].TotalHP / 8 || spikes == 2 && array[i].HP <= array[i].TotalHP / 6 || spikes == 3 && array[i].HP <= array[i].TotalHP / 4) && !array[i].pbHasType(Types.FLYING) && !array[i].hasWorkingAbility(Abilities.LEVITATE))
+              int spikes = (int) this.battlers[index].OwnSide.Spikes;
+              if ((spikes == 1 && array[i].HP <= array[i].TotalHP / 8 || spikes == 2 && array[i].HP <= array[i].TotalHP / 6 || spikes == 3 && array[i].HP <= array[i].TotalHP / 4) && !array[i].HasType(Types.FLYING) && !array[i].hasWorkingAbility(Abilities.LEVITATE))
                 continue;
             }
-            if (type >= Types.NONE && (double) this.pbTypeModifier(type, this.battlers[index], this.battlers[index]) == 0.0)
+            if (type >= Types.NONE && (double) this.TypeModifier(type, this.battlers[index], this.battlers[index]) == 0.0)
             {
               int num = 65;
-              if ((double) this.pbTypeModifier2(array[i], this.battlers[index].pbOppositeOpposing) > 8.0)
+              if ((double) this.TypeModifier2(array[i], this.battlers[index].OppositeOpposing) > 8.0)
                 num = 85;
               if (Core.Rand.Next(100) < num)
                 source = source.Where<int>((Func<int, bool>) (x => x == i)).Concat<int>(source.Where<int>((Func<int, bool>) (x => x != i))).ToList<int>();
             }
-            else if (type >= Types.NONE && (double) this.pbTypeModifier(type, this.battlers[index], this.battlers[index]) < 8.0)
+            else if (type >= Types.NONE && (double) this.TypeModifier(type, this.battlers[index], this.battlers[index]) < 8.0)
             {
               int num = 40;
-              if ((double) this.pbTypeModifier2(array[i], this.battlers[index].pbOppositeOpposing) > 8.0)
+              if ((double) this.TypeModifier2(array[i], this.battlers[index].OppositeOpposing) > 8.0)
                 num = 60;
               if (Core.Rand.Next(100) < num)
                 source = source.Where<int>((Func<int, bool>) (x => x == i)).Concat<int>(source.Where<int>((Func<int, bool>) (x => x != i))).ToList<int>();
@@ -4867,30 +4867,30 @@ label_41:;
           }
         }
         if (source.Count > 0)
-          return idxMove1 != -1 && this.pbRegisterMove(index, idxMove1, false) || this.pbRegisterSwitch(index, source[0]);
+          return idxMove1 != -1 && this.RegisterMove(index, idxMove1, false) || this.RegisterSwitch(index, source[0]);
       }
       return false;
     }
 
-    public int pbDefaultChooseNewEnemy(int index, IPokemon[] party)
+    public int DefaultChooseNewEnemy(int index, IPokemon[] party)
     {
       List<int> intList = new List<int>();
       for (int pkmnidxTo = 0; pkmnidxTo < party.Length - 1; ++pkmnidxTo)
       {
-        if (this.pbCanSwitchLax(index, pkmnidxTo, false))
+        if (this.CanSwitchLax(index, pkmnidxTo, false))
           intList.Add(pkmnidxTo);
       }
-      return intList.Count > 0 ? this.pbChooseBestNewEnemy(index, party, intList.ToArray()) : -1;
+      return intList.Count > 0 ? this.ChooseBestNewEnemy(index, party, intList.ToArray()) : -1;
     }
 
-    public int pbChooseBestNewEnemy(int index, IPokemon[] party, int[] enemies)
+    public int ChooseBestNewEnemy(int index, IPokemon[] party, int[] enemies)
     {
       if (enemies == null || enemies.Length == 0)
         return -1;
       if (Game.GameData.PokemonTemp == null)
         Game.GameData.PokemonTemp = new PokemonTemp().initialize();
-      IBattler pokemon1 = this.battlers[index].pbOpposing1;
-      IBattler pokemon2 = this.battlers[index].pbOpposing2;
+      IBattler pokemon1 = this.battlers[index].Opposing1;
+      IBattler pokemon2 = this.battlers[index].Opposing2;
       if (pokemon1.IsNotNullOrNone() && pokemon1.isFainted())
         pokemon1 = (IBattler) null;
       if (pokemon2.IsNotNullOrNone() && pokemon2.isFainted())
@@ -4925,27 +4925,27 @@ label_41:;
       return num1;
     }
 
-    public void pbDefaultChooseEnemyCommand(int index)
+    public void DefaultChooseEnemyCommand(int index)
     {
       if (!this.CanShowFightMenu(index))
       {
-        if (this.pbEnemyShouldUseItem(index) || this.pbEnemyShouldWithdraw(index))
+        if (this.EnemyShouldUseItem(index) || this.EnemyShouldWithdraw(index))
           return;
-        this.pbAutoChooseMove(index, true);
+        this.AutoChooseMove(index, true);
       }
       else
       {
-        if (this.pbEnemyShouldUseItem(index) || this.pbEnemyShouldWithdraw(index) || this.pbAutoFightMenu(index))
+        if (this.EnemyShouldUseItem(index) || this.EnemyShouldWithdraw(index) || this.AutoFightMenu(index))
           return;
-        if (this.pbEnemyShouldMegaEvolve(index))
-          this.pbRegisterMegaEvolution(index);
-        this.pbChooseMoves(index);
+        if (this.EnemyShouldMegaEvolve(index))
+          this.RegisterMegaEvolution(index);
+        this.ChooseMoves(index);
       }
     }
 
-    public bool pbDbgPlayerOnly(int idx) => this.pbOwnedByPlayer(idx);
+    public bool DbgPlayerOnly(int idx) => this.OwnedByPlayer(idx);
 
-    public int pbStdDev(int[] scores)
+    public int StdDev(int[] scores)
     {
       int num1 = 0;
       int num2 = 0;
@@ -5261,7 +5261,7 @@ label_41:;
       this.priority = (IBattler[]) new Pokemon[this.battlers.Length];
       this.snaggedpokemon = new List<int>();
       this.runCommand = 0;
-      this.struggle = !Kernal.MoveData.Keys.Contains(Moves.STRUGGLE) ? new PokeBattle_Struggle().Initialize((IBattle) this, (IMove) new PokemonUnity.Attack.Move(Moves.STRUGGLE)) : Move.pbFromPBMove((IBattle) this, (IMove) new PokemonUnity.Attack.Move(Moves.STRUGGLE));
+      this.struggle = !Kernal.MoveData.Keys.Contains(Moves.STRUGGLE) ? new PokeBattle_Struggle().Initialize((IBattle) this, (IMove) new PokemonUnity.Attack.Move(Moves.STRUGGLE)) : Move.FromPBMove((IBattle) this, (IMove) new PokemonUnity.Attack.Move(Moves.STRUGGLE));
       for (int idx = 0; idx < this.battlers.Length; ++idx)
       {
         this.battlers[idx] = (IBattler) new Pokemon((IBattle) this, (int) (sbyte) idx);
@@ -5289,76 +5289,76 @@ label_41:;
       return (IBattle) this;
     }
 
-    public virtual int pbRandom(int index) => Core.Rand.Next(index);
+    public virtual int Random(int index) => Core.Rand.Next(index);
 
-    public virtual void pbAbort() => throw new BattleAbortedException("Battle aborted");
+    public virtual void Abort() => throw new BattleAbortedException("Battle aborted");
 
-    public virtual void pbStorePokemon(IPokemon pokemon)
+    public virtual void StorePokemon(IPokemon pokemon)
     {
       if (pokemon is IPokemonShadowPokemon pokemonShadowPokemon && !pokemonShadowPokemon.isShadow)
       {
-        if (this.pbDisplayConfirm(Game._INTL("Would you like to give a nickname to {1}?", (object) Game._INTL(pokemon.Species.ToString(TextScripts.Name)))))
+        if (this.DisplayConfirm(Game._INTL("Would you like to give a nickname to {1}?", (object) Game._INTL(pokemon.Species.ToString(TextScripts.Name)))))
         {
           string nick = string.Empty;
           if (this.scene is IPokeBattle_Scene scene)
           {
             string helptext = Game._INTL("{1}'s nickname?", (object) Game._INTL(pokemon.Species.ToString(TextScripts.Name)));
             IPokemon pokemon1 = pokemon;
-            nick = scene.pbNameEntry(helptext, pokemon1);
+            nick = scene.NameEntry(helptext, pokemon1);
           }
           if (!string.IsNullOrEmpty(nick))
             (pokemon as PokemonUnity.Monster.Pokemon).SetNickname(nick);
         }
       }
-      int box1 = this.peer.pbCurrentBox();
-      int box2 = this.peer.pbStorePokemon(this.pbPlayer(), pokemon);
+      int box1 = this.peer.CurrentBox();
+      int box2 = this.peer.StorePokemon(this.Player(), pokemon);
       if (box2 < 0)
         return;
-      string storageCreator = this.peer.pbGetStorageCreator();
-      string str1 = this.peer.pbBoxName(box1);
-      string str2 = this.peer.pbBoxName(box2);
+      string storageCreator = this.peer.GetStorageCreator();
+      string str1 = this.peer.BoxName(box1);
+      string str2 = this.peer.BoxName(box2);
       if (box2 != box1)
       {
         if (storageCreator != null)
-          this.pbDisplayPaused(Game._INTL("Box \"{1}\" on {2}'s PC was full.", (object) str1, (object) storageCreator));
+          this.DisplayPaused(Game._INTL("Box \"{1}\" on {2}'s PC was full.", (object) str1, (object) storageCreator));
         else
-          this.pbDisplayPaused(Game._INTL("Box \"{1}\" on someone's PC was full.", (object) str1));
-        this.pbDisplayPaused(Game._INTL("{1} was transferred to box \"{2}\".", (object) pokemon.Name, (object) str2));
+          this.DisplayPaused(Game._INTL("Box \"{1}\" on someone's PC was full.", (object) str1));
+        this.DisplayPaused(Game._INTL("{1} was transferred to box \"{2}\".", (object) pokemon.Name, (object) str2));
       }
       else
       {
         if (storageCreator != null)
-          this.pbDisplayPaused(Game._INTL("{1} was transferred to {2}'s PC.", (object) pokemon.Name, (object) storageCreator));
+          this.DisplayPaused(Game._INTL("{1} was transferred to {2}'s PC.", (object) pokemon.Name, (object) storageCreator));
         else
-          this.pbDisplayPaused(Game._INTL("{1} was transferred to someone's PC.", (object) pokemon.Name));
-        this.pbDisplayPaused(Game._INTL("It was stored in box \"{1}\".", (object) str2));
+          this.DisplayPaused(Game._INTL("{1} was transferred to someone's PC.", (object) pokemon.Name));
+        this.DisplayPaused(Game._INTL("It was stored in box \"{1}\".", (object) str2));
       }
     }
 
-    public virtual void pbThrowPokeball(
+    public virtual void ThrowPokeball(
       int idxPokemon,
       Items ball,
       int? rareness = null,
       bool showplayer = false)
     {
       string str = Game._INTL(ball.ToString(TextScripts.Name));
-      IBattler battler = !this.pbIsOpposing(idxPokemon) ? this.battlers[idxPokemon].pbOppositeOpposing : this.battlers[idxPokemon];
+      IBattler battler = !this.IsOpposing(idxPokemon) ? this.battlers[idxPokemon].OppositeOpposing : this.battlers[idxPokemon];
       if (battler.isFainted())
-        battler = battler.pbPartner;
-      this.pbDisplayBrief(Game._INTL("{1} threw one {2}!", (object) Game.GameData.Trainer.name, (object) str));
+        battler = battler.Partner;
+      this.DisplayBrief(Game._INTL("{1} threw one {2}!", (object) Game.GameData.Trainer.name, (object) str));
       if (battler.isFainted())
       {
-        this.pbDisplay(Game._INTL("But there was no target..."));
+        this.Display(Game._INTL("But there was no target..."));
       }
       else
       {
         int num1 = 0;
         bool flag = false;
-        if (this.opponent.Length != 0 && (Game.GameData is IItemCheck gameData && !gameData.pbIsSnagBall(ball) || battler is IBattlerShadowPokemon battlerShadowPokemon && !battlerShadowPokemon.isShadow()))
+        if (this.opponent.Length != 0 && (Game.GameData is IItemCheck gameData && !gameData.IsSnagBall(ball) || battler is IBattlerShadowPokemon battlerShadowPokemon && !battlerShadowPokemon.isShadow()))
         {
           if (this.scene is IPokeBattle_Scene scene)
-            scene.pbThrowAndDeflect(ball, 1);
-          this.pbDisplay(Game._INTL("The Trainer blocked the Ball!\nDon't be a thief!"));
+            scene.ThrowAndDeflect(ball, 1);
+          this.Display(Game._INTL("The Trainer blocked the Ball!\nDon't be a thief!"));
         }
         else
         {
@@ -5397,13 +5397,13 @@ label_41:;
             if (num2 < 1)
               num2 = 1;
             int num4 = (int) Math.Floor(65536.0 / Math.Pow((double) byte.MaxValue / (double) num2, 3.0 / 16.0));
-            if (this.pbRandom(65536) < num4)
+            if (this.Random(65536) < num4)
               ++num1;
-            if (this.pbRandom(65536) < num4 && num1 == 1)
+            if (this.Random(65536) < num4 && num1 == 1)
               ++num1;
-            if (this.pbRandom(65536) < num4 && num1 == 2)
+            if (this.Random(65536) < num4 && num1 == 2)
               ++num1;
-            if (this.pbRandom(65536) < num4 && num1 == 3)
+            if (this.Random(65536) < num4 && num1 == 3)
               ++num1;
           }
           GameDebug.Log(string.Format("[Threw Poké Ball] #{0}, #{1} shakes (4=capture)", (object) str, (object) num1));
@@ -5414,39 +5414,39 @@ label_41:;
             int num5 = flag ? 1 : 0;
             int index = battler.Index;
             int num6 = showplayer ? 1 : 0;
-            scene1.pbThrow((Items) ball1, shakes, num5 != 0, index, num6 != 0);
+            scene1.Throw((Items) ball1, shakes, num5 != 0, index, num6 != 0);
           }
           switch (num1)
           {
             case 0:
-              this.pbDisplay(Game._INTL("Oh no! The Pokémon broke free!"));
+              this.Display(Game._INTL("Oh no! The Pokémon broke free!"));
               BallHandlers.OnFailCatch(ball, (IBattle) this, battler);
               break;
             case 1:
-              this.pbDisplay(Game._INTL("Aww... It appeared to be caught!"));
+              this.Display(Game._INTL("Aww... It appeared to be caught!"));
               BallHandlers.OnFailCatch(ball, (IBattle) this, battler);
               break;
             case 2:
-              this.pbDisplay(Game._INTL("Aargh! Almost had it!"));
+              this.Display(Game._INTL("Aargh! Almost had it!"));
               BallHandlers.OnFailCatch(ball, (IBattle) this, battler);
               break;
             case 3:
-              this.pbDisplay(Game._INTL("Gah! It was so close, too!"));
+              this.Display(Game._INTL("Gah! It was so close, too!"));
               BallHandlers.OnFailCatch(ball, (IBattle) this, battler);
               break;
             case 4:
-              this.pbDisplayBrief(Game._INTL("Gotcha! {1} was caught!", (object) pokemon.Name));
+              this.DisplayBrief(Game._INTL("Gotcha! {1} was caught!", (object) pokemon.Name));
               if (this.scene is IPokeBattle_Scene scene2)
-                scene2.pbThrowSuccess();
-              if (Game.GameData is IItemCheck gameData1 && gameData1.pbIsSnagBall(ball) && (uint) this.opponent.Length > 0U)
+                scene2.ThrowSuccess();
+              if (Game.GameData is IItemCheck gameData1 && gameData1.IsSnagBall(ball) && (uint) this.opponent.Length > 0U)
               {
-                this.pbRemoveFromParty(battler.Index, battler.pokemonIndex);
-                battler.pbReset();
+                this.RemoveFromParty(battler.Index, battler.pokemonIndex);
+                battler.Reset();
                 battler.participants = (IList<int>) new List<int>();
               }
               else
                 this.decision = BattleResults.CAPTURED;
-              if (Game.GameData is IItemCheck gameData2 && gameData2.pbIsSnagBall(ball))
+              if (Game.GameData is IItemCheck gameData2 && gameData2.IsSnagBall(ball))
               {
                 pokemon.ot = this.player[0].name;
                 pokemon.trainerID = this.player[0].id;
@@ -5457,32 +5457,32 @@ label_41:;
                 pokemonMegaEvolution1.makeUnmega();
               if (pokemon is IPokemonMegaEvolution pokemonMegaEvolution2)
                 pokemonMegaEvolution2.makeUnprimal();
-              pokemon.pbRecordFirstMoves();
+              pokemon.RecordFirstMoves();
               BallHandlers.OnCatch(ball, (IBattle) this, pokemon);
               if (Game.GameData.Trainer.pokedex && !this.player[0].hasOwned(species))
               {
                 this.player[0].setOwned(species);
-                this.pbDisplayPaused(Game._INTL("{1}'s data was added to the Pokédex.", (object) pokemon.Name));
+                this.DisplayPaused(Game._INTL("{1}'s data was added to the Pokédex.", (object) pokemon.Name));
                 if (this.scene is IPokeBattle_Scene scene3)
-                  scene3.pbShowPokedex(pokemon.Species);
+                  scene3.ShowPokedex(pokemon.Species);
               }
               if (this.scene is IPokeBattle_Scene scene4)
-                scene4.pbHideCaptureBall();
-              if (Game.GameData is IItemCheck gameData3 && gameData3.pbIsSnagBall(ball) && (uint) this.opponent.Length > 0U)
+                scene4.HideCaptureBall();
+              if (Game.GameData is IItemCheck gameData3 && gameData3.IsSnagBall(ball) && (uint) this.opponent.Length > 0U)
               {
                 if (pokemon is IPokemonShadowPokemon pokemonShadowPokemon)
-                  pokemonShadowPokemon.pbUpdateShadowMoves();
+                  pokemonShadowPokemon.UpdateShadowMoves();
                 this.snaggedpokemon.Add((int) (byte) battler.Index);
                 break;
               }
-              this.pbStorePokemon(pokemon);
+              this.StorePokemon(pokemon);
               break;
           }
         }
       }
     }
 
-    public virtual bool pbDoubleBattleAllowed()
+    public virtual bool DoubleBattleAllowed()
     {
       if (!this.fullparty1 && this.party1.Length > 6 || !this.fullparty2 && this.party2.Length > 6)
         return false;
@@ -5496,36 +5496,36 @@ label_41:;
         return false;
       if ((uint) opponent.Length > 0U)
       {
-        int nextUnfainted1 = this.pbFindNextUnfainted(this.party2, 0, this.pbSecondPartyBegin(1));
-        int nextUnfainted2 = this.pbFindNextUnfainted(this.party2, this.pbSecondPartyBegin(1), -1);
+        int nextUnfainted1 = this.FindNextUnfainted(this.party2, 0, this.SecondPartyBegin(1));
+        int nextUnfainted2 = this.FindNextUnfainted(this.party2, this.SecondPartyBegin(1), -1);
         if (nextUnfainted1 < 0 || nextUnfainted2 < 0)
           return false;
       }
       else
       {
-        int nextUnfainted3 = this.pbFindNextUnfainted(this.party2, 0, -1);
-        int nextUnfainted4 = this.pbFindNextUnfainted(this.party2, nextUnfainted3 + 1, -1);
+        int nextUnfainted3 = this.FindNextUnfainted(this.party2, 0, -1);
+        int nextUnfainted4 = this.FindNextUnfainted(this.party2, nextUnfainted3 + 1, -1);
         if (nextUnfainted3 < 0 || nextUnfainted4 < 0)
           return false;
       }
       if ((uint) player.Length > 0U)
       {
-        int nextUnfainted5 = this.pbFindNextUnfainted(this.party1, 0, this.pbSecondPartyBegin(0));
-        int nextUnfainted6 = this.pbFindNextUnfainted(this.party1, this.pbSecondPartyBegin(0), -1);
+        int nextUnfainted5 = this.FindNextUnfainted(this.party1, 0, this.SecondPartyBegin(0));
+        int nextUnfainted6 = this.FindNextUnfainted(this.party1, this.SecondPartyBegin(0), -1);
         if (nextUnfainted5 < 0 || nextUnfainted6 < 0)
           return false;
       }
       else
       {
-        int nextUnfainted7 = this.pbFindNextUnfainted(this.party1, 0, -1);
-        int nextUnfainted8 = this.pbFindNextUnfainted(this.party1, nextUnfainted7 + 1, -1);
+        int nextUnfainted7 = this.FindNextUnfainted(this.party1, 0, -1);
+        int nextUnfainted8 = this.FindNextUnfainted(this.party1, nextUnfainted7 + 1, -1);
         if (nextUnfainted7 < 0 || nextUnfainted8 < 0)
           return false;
       }
       return true;
     }
 
-    public Weather pbWeather
+    public Weather Weather
     {
       get
       {
@@ -5538,19 +5538,19 @@ label_41:;
       }
     }
 
-    public bool pbIsOpposing(int index) => index % 2 == 1;
+    public bool IsOpposing(int index) => index % 2 == 1;
 
-    public bool pbOwnedByPlayer(int index) => !this.pbIsOpposing(index) && (this.player.Length == 0 || index != 2);
+    public bool OwnedByPlayer(int index) => !this.IsOpposing(index) && (this.player.Length == 0 || index != 2);
 
-    public bool pbIsDoubleBattler(int index) => index >= 2;
+    public bool IsDoubleBattler(int index) => index >= 2;
 
     public string ToString(int battlerindex, int pokemonindex)
     {
-      IPokemon[] pokemonArray = this.pbParty(battlerindex);
-      return this.pbIsOpposing(battlerindex) ? (this.opponent != null ? Game._INTL("The foe {1}", (object) pokemonArray[pokemonindex].Name) : Game._INTL("The wild {1}", (object) pokemonArray[pokemonindex].Name)) : Game._INTL("{1}", (object) pokemonArray[pokemonindex].Name);
+      IPokemon[] pokemonArray = this.Party(battlerindex);
+      return this.IsOpposing(battlerindex) ? (this.opponent != null ? Game._INTL("The foe {1}", (object) pokemonArray[pokemonindex].Name) : Game._INTL("The wild {1}", (object) pokemonArray[pokemonindex].Name)) : Game._INTL("{1}", (object) pokemonArray[pokemonindex].Name);
     }
 
-    public bool pbIsUnlosableItem(IBattler pkmn, Items item)
+    public bool IsUnlosableItem(IBattler pkmn, Items item)
     {
       if (Kernal.ItemData[item].IsLetter)
         return true;
@@ -5649,7 +5649,7 @@ label_41:;
       return false;
     }
 
-    public IBattler pbCheckGlobalAbility(Abilities a)
+    public IBattler CheckGlobalAbility(Abilities a)
     {
       for (int index = 0; index < this.battlers.Length; ++index)
       {
@@ -5659,50 +5659,50 @@ label_41:;
       return (IBattler) null;
     }
 
-    public ITrainer pbPlayer()
+    public ITrainer Player()
     {
       ITrainer[] player = this.player;
       return player != null && (uint) player.Length > 0U ? this.player[0] : (ITrainer) new Trainer(this.battlers[0].Name, TrainerTypes.WildPokemon);
     }
 
-    public Items[] pbGetOwnerItems(int battlerIndex)
+    public Items[] GetOwnerItems(int battlerIndex)
     {
       if (this.items == null)
         return new Items[0];
-      if (!this.pbIsOpposing(battlerIndex))
+      if (!this.IsOpposing(battlerIndex))
         return new Items[0];
       return (uint) this.opponent.Length > 0U ? (battlerIndex == 1 ? this.items[0] : this.items[1]) : new Items[0];
     }
 
-    public void pbSetSeen(IPokemon pokemon)
+    public void SetSeen(IPokemon pokemon)
     {
       if (!Game.GameData.Trainer.pokedex || !pokemon.IsNotNullOrNone() || !this.internalbattle)
         return;
-      this.pbPlayer().seen[pokemon.Species] = true;
+      this.Player().seen[pokemon.Species] = true;
       if (Game.GameData is IGameUtility gameData)
-        gameData.pbSeenForm(pokemon);
+        gameData.SeenForm(pokemon);
     }
 
-    public string pbGetMegaRingName(int battlerIndex)
+    public string GetMegaRingName(int battlerIndex)
     {
-      if (this.pbBelongsToPlayer(battlerIndex))
+      if (this.BelongsToPlayer(battlerIndex))
       {
         foreach (Items items in Core.MEGARINGS)
         {
-          if (Game.GameData.Bag.pbQuantity(items) > 0)
+          if (Game.GameData.Bag.Quantity(items) > 0)
             return Game._INTL(items.ToString(TextScripts.Name));
         }
       }
-      return this.pbGetOwner(battlerIndex).trainertype == TrainerTypes.BUGCATCHER ? Game._INTL("Mega Net") : Game._INTL("Mega Ring");
+      return this.GetOwner(battlerIndex).trainertype == TrainerTypes.BUGCATCHER ? Game._INTL("Mega Net") : Game._INTL("Mega Ring");
     }
 
-    public bool pbHasMegaRing(int battlerIndex)
+    public bool HasMegaRing(int battlerIndex)
     {
-      if (!this.pbBelongsToPlayer(battlerIndex))
+      if (!this.BelongsToPlayer(battlerIndex))
         return true;
       foreach (Items items in Core.MEGARINGS)
       {
-        if (Game.GameData.Bag.pbQuantity(items) > 0)
+        if (Game.GameData.Bag.Quantity(items) > 0)
           return true;
       }
       return false;
@@ -5732,40 +5732,16 @@ label_41:;
       return num;
     }
 
-    public int pbPokemonCount(IPokemon[] party)
+    public int MaxLevelFromIndex(int index)
     {
-      int num = 0;
-      foreach (IPokemon pokemon in party)
-      {
-        if (pokemon.IsNotNullOrNone() && pokemon.HP > 0 && !pokemon.isEgg)
-          ++num;
-      }
-      return num;
-    }
-
-    public bool pbAllFainted(IPokemon[] party) => this.pbPokemonCount(party) == 0;
-
-    public int pbMaxLevel(IPokemon[] party)
-    {
-      int num = 0;
-      foreach (IPokemon pokemon in party)
-      {
-        if (pokemon.IsNotNullOrNone() && num < pokemon.Level)
-          num = pokemon.Level;
-      }
-      return num;
-    }
-
-    public int pbMaxLevelFromIndex(int index)
-    {
-      IPokemon[] pokemonArray = this.pbParty(index);
-      ITrainer[] trainerArray = this.pbIsOpposing(index) ? this.opponent : this.player;
+      IPokemon[] pokemonArray = this.Party(index);
+      ITrainer[] trainerArray = this.IsOpposing(index) ? this.opponent : this.player;
       int num1 = 0;
       if ((uint) trainerArray.Length > 0U)
       {
         int num2 = 0;
-        int num3 = this.pbSecondPartyBegin(index);
-        if (this.pbIsDoubleBattler(index))
+        int num3 = this.SecondPartyBegin(index);
+        if (this.IsDoubleBattler(index))
           num2 = num3;
         for (int index1 = num2; index1 < num2 + num3; ++index1)
         {
@@ -5784,15 +5760,15 @@ label_41:;
       return num1;
     }
 
-    public IPokemon[] pbParty(int index) => this.pbIsOpposing(index) ? this.party2 : this.party1;
+    public IPokemon[] Party(int index) => this.IsOpposing(index) ? this.party2 : this.party1;
 
-    public IPokemon[] pbOpposingParty(int index) => this.pbIsOpposing(index) ? this.party1 : this.party2;
+    public IPokemon[] OpposingParty(int index) => this.IsOpposing(index) ? this.party1 : this.party2;
 
-    public int pbSecondPartyBegin(int battlerIndex) => this.pbIsOpposing(battlerIndex) ? (this.fullparty2 ? (int) (Game.GameData as Game).Features.LimitPokemonPartySize : 3) : (this.fullparty1 ? (int) (Game.GameData as Game).Features.LimitPokemonPartySize : 3);
+    public int SecondPartyBegin(int battlerIndex) => this.IsOpposing(battlerIndex) ? (this.fullparty2 ? (int) (Game.GameData as Game).Features.LimitPokemonPartySize : 3) : (this.fullparty1 ? (int) (Game.GameData as Game).Features.LimitPokemonPartySize : 3);
 
-    public int pbPartyLength(int battlerIndex) => this.pbIsOpposing(battlerIndex) ? (this.opponent.Length != 0 ? this.pbSecondPartyBegin(battlerIndex) : (int) (Game.GameData as Game).Features.LimitPokemonPartySize) : (this.player.Length != 0 ? this.pbSecondPartyBegin(battlerIndex) : (int) (Game.GameData as Game).Features.LimitPokemonPartySize);
+    public int PartyLength(int battlerIndex) => this.IsOpposing(battlerIndex) ? (this.opponent.Length != 0 ? this.SecondPartyBegin(battlerIndex) : (int) (Game.GameData as Game).Features.LimitPokemonPartySize) : (this.player.Length != 0 ? this.SecondPartyBegin(battlerIndex) : (int) (Game.GameData as Game).Features.LimitPokemonPartySize);
 
-    public int pbFindNextUnfainted(IPokemon[] party, int start, int finish = -1)
+    public int FindNextUnfainted(IPokemon[] party, int start, int finish = -1)
     {
       if (finish < 0)
         finish = party.Length;
@@ -5804,12 +5780,12 @@ label_41:;
       return -1;
     }
 
-    public int pbGetLastPokeInTeam(int index)
+    public int GetLastPokeInTeam(int index)
     {
-      IPokemon[] pokemonArray = this.pbParty(index);
-      int[] array = (!this.pbIsOpposing(index) ? (IEnumerable<int>) this.party1order : (IEnumerable<int>) this.party2order).ToArray<int>();
-      int num1 = this.pbPartyLength(index);
-      int num2 = this.pbGetOwnerIndex(index) * num1;
+      IPokemon[] pokemonArray = this.Party(index);
+      int[] array = (!this.IsOpposing(index) ? (IEnumerable<int>) this.party1order : (IEnumerable<int>) this.party2order).ToArray<int>();
+      int num1 = this.PartyLength(index);
+      int num2 = this.GetOwnerIndex(index) * num1;
       int lastPokeInTeam = -1;
       for (int index1 = num2; index1 < num2 + num1 - 1; ++index1)
       {
@@ -5820,12 +5796,12 @@ label_41:;
       return lastPokeInTeam;
     }
 
-    public IBattler pbFindPlayerBattler(int pkmnIndex)
+    public IBattler FindPlayerBattler(int pkmnIndex)
     {
       IBattler playerBattler = (IBattler) null;
       for (int index = 0; index < this.battlers.Length; ++index)
       {
-        if (!this.pbIsOpposing(index) && this.battlers[index].pokemonIndex == pkmnIndex)
+        if (!this.IsOpposing(index) && this.battlers[index].pokemonIndex == pkmnIndex)
         {
           playerBattler = this.battlers[index];
           break;
@@ -5834,42 +5810,42 @@ label_41:;
       return playerBattler;
     }
 
-    public bool pbIsOwner(int battlerIndex, int partyIndex)
+    public bool IsOwner(int battlerIndex, int partyIndex)
     {
-      int num = this.pbSecondPartyBegin(battlerIndex);
-      return !this.pbIsOpposing(battlerIndex) ? this.player == null || this.player.Length == 0 || (battlerIndex == 0 ? partyIndex < num : partyIndex >= num) : this.opponent == null || this.opponent.Length == 0 || (battlerIndex == 1 ? partyIndex < num : partyIndex >= num);
+      int num = this.SecondPartyBegin(battlerIndex);
+      return !this.IsOpposing(battlerIndex) ? this.player == null || this.player.Length == 0 || (battlerIndex == 0 ? partyIndex < num : partyIndex >= num) : this.opponent == null || this.opponent.Length == 0 || (battlerIndex == 1 ? partyIndex < num : partyIndex >= num);
     }
 
-    public ITrainer pbGetOwner(int battlerIndex) => this.pbIsOpposing(battlerIndex) ? ((uint) this.opponent.Length > 0U ? (battlerIndex == 1 ? this.opponent[0] : this.opponent[1]) : (ITrainer) new Trainer((string) null, TrainerTypes.WildPokemon)) : ((uint) this.player.Length > 0U ? (battlerIndex == 0 ? this.player[0] : this.player[1]) : (ITrainer) new Trainer((string) null, TrainerTypes.WildPokemon));
+    public ITrainer GetOwner(int battlerIndex) => this.IsOpposing(battlerIndex) ? ((uint) this.opponent.Length > 0U ? (battlerIndex == 1 ? this.opponent[0] : this.opponent[1]) : (ITrainer) new Trainer((string) null, TrainerTypes.WildPokemon)) : ((uint) this.player.Length > 0U ? (battlerIndex == 0 ? this.player[0] : this.player[1]) : (ITrainer) new Trainer((string) null, TrainerTypes.WildPokemon));
 
-    public ITrainer pbGetOwnerPartner(int battlerIndex) => this.pbIsOpposing(battlerIndex) ? ((uint) this.opponent.Length > 0U ? (battlerIndex == 1 ? this.opponent[1] : this.opponent[0]) : (ITrainer) new Trainer((string) null, TrainerTypes.WildPokemon)) : ((uint) this.player.Length > 0U ? (battlerIndex == 0 ? this.player[1] : this.player[0]) : (ITrainer) new Trainer((string) null, TrainerTypes.WildPokemon));
+    public ITrainer GetOwnerPartner(int battlerIndex) => this.IsOpposing(battlerIndex) ? ((uint) this.opponent.Length > 0U ? (battlerIndex == 1 ? this.opponent[1] : this.opponent[0]) : (ITrainer) new Trainer((string) null, TrainerTypes.WildPokemon)) : ((uint) this.player.Length > 0U ? (battlerIndex == 0 ? this.player[1] : this.player[0]) : (ITrainer) new Trainer((string) null, TrainerTypes.WildPokemon));
 
-    public int pbGetOwnerIndex(int battlerIndex) => this.pbIsOpposing(battlerIndex) ? (this.opponent.Length != 0 ? (battlerIndex == 1 ? 0 : 1) : 0) : (this.player.Length != 0 ? (battlerIndex == 0 ? 0 : 1) : 0);
+    public int GetOwnerIndex(int battlerIndex) => this.IsOpposing(battlerIndex) ? (this.opponent.Length != 0 ? (battlerIndex == 1 ? 0 : 1) : 0) : (this.player.Length != 0 ? (battlerIndex == 0 ? 0 : 1) : 0);
 
-    public bool pbBelongsToPlayer(int battlerIndex) => this.player.Length != 0 && this.player.Length > 1 ? battlerIndex == 0 : battlerIndex % 2 == 0;
+    public bool BelongsToPlayer(int battlerIndex) => this.player.Length != 0 && this.player.Length > 1 ? battlerIndex == 0 : battlerIndex % 2 == 0;
 
-    public ITrainer pbPartyGetOwner(int battlerIndex, int partyIndex)
+    public ITrainer PartyGetOwner(int battlerIndex, int partyIndex)
     {
-      int num = this.pbSecondPartyBegin(battlerIndex);
-      return !this.pbIsOpposing(battlerIndex) ? (this.player == null || this.player.Length == 0 ? (ITrainer) new Trainer((string) null, TrainerTypes.WildPokemon) : (partyIndex < num ? this.player[0] : this.player[1])) : (this.opponent == null || this.opponent.Length == 0 ? (ITrainer) new Trainer((string) null, TrainerTypes.WildPokemon) : (partyIndex < num ? this.opponent[0] : this.opponent[1]));
+      int num = this.SecondPartyBegin(battlerIndex);
+      return !this.IsOpposing(battlerIndex) ? (this.player == null || this.player.Length == 0 ? (ITrainer) new Trainer((string) null, TrainerTypes.WildPokemon) : (partyIndex < num ? this.player[0] : this.player[1])) : (this.opponent == null || this.opponent.Length == 0 ? (ITrainer) new Trainer((string) null, TrainerTypes.WildPokemon) : (partyIndex < num ? this.opponent[0] : this.opponent[1]));
     }
 
-    public void pbAddToPlayerParty(IPokemon pokemon)
+    public void AddToPlayerParty(IPokemon pokemon)
     {
-      IPokemon[] pokemonArray = this.pbParty(0);
+      IPokemon[] pokemonArray = this.Party(0);
       for (int partyIndex = 0; partyIndex < pokemonArray.Length; ++partyIndex)
       {
-        if (this.pbIsOwner(0, partyIndex) && !pokemonArray[partyIndex].IsNotNullOrNone())
+        if (this.IsOwner(0, partyIndex) && !pokemonArray[partyIndex].IsNotNullOrNone())
           pokemonArray[partyIndex] = pokemon;
       }
     }
 
-    public void pbRemoveFromParty(int battlerIndex, int partyIndex)
+    public void RemoveFromParty(int battlerIndex, int partyIndex)
     {
-      IPokemon[] Party = this.pbParty(battlerIndex);
-      ITrainer[] trainerArray = this.pbIsOpposing(battlerIndex) ? this.opponent : this.player;
-      int[] array = (this.pbIsOpposing(battlerIndex) ? (IEnumerable<int>) this.party2order : (IEnumerable<int>) this.party1order).ToArray<int>();
-      int num = this.pbSecondPartyBegin(battlerIndex);
+      IPokemon[] Party = this.Party(battlerIndex);
+      ITrainer[] trainerArray = this.IsOpposing(battlerIndex) ? this.opponent : this.player;
+      int[] array = (this.IsOpposing(battlerIndex) ? (IEnumerable<int>) this.party2order : (IEnumerable<int>) this.party1order).ToArray<int>();
+      int num = this.SecondPartyBegin(battlerIndex);
       Party[partyIndex] = (IPokemon) null;
       if (trainerArray == null || trainerArray.Length == 1)
       {
@@ -5878,7 +5854,7 @@ label_41:;
         {
           for (int battlerIndex1 = 0; battlerIndex1 < this.battlers.Length; ++battlerIndex1)
           {
-            if (this.battlers[battlerIndex1].IsNotNullOrNone() && this.pbGetOwner(battlerIndex1) == trainerArray[0] && this.battlers[battlerIndex1].pokemonIndex == index)
+            if (this.battlers[battlerIndex1].IsNotNullOrNone() && this.GetOwner(battlerIndex1) == trainerArray[0] && this.battlers[battlerIndex1].pokemonIndex == index)
             {
               --this.battlers[battlerIndex1].pokemonIndex;
               break;
@@ -5900,12 +5876,12 @@ label_41:;
       }
       else
       {
-        for (int index = partyIndex; index < num + this.pbPartyLength(battlerIndex); ++index)
+        for (int index = partyIndex; index < num + this.PartyLength(battlerIndex); ++index)
           Party[index] = index < Party.Length - 1 ? Party[index + 1] : (IPokemon) null;
         for (int index = 0; index < array.Length; ++index)
         {
           if (array[index] >= num)
-            array[index] = index == partyIndex ? num + this.pbPartyLength(battlerIndex) - 1 : array[index] - 1;
+            array[index] = index == partyIndex ? num + this.PartyLength(battlerIndex) - 1 : array[index] - 1;
         }
       }
     }
@@ -5926,20 +5902,20 @@ label_41:;
     {
       IBattler battler = this.battlers[idxPokemon];
       IBattleMove move = battler.moves[idxMove];
-      IBattler pbOpposing1 = battler.pbOpposing1;
+      IBattler Opposing1 = battler.Opposing1;
       IBattler pokemon = (IBattler) null;
       if (move == null || move.id == Moves.NONE)
         return false;
       if (move.PP <= 0 && move.TotalPP > 0 && !sleeptalk)
       {
         if (showMessages)
-          this.pbDisplayPaused(Game._INTL("There's no PP left for this move!"));
+          this.DisplayPaused(Game._INTL("There's no PP left for this move!"));
         return false;
       }
       if (battler.hasWorkingItem(Items.ASSAULT_VEST))
       {
         if (showMessages)
-          this.pbDisplayPaused(Game._INTL("The effects of the {1} prevent status moves from being used!", (object) Game._INTL(battler.Item.ToString(TextScripts.Name))));
+          this.DisplayPaused(Game._INTL("The effects of the {1} prevent status moves from being used!", (object) Game._INTL(battler.Item.ToString(TextScripts.Name))));
         return false;
       }
       if (battler.effects.ChoiceBand >= Moves.NONE && (battler.hasWorkingItem(Items.CHOICE_BAND) || battler.hasWorkingItem(Items.CHOICE_SPECS) || battler.hasWorkingItem(Items.CHOICE_SCARF)))
@@ -5956,52 +5932,52 @@ label_41:;
         if (flag && move.id != battler.effects.ChoiceBand)
         {
           if (showMessages)
-            this.pbDisplayPaused(Game._INTL("{1} allows the use of only {2}!", (object) Game._INTL(battler.Item.ToString(TextScripts.Name)), (object) Game._INTL(battler.effects.ChoiceBand.ToString(TextScripts.Name))));
+            this.DisplayPaused(Game._INTL("{1} allows the use of only {2}!", (object) Game._INTL(battler.Item.ToString(TextScripts.Name)), (object) Game._INTL(battler.effects.ChoiceBand.ToString(TextScripts.Name))));
           return false;
         }
       }
-      if (pbOpposing1.IsNotNullOrNone() && pbOpposing1.effects.Imprison && (move.id == pbOpposing1.moves[0].id || move.id == pbOpposing1.moves[1].id || move.id == pbOpposing1.moves[2].id || move.id == pbOpposing1.moves[3].id))
+      if (Opposing1.IsNotNullOrNone() && Opposing1.effects.Imprison && (move.id == Opposing1.moves[0].id || move.id == Opposing1.moves[1].id || move.id == Opposing1.moves[2].id || move.id == Opposing1.moves[3].id))
       {
         if (showMessages)
-          this.pbDisplayPaused(Game._INTL("{1} can't use the sealed {2}!", (object) battler.ToString(false), (object) Game._INTL(move.id.ToString(TextScripts.Name))));
-        GameDebug.Log("[CanChoose][#" + pbOpposing1.ToString(false) + " has: #" + Game._INTL(pbOpposing1.moves[0].id.ToString(TextScripts.Name)) + ", #" + Game._INTL(pbOpposing1.moves[1].id.ToString(TextScripts.Name)) + ", #" + Game._INTL(pbOpposing1.moves[2].id.ToString(TextScripts.Name)) + ", #" + Game._INTL(pbOpposing1.moves[3].id.ToString(TextScripts.Name)) + "]");
+          this.DisplayPaused(Game._INTL("{1} can't use the sealed {2}!", (object) battler.ToString(false), (object) Game._INTL(move.id.ToString(TextScripts.Name))));
+        GameDebug.Log("[CanChoose][#" + Opposing1.ToString(false) + " has: #" + Game._INTL(Opposing1.moves[0].id.ToString(TextScripts.Name)) + ", #" + Game._INTL(Opposing1.moves[1].id.ToString(TextScripts.Name)) + ", #" + Game._INTL(Opposing1.moves[2].id.ToString(TextScripts.Name)) + ", #" + Game._INTL(Opposing1.moves[3].id.ToString(TextScripts.Name)) + "]");
         return false;
       }
       if (pokemon.IsNotNullOrNone() && pokemon.effects.Imprison && (move.id == pokemon.moves[0].id || move.id == pokemon.moves[1].id || move.id == pokemon.moves[2].id || move.id == pokemon.moves[3].id))
       {
         if (showMessages)
-          this.pbDisplayPaused(Game._INTL("{1} can't use the sealed {2}!", (object) battler.ToString(false), (object) Game._INTL(move.id.ToString(TextScripts.Name))));
+          this.DisplayPaused(Game._INTL("{1} can't use the sealed {2}!", (object) battler.ToString(false), (object) Game._INTL(move.id.ToString(TextScripts.Name))));
         GameDebug.Log("[CanChoose][#" + pokemon.ToString(false) + " has: #" + Game._INTL(pokemon.moves[0].id.ToString(TextScripts.Name)) + ", #" + Game._INTL(pokemon.moves[1].id.ToString(TextScripts.Name)) + ", #" + Game._INTL(pokemon.moves[2].id.ToString(TextScripts.Name)) + ", #" + Game._INTL(pokemon.moves[3].id.ToString(TextScripts.Name)) + "]");
         return false;
       }
       if (battler.effects.Taunt > 0 && move.basedamage == 0)
       {
         if (showMessages)
-          this.pbDisplayPaused(Game._INTL("{1} can't use {2} after the taunt!", (object) battler.ToString(false), (object) Game._INTL(move.id.ToString(TextScripts.Name))));
+          this.DisplayPaused(Game._INTL("{1} can't use {2} after the taunt!", (object) battler.ToString(false), (object) Game._INTL(move.id.ToString(TextScripts.Name))));
         return false;
       }
       if (battler.effects.Torment && move.id == battler.lastMoveUsed)
       {
         if (showMessages)
-          this.pbDisplayPaused(Game._INTL("{1} can't use the same move twice in a row due to the torment!", (object) battler.ToString(false)));
+          this.DisplayPaused(Game._INTL("{1} can't use the same move twice in a row due to the torment!", (object) battler.ToString(false)));
         return false;
       }
       if (move.id == battler.effects.DisableMove && !sleeptalk)
       {
         if (showMessages)
-          this.pbDisplayPaused(Game._INTL("{1}'s {2} is disabled!", (object) battler.ToString(false), (object) Game._INTL(move.id.ToString(TextScripts.Name))));
+          this.DisplayPaused(Game._INTL("{1}'s {2} is disabled!", (object) battler.ToString(false), (object) Game._INTL(move.id.ToString(TextScripts.Name))));
         return false;
       }
       if (move.Effect == PokemonUnity.Attack.Data.Effects.x153 && (battler.Species != Pokemons.NONE || !battler.pokemon.belch))
       {
         if (showMessages)
-          this.pbDisplayPaused(Game._INTL("{1} hasn't eaten any held berry, so it can't possibly belch!", (object) battler.ToString(false)));
+          this.DisplayPaused(Game._INTL("{1} hasn't eaten any held berry, so it can't possibly belch!", (object) battler.ToString(false)));
         return false;
       }
       return battler.effects.Encore <= 0 || idxMove == battler.effects.EncoreIndex;
     }
 
-    public virtual void pbAutoChooseMove(int idxPokemon, bool showMessages = true)
+    public virtual void AutoChooseMove(int idxPokemon, bool showMessages = true)
     {
       IBattler battler = this.battlers[idxPokemon];
       if (battler.isFainted())
@@ -6013,29 +5989,29 @@ label_41:;
         if (!this.doublebattle)
           return;
         IBattleMove move = battler.moves[battler.effects.EncoreIndex];
-        Targets targettype = battler.pbTarget(move);
+        Targets targettype = battler.Target(move);
         if (targettype == Targets.SELECTED_POKEMON || targettype == Targets.SELECTED_POKEMON_ME_FIRST)
         {
-          int idxTarget = (this.scene as IPokeBattle_SceneNonInteractive).pbChooseTarget(idxPokemon, targettype);
+          int idxTarget = (this.scene as IPokeBattle_SceneNonInteractive).ChooseTarget(idxPokemon, targettype);
           if (idxTarget >= 0)
-            this.pbRegisterTarget(idxPokemon, idxTarget);
+            this.RegisterTarget(idxPokemon, idxTarget);
         }
         else if (targettype == Targets.USER_OR_ALLY)
         {
-          int idxTarget = (this.scene as IPokeBattle_SceneNonInteractive).pbChooseTarget(idxPokemon, targettype);
+          int idxTarget = (this.scene as IPokeBattle_SceneNonInteractive).ChooseTarget(idxPokemon, targettype);
           if (idxTarget >= 0 && (idxTarget & 1) == (idxPokemon & 1))
-            this.pbRegisterTarget(idxPokemon, idxTarget);
+            this.RegisterTarget(idxPokemon, idxTarget);
         }
       }
       else
       {
-        if (!this.pbIsOpposing(idxPokemon) && showMessages)
-          this.pbDisplayPaused(Game._INTL("{1} has no moves left!", (object) battler.Name));
+        if (!this.IsOpposing(idxPokemon) && showMessages)
+          this.DisplayPaused(Game._INTL("{1} has no moves left!", (object) battler.Name));
         this.choices[idxPokemon] = (IBattleChoice) new Choice(ChoiceAction.UseMove, -1, this.struggle);
       }
     }
 
-    public virtual bool pbRegisterMove(int idxPokemon, int idxMove, bool showMessages = true)
+    public virtual bool RegisterMove(int idxPokemon, int idxMove, bool showMessages = true)
     {
       IBattleMove move = this.battlers[idxPokemon].moves[idxMove];
       if (!this.CanChooseMove(idxPokemon, idxMove, showMessages))
@@ -6044,7 +6020,7 @@ label_41:;
       return true;
     }
 
-    public bool pbChoseMove(int i, Moves move)
+    public bool ChoseMove(int i, Moves move)
     {
       if (this.battlers[i].isFainted() || this.choices[i].Action != ChoiceAction.UseMove || this.choices[i].Index < 0)
         return false;
@@ -6052,7 +6028,7 @@ label_41:;
       return this.battlers[i].moves[index].id == move;
     }
 
-    public bool pbChoseMoveFunctionCode(int i, PokemonUnity.Attack.Data.Effects code)
+    public bool ChoseMoveFunctionCode(int i, PokemonUnity.Attack.Data.Effects code)
     {
       if (this.battlers[i].isFainted() || this.choices[i].Action != ChoiceAction.UseMove || this.choices[i].Index < 0)
         return false;
@@ -6060,13 +6036,13 @@ label_41:;
       return this.battlers[i].moves[index].Effect == code;
     }
 
-    public virtual bool pbRegisterTarget(int idxPokemon, int idxTarget)
+    public virtual bool RegisterTarget(int idxPokemon, int idxTarget)
     {
       this.choices[idxPokemon] = (IBattleChoice) new Choice(ChoiceAction.UseMove, this.choices[idxPokemon].Index, this.choices[idxPokemon].Move, idxTarget);
       return true;
     }
 
-    public IBattler[] pbPriority(bool ignorequickclaw = false, bool log = false)
+    public IBattler[] Priority(bool ignorequickclaw = false, bool log = false)
     {
       if (this.usepriority)
         return this.priority;
@@ -6093,18 +6069,18 @@ label_41:;
           num3 = 0;
         if (num3 != 0)
         {
-          if (!flagArray1[index] && this.battlers[index].hasWorkingItem(Items.CUSTAP_BERRY) && !this.battlers[index].pbOpposing1.hasWorkingAbility(Abilities.UNNERVE) && !this.battlers[index].pbOpposing2.hasWorkingAbility(Abilities.UNNERVE) && (this.battlers[index].hasWorkingAbility(Abilities.GLUTTONY) && this.battlers[index].HP <= (int) Math.Floor((double) this.battlers[index].TotalHP * 0.5) || this.battlers[index].HP <= (int) Math.Floor((double) this.battlers[index].TotalHP * 0.25)))
+          if (!flagArray1[index] && this.battlers[index].hasWorkingItem(Items.CUSTAP_BERRY) && !this.battlers[index].Opposing1.hasWorkingAbility(Abilities.UNNERVE) && !this.battlers[index].Opposing2.hasWorkingAbility(Abilities.UNNERVE) && (this.battlers[index].hasWorkingAbility(Abilities.GLUTTONY) && this.battlers[index].HP <= (int) Math.Floor((double) this.battlers[index].TotalHP * 0.5) || this.battlers[index].HP <= (int) Math.Floor((double) this.battlers[index].TotalHP * 0.25)))
           {
-            this.pbCommonAnimation("UseItem", this.battlers[index], (IBattler) null, 0);
+            this.CommonAnimation("UseItem", this.battlers[index], (IBattler) null, 0);
             flagArray1[index] = true;
-            this.pbDisplayBrief(Game._INTL("{1}'s {2} let it move first!", (object) this.battlers[index].ToString(false), (object) Game._INTL(this.battlers[index].Item.ToString(TextScripts.Name))));
-            this.battlers[index].pbConsumeItem();
+            this.DisplayBrief(Game._INTL("{1}'s {2} let it move first!", (object) this.battlers[index].ToString(false), (object) Game._INTL(this.battlers[index].Item.ToString(TextScripts.Name))));
+            this.battlers[index].ConsumeItem();
           }
-          if (!flagArray1[index] && this.battlers[index].hasWorkingItem(Items.QUICK_CLAW) && this.pbRandom(10) < 2)
+          if (!flagArray1[index] && this.battlers[index].hasWorkingItem(Items.QUICK_CLAW) && this.Random(10) < 2)
           {
-            this.pbCommonAnimation("UseItem", this.battlers[index], (IBattler) null, 0);
+            this.CommonAnimation("UseItem", this.battlers[index], (IBattler) null, 0);
             flagArray1[index] = true;
-            this.pbDisplayBrief(Game._INTL("{1}'s {2} let it move first!", (object) this.battlers[index].ToString(false), (object) Game._INTL(this.battlers[index].Item.ToString(TextScripts.Name))));
+            this.DisplayBrief(Game._INTL("{1}'s {2} let it move first!", (object) this.battlers[index].ToString(false), (object) Game._INTL(this.battlers[index].Item.ToString(TextScripts.Name))));
           }
           if (!flagArray1[index] && (this.battlers[index].hasWorkingAbility(Abilities.STALL) || this.battlers[index].hasWorkingItem(Items.LAGGING_TAIL) || this.battlers[index].hasWorkingItem(Items.FULL_INCENSE)))
             flagArray2[index] = true;
@@ -6117,7 +6093,7 @@ label_41:;
         if (choice != null && choice.Action == ChoiceAction.UseMove)
         {
           num4 = this.choices[index].Move.Priority;
-          if (this.battlers[index].hasWorkingAbility(Abilities.PRANKSTER) && this.choices[index].Move.pbIsStatus)
+          if (this.battlers[index].hasWorkingAbility(Abilities.PRANKSTER) && this.choices[index].Move.IsStatus)
             ++num4;
           if (this.battlers[index].hasWorkingAbility(Abilities.GALE_WINGS) && this.choices[index].Move.Type == Types.FLYING)
             ++num4;
@@ -6173,7 +6149,7 @@ label_41:;
                 num7 = -1;
               else if (numArray1[intList[index2]] != numArray1[intList[index2 - 1]])
                 num7 = this.field.TrickRoom <= (byte) 0 ? (numArray1[intList[index2]] > numArray1[intList[index2 - 1]] ? -1 : 1) : (numArray1[intList[index2]] > numArray1[intList[index2 - 1]] ? 1 : -1);
-              if (num7 < 0 || num7 == 0 && this.pbRandom(2) == 0)
+              if (num7 < 0 || num7 == 0 && this.Random(2) == 0)
               {
                 int num8 = intList[index2];
                 intList[index2] = intList[index2 - 1];
@@ -6212,55 +6188,55 @@ label_41:;
       return this.priority;
     }
 
-    public virtual bool pbCanSwitchLax(int idxPokemon, int pkmnidxTo, bool showMessages)
+    public virtual bool CanSwitchLax(int idxPokemon, int pkmnidxTo, bool showMessages)
     {
       if (pkmnidxTo >= 0)
       {
-        IPokemon[] pokemonArray = this.pbParty(idxPokemon);
+        IPokemon[] pokemonArray = this.Party(idxPokemon);
         if (pkmnidxTo >= pokemonArray.Length || !pokemonArray[pkmnidxTo].IsNotNullOrNone())
           return false;
         if (pokemonArray[pkmnidxTo].isEgg)
         {
           if (showMessages)
-            this.pbDisplayPaused(Game._INTL("An Egg can't battle!"));
+            this.DisplayPaused(Game._INTL("An Egg can't battle!"));
           return false;
         }
-        if (!this.pbIsOwner(idxPokemon, pkmnidxTo))
+        if (!this.IsOwner(idxPokemon, pkmnidxTo))
         {
-          ITrainer owner = this.pbPartyGetOwner(idxPokemon, pkmnidxTo);
+          ITrainer owner = this.PartyGetOwner(idxPokemon, pkmnidxTo);
           if (showMessages)
-            this.pbDisplayPaused(Game._INTL("You can't switch {1}'s Pokémon with one of yours!", (object) owner.name));
+            this.DisplayPaused(Game._INTL("You can't switch {1}'s Pokémon with one of yours!", (object) owner.name));
           return false;
         }
         if (pokemonArray[pkmnidxTo].HP <= 0)
         {
           if (showMessages)
-            this.pbDisplayPaused(Game._INTL("{1} has no energy left to battle!", (object) pokemonArray[pkmnidxTo].Name));
+            this.DisplayPaused(Game._INTL("{1} has no energy left to battle!", (object) pokemonArray[pkmnidxTo].Name));
           return false;
         }
-        if (this.battlers[idxPokemon].pokemonIndex == pkmnidxTo || this.battlers[idxPokemon].pbPartner.pokemonIndex == pkmnidxTo)
+        if (this.battlers[idxPokemon].pokemonIndex == pkmnidxTo || this.battlers[idxPokemon].Partner.pokemonIndex == pkmnidxTo)
         {
           if (showMessages)
-            this.pbDisplayPaused(Game._INTL("{1} is already in battle!", (object) pokemonArray[pkmnidxTo].Name));
+            this.DisplayPaused(Game._INTL("{1} is already in battle!", (object) pokemonArray[pkmnidxTo].Name));
           return false;
         }
       }
       return true;
     }
 
-    public bool pbCanSwitch(int idxPokemon, int pkmnidxTo, bool showMessages, bool ignoremeanlook = false)
+    public bool CanSwitch(int idxPokemon, int pkmnidxTo, bool showMessages, bool ignoremeanlook = false)
     {
       IBattler battler = this.battlers[idxPokemon];
-      if (!this.pbCanSwitchLax(idxPokemon, pkmnidxTo, showMessages))
+      if (!this.CanSwitchLax(idxPokemon, pkmnidxTo, showMessages))
         return false;
-      bool flag = this.pbIsOpposing(idxPokemon);
-      IPokemon[] pokemonArray = this.pbParty(idxPokemon);
+      bool flag = this.IsOpposing(idxPokemon);
+      IPokemon[] pokemonArray = this.Party(idxPokemon);
       for (int index = 0; index < this.battlers.Length; ++index)
       {
-        if (flag == this.pbIsOpposing(index) && this.choices[index].Action == ChoiceAction.SwitchPokemon && this.choices[index].Index == pkmnidxTo)
+        if (flag == this.IsOpposing(index) && this.choices[index].Action == ChoiceAction.SwitchPokemon && this.choices[index].Index == pkmnidxTo)
         {
           if (showMessages)
-            this.pbDisplayPaused(Game._INTL("{1} has already been selected.", (object) pokemonArray[pkmnidxTo].Name));
+            this.DisplayPaused(Game._INTL("{1} has already been selected.", (object) pokemonArray[pkmnidxTo].Name));
           return false;
         }
       }
@@ -6269,77 +6245,77 @@ label_41:;
       if (battler.effects.MultiTurn > 0 || !ignoremeanlook && battler.effects.MeanLook >= 0)
       {
         if (showMessages)
-          this.pbDisplayPaused(Game._INTL("{1} can't be switched out!", (object) battler.ToString(false)));
+          this.DisplayPaused(Game._INTL("{1} can't be switched out!", (object) battler.ToString(false)));
         return false;
       }
       if (this.field.FairyLock > (byte) 0)
       {
         if (showMessages)
-          this.pbDisplayPaused(Game._INTL("{1} can't be switched out!", (object) battler.ToString(false)));
+          this.DisplayPaused(Game._INTL("{1} can't be switched out!", (object) battler.ToString(false)));
         return false;
       }
       if (battler.effects.Ingrain)
       {
         if (showMessages)
-          this.pbDisplayPaused(Game._INTL("{1} can't be switched out!", (object) battler.ToString(false)));
+          this.DisplayPaused(Game._INTL("{1} can't be switched out!", (object) battler.ToString(false)));
         return false;
       }
-      IBattler pbOpposing1 = battler.pbOpposing1;
-      IBattler pbOpposing2 = battler.pbOpposing2;
+      IBattler Opposing1 = battler.Opposing1;
+      IBattler Opposing2 = battler.Opposing2;
       IBattler pokemon = (IBattler) null;
-      if (battler.pbHasType(Types.STEEL))
+      if (battler.HasType(Types.STEEL))
       {
-        if (pbOpposing1.hasWorkingAbility(Abilities.MAGNET_PULL))
-          pokemon = pbOpposing1;
-        if (pbOpposing2.hasWorkingAbility(Abilities.MAGNET_PULL))
-          pokemon = pbOpposing2;
+        if (Opposing1.hasWorkingAbility(Abilities.MAGNET_PULL))
+          pokemon = Opposing1;
+        if (Opposing2.hasWorkingAbility(Abilities.MAGNET_PULL))
+          pokemon = Opposing2;
       }
       if (!battler.isAirborne())
       {
-        if (pbOpposing1.hasWorkingAbility(Abilities.ARENA_TRAP))
-          pokemon = pbOpposing1;
-        if (pbOpposing2.hasWorkingAbility(Abilities.ARENA_TRAP))
-          pokemon = pbOpposing2;
+        if (Opposing1.hasWorkingAbility(Abilities.ARENA_TRAP))
+          pokemon = Opposing1;
+        if (Opposing2.hasWorkingAbility(Abilities.ARENA_TRAP))
+          pokemon = Opposing2;
       }
       if (!battler.hasWorkingAbility(Abilities.SHADOW_TAG))
       {
-        if (pbOpposing1.hasWorkingAbility(Abilities.SHADOW_TAG))
-          pokemon = pbOpposing1;
-        if (pbOpposing2.hasWorkingAbility(Abilities.SHADOW_TAG))
-          pokemon = pbOpposing2;
+        if (Opposing1.hasWorkingAbility(Abilities.SHADOW_TAG))
+          pokemon = Opposing1;
+        if (Opposing2.hasWorkingAbility(Abilities.SHADOW_TAG))
+          pokemon = Opposing2;
       }
       if (!pokemon.IsNotNullOrNone())
         return true;
       string str = Game._INTL(pokemon.Ability.ToString(TextScripts.Name));
       if (showMessages)
-        this.pbDisplayPaused(Game._INTL("{1}'s {2} prevents switching!", (object) pokemon.ToString(false), (object) str));
+        this.DisplayPaused(Game._INTL("{1}'s {2} prevents switching!", (object) pokemon.ToString(false), (object) str));
       return false;
     }
 
-    public virtual bool pbRegisterSwitch(int idxPokemon, int idxOther)
+    public virtual bool RegisterSwitch(int idxPokemon, int idxOther)
     {
-      if (!this.pbCanSwitch(idxPokemon, idxOther, false, false))
+      if (!this.CanSwitch(idxPokemon, idxOther, false, false))
         return false;
       this.choices[idxPokemon] = (IBattleChoice) new Choice(ChoiceAction.SwitchPokemon, idxOther);
-      int index = this.pbIsOpposing(idxPokemon) ? 1 : 0;
-      int ownerIndex = this.pbGetOwnerIndex(idxPokemon);
+      int index = this.IsOpposing(idxPokemon) ? 1 : 0;
+      int ownerIndex = this.GetOwnerIndex(idxPokemon);
       if (this.megaEvolution[index][ownerIndex] == idxPokemon)
         this.megaEvolution[index][ownerIndex] = -1;
       return true;
     }
 
-    public bool pbCanChooseNonActive(int index)
+    public bool CanChooseNonActive(int index)
     {
-      IPokemon[] pokemonArray = this.pbParty(index);
+      IPokemon[] pokemonArray = this.Party(index);
       for (int pkmnidxTo = 0; pkmnidxTo < pokemonArray.Length; ++pkmnidxTo)
       {
-        if (this.pbCanSwitchLax(index, pkmnidxTo, false))
+        if (this.CanSwitchLax(index, pkmnidxTo, false))
           return true;
       }
       return false;
     }
 
-    public virtual void pbSwitch(bool favorDraws = false)
+    public virtual void Switch(bool favorDraws = false)
     {
       if (!favorDraws)
       {
@@ -6348,98 +6324,98 @@ label_41:;
       }
       else if (this.decision == BattleResults.DRAW)
         return;
-      this.pbJudge();
+      this.Judge();
       if (this.decision > BattleResults.ABORTED)
         return;
       int hp = this.battlers[0].HP;
       List<int> intList = new List<int>();
       for (int index = 0; index < this.battlers.Length; ++index)
       {
-        if ((this.doublebattle || !this.pbIsDoubleBattler(index)) && (!this.battlers[index].IsNotNullOrNone() || this.battlers[index].isFainted()) && this.pbCanChooseNonActive(index))
+        if ((this.doublebattle || !this.IsDoubleBattler(index)) && (!this.battlers[index].IsNotNullOrNone() || this.battlers[index].isFainted()) && this.CanChooseNonActive(index))
         {
-          if (!this.pbOwnedByPlayer(index))
+          if (!this.OwnedByPlayer(index))
           {
-            if (!this.pbIsOpposing(index) || this.opponent.Length != 0 && this.pbIsOpposing(index))
+            if (!this.IsOpposing(index) || this.opponent.Length != 0 && this.IsOpposing(index))
             {
-              int newpoke1 = this.pbSwitchInBetween(index, false, false);
+              int newpoke1 = this.SwitchInBetween(index, false, false);
               int newpokename1 = newpoke1;
-              if (newpoke1 >= 0 && this.pbParty(index)[newpoke1].Ability == Abilities.ILLUSION)
-                newpokename1 = this.pbGetLastPokeInTeam(index);
-              ITrainer owner = this.pbGetOwner(index);
-              if (!this.doublebattle && hp > 0 && this.shiftStyle && this.opponent.Length != 0 && this.internalbattle && this.pbCanChooseNonActive(0) && this.pbIsOpposing(index) && this.battlers[0].effects.Outrage == 0)
+              if (newpoke1 >= 0 && this.Party(index)[newpoke1].Ability == Abilities.ILLUSION)
+                newpokename1 = this.GetLastPokeInTeam(index);
+              ITrainer owner = this.GetOwner(index);
+              if (!this.doublebattle && hp > 0 && this.shiftStyle && this.opponent.Length != 0 && this.internalbattle && this.CanChooseNonActive(0) && this.IsOpposing(index) && this.battlers[0].effects.Outrage == 0)
               {
-                this.pbDisplayPaused(Game._INTL("{1} is about to send in {2}.", (object) owner.name, (object) this.pbParty(index)[newpokename1].Name));
-                if (this.pbDisplayConfirm(Game._INTL("Will {1} change Pokémon?", (object) this.pbPlayer().name)))
+                this.DisplayPaused(Game._INTL("{1} is about to send in {2}.", (object) owner.name, (object) this.Party(index)[newpokename1].Name));
+                if (this.DisplayConfirm(Game._INTL("Will {1} change Pokémon?", (object) this.Player().name)))
                 {
-                  int newpoke2 = this.pbSwitchPlayer(0, true, true);
+                  int newpoke2 = this.SwitchPlayer(0, true, true);
                   if (newpoke2 >= 0)
                   {
                     int newpokename2 = newpoke2;
                     if (this.party1[newpoke2].Ability == Abilities.ILLUSION)
-                      newpokename2 = this.pbGetLastPokeInTeam(0);
-                    this.pbDisplayBrief(Game._INTL("{1}, that's enough! Come back!", (object) this.battlers[0].Name));
-                    this.pbRecallAndReplace(0, newpoke2, newpokename2, false, false);
+                      newpokename2 = this.GetLastPokeInTeam(0);
+                    this.DisplayBrief(Game._INTL("{1}, that's enough! Come back!", (object) this.battlers[0].Name));
+                    this.RecallAndReplace(0, newpoke2, newpokename2, false, false);
                     intList.Add(0);
                   }
                 }
               }
-              this.pbRecallAndReplace(index, newpoke1, newpokename1, false, false);
+              this.RecallAndReplace(index, newpoke1, newpokename1, false, false);
               intList.Add(index);
             }
           }
           else if ((uint) this.opponent.Length > 0U)
           {
-            int newpoke = this.pbSwitchInBetween(index, true, false);
+            int newpoke = this.SwitchInBetween(index, true, false);
             int newpokename = newpoke;
             if (this.party1[newpoke].Ability == Abilities.ILLUSION)
-              newpokename = this.pbGetLastPokeInTeam(index);
-            this.pbRecallAndReplace(index, newpoke, newpokename, false, false);
+              newpokename = this.GetLastPokeInTeam(index);
+            this.RecallAndReplace(index, newpoke, newpokename, false, false);
             intList.Add(index);
           }
-          else if (this.pbDisplayConfirm(Game._INTL("Use next Pokémon?")) || this.pbRun(index, true) <= 0)
+          else if (this.DisplayConfirm(Game._INTL("Use next Pokémon?")) || this.Run(index, true) <= 0)
           {
-            int newpoke = this.pbSwitchInBetween(index, true, false);
+            int newpoke = this.SwitchInBetween(index, true, false);
             int newpokename = newpoke;
             if (this.party1[newpoke].Ability == Abilities.ILLUSION)
-              newpokename = this.pbGetLastPokeInTeam(index);
-            this.pbRecallAndReplace(index, newpoke, newpokename, false, false);
+              newpokename = this.GetLastPokeInTeam(index);
+            this.RecallAndReplace(index, newpoke, newpokename, false, false);
             intList.Add(index);
           }
         }
       }
       if (intList.Count <= 0)
         return;
-      this.priority = this.pbPriority(false, false);
+      this.priority = this.Priority(false, false);
       foreach (IBattler battler in this.priority)
       {
         if (intList.Contains(battler.Index))
-          battler.pbAbilitiesOnSwitchIn(true);
+          battler.AbilitiesOnSwitchIn(true);
       }
     }
 
-    public void pbSendOut(int index, IPokemon pokemon)
+    public void SendOut(int index, IPokemon pokemon)
     {
-      this.pbSetSeen(pokemon);
+      this.SetSeen(pokemon);
       if (this.peer is IBattlePeerMultipleForms peer)
-        peer.pbOnEnteringBattle((IBattle) this, pokemon);
-      if (this.pbIsOpposing(index))
+        peer.OnEnteringBattle((IBattle) this, pokemon);
+      if (this.IsOpposing(index))
       {
         if (this.scene is IPokeBattle_Scene scene1)
-          scene1.pbTrainerSendOut(index, pokemon);
+          scene1.TrainerSendOut(index, pokemon);
       }
       else if (this.scene is IPokeBattle_Scene scene2)
-        scene2.pbSendOut(index, pokemon);
+        scene2.SendOut(index, pokemon);
       if (!(this.scene is IPokeBattle_Scene scene3))
         return;
-      scene3.pbResetMoveIndex(index);
+      scene3.ResetMoveIndex(index);
     }
 
-    public void pbReplace(int index, int newpoke, bool batonpass = false)
+    public void Replace(int index, int newpoke, bool batonpass = false)
     {
-      IPokemon[] pokemonArray = this.pbParty(index);
+      IPokemon[] pokemonArray = this.Party(index);
       int pokemonIndex = this.battlers[index].pokemonIndex;
-      this.battlers[index].pbInitialize(pokemonArray[newpoke], (int) (sbyte) newpoke, batonpass);
-      int[] array = (!this.pbIsOpposing(index) ? (IEnumerable<int>) this.party1order : (IEnumerable<int>) this.party2order).ToArray<int>();
+      this.battlers[index].Initialize(pokemonArray[newpoke], (int) (sbyte) newpoke, batonpass);
+      int[] array = (!this.IsOpposing(index) ? (IEnumerable<int>) this.party1order : (IEnumerable<int>) this.party2order).ToArray<int>();
       int index1 = -1;
       int index2 = -1;
       for (int index3 = 0; index3 < array.Length; ++index3)
@@ -6452,71 +6428,71 @@ label_41:;
       int num = array[index1];
       array[index1] = array[index2];
       array[index2] = num;
-      this.pbSendOut(index, pokemonArray[newpoke]);
-      this.pbSetSeen(pokemonArray[newpoke]);
+      this.SendOut(index, pokemonArray[newpoke]);
+      this.SetSeen(pokemonArray[newpoke]);
     }
 
-    public bool pbRecallAndReplace(
+    public bool RecallAndReplace(
       int index,
       int newpoke,
       int newpokename = -1,
       bool batonpass = false,
       bool moldbreaker = false)
     {
-      this.battlers[index].pbResetForm();
+      this.battlers[index].ResetForm();
       if (!this.battlers[index].isFainted())
-        (this.scene as IPokeBattle_DebugSceneNoGraphics).pbRecall(index);
-      this.pbMessagesOnReplace(index, newpoke, newpokename);
-      this.pbReplace(index, newpoke, batonpass);
-      return this.pbOnActiveOne(this.battlers[index], false, moldbreaker);
+        (this.scene as IPokeBattle_DebugSceneNoGraphics).Recall(index);
+      this.MessagesOnReplace(index, newpoke, newpokename);
+      this.Replace(index, newpoke, batonpass);
+      return this.OnActiveOne(this.battlers[index], false, moldbreaker);
     }
 
-    public void pbMessagesOnReplace(int index, int newpoke, int newpokename = -1)
+    public void MessagesOnReplace(int index, int newpoke, int newpokename = -1)
     {
       if (newpokename < 0)
         newpokename = newpoke;
-      IPokemon[] pokemonArray = this.pbParty(index);
-      if (this.pbOwnedByPlayer(index))
+      IPokemon[] pokemonArray = this.Party(index);
+      if (this.OwnedByPlayer(index))
       {
         if (!pokemonArray[newpoke].IsNotNullOrNone())
         {
-          GameDebug.Log(string.Format("[{0},{1},{2},pbMOR]", (object) index, (object) newpoke, (object) pokemonArray[newpoke]));
+          GameDebug.Log(string.Format("[{0},{1},{2},MOR]", (object) index, (object) newpoke, (object) pokemonArray[newpoke]));
           for (int index1 = 0; index1 < pokemonArray.Length; ++index1)
             GameDebug.Log(string.Format("[{0},{1}]", (object) index1, (object) pokemonArray[index1].HP));
           GameDebug.LogError("BattleAbortedException");
-          this.pbAbort();
+          this.Abort();
         }
-        IBattler oppositeOpposing = this.battlers[index].pbOppositeOpposing;
+        IBattler oppositeOpposing = this.battlers[index].OppositeOpposing;
         if (oppositeOpposing.isFainted() || oppositeOpposing.HP == oppositeOpposing.TotalHP)
-          this.pbDisplayBrief(Game._INTL("Go! {1}!", (object) pokemonArray[newpokename].Name));
+          this.DisplayBrief(Game._INTL("Go! {1}!", (object) pokemonArray[newpokename].Name));
         else if (oppositeOpposing.HP >= oppositeOpposing.TotalHP / 2)
-          this.pbDisplayBrief(Game._INTL("Do it! {1}!", (object) pokemonArray[newpokename].Name));
+          this.DisplayBrief(Game._INTL("Do it! {1}!", (object) pokemonArray[newpokename].Name));
         else if (oppositeOpposing.HP >= oppositeOpposing.TotalHP / 4)
-          this.pbDisplayBrief(Game._INTL("Go for it, {1}!", (object) pokemonArray[newpokename].Name));
+          this.DisplayBrief(Game._INTL("Go for it, {1}!", (object) pokemonArray[newpokename].Name));
         else
-          this.pbDisplayBrief(Game._INTL("Your opponent's weak!\nGet 'em, {1}!", (object) pokemonArray[newpokename].Name));
+          this.DisplayBrief(Game._INTL("Your opponent's weak!\nGet 'em, {1}!", (object) pokemonArray[newpokename].Name));
         GameDebug.Log(string.Format("[Send out Pokémon] Player sent out #{0} in position #{1}", (object) pokemonArray[newpokename].Name, (object) index));
       }
       else
       {
         if (!pokemonArray[newpoke].IsNotNullOrNone())
         {
-          GameDebug.Log(string.Format("[{0},{1},{2},pbMOR]", (object) index, (object) newpoke, (object) pokemonArray[newpoke]));
+          GameDebug.Log(string.Format("[{0},{1},{2},MOR]", (object) index, (object) newpoke, (object) pokemonArray[newpoke]));
           for (int index2 = 0; index2 < pokemonArray.Length; ++index2)
             GameDebug.Log(string.Format("[{0},{1}]", (object) index2, (object) pokemonArray[index2].HP));
           GameDebug.LogError("BattleAbortedException");
-          this.pbAbort();
+          this.Abort();
         }
-        this.pbDisplayBrief(Game._INTL("{1} sent\r\nout {2}!", (object) this.pbGetOwner(index).name, (object) pokemonArray[newpokename].Name));
+        this.DisplayBrief(Game._INTL("{1} sent\r\nout {2}!", (object) this.GetOwner(index).name, (object) pokemonArray[newpokename].Name));
         GameDebug.Log(string.Format("[Send out Pokémon] Opponent sent out #{0} in position #{1}", (object) pokemonArray[newpokename].Name, (object) index));
       }
     }
 
-    public virtual int pbSwitchInBetween(int index, bool lax, bool cancancel) => !this.pbOwnedByPlayer(index) ? (this.scene as IPokeBattle_SceneNonInteractive).pbChooseNewEnemy(index, this.pbParty(index)) : this.pbSwitchPlayer(index, lax, cancancel);
+    public virtual int SwitchInBetween(int index, bool lax, bool cancancel) => !this.OwnedByPlayer(index) ? (this.scene as IPokeBattle_SceneNonInteractive).ChooseNewEnemy(index, this.Party(index)) : this.SwitchPlayer(index, lax, cancancel);
 
-    public int pbSwitchPlayer(int index, bool lax, bool cancancel) => (this.scene as IPokeBattle_SceneNonInteractive).pbSwitch(index, lax, cancancel);
+    public int SwitchPlayer(int index, bool lax, bool cancancel) => (this.scene as IPokeBattle_SceneNonInteractive).Switch(index, lax, cancancel);
 
-    bool IBattle.pbUseItemOnPokemon(
+    bool IBattle.UseItemOnPokemon(
       Items item,
       int pkmnIndex,
       IBattler userPkmn,
@@ -6524,36 +6500,36 @@ label_41:;
     {
       IPokemon pokemon = this.party1[pkmnIndex];
       IBattler battler = (IBattler) null;
-      string name = this.pbGetOwner(userPkmn.Index).name;
-      if (this.pbBelongsToPlayer(userPkmn.Index))
-        name = this.pbGetOwner(userPkmn.Index).name;
-      this.pbDisplayBrief(Game._INTL("{1} used the\r\n{2}.", (object) name, (object) Game._INTL(item.ToString(TextScripts.Name))));
+      string name = this.GetOwner(userPkmn.Index).name;
+      if (this.BelongsToPlayer(userPkmn.Index))
+        name = this.GetOwner(userPkmn.Index).name;
+      this.DisplayBrief(Game._INTL("{1} used the\r\n{2}.", (object) name, (object) Game._INTL(item.ToString(TextScripts.Name))));
       GameDebug.Log("[Use item] Player used #" + Game._INTL(item.ToString(TextScripts.Name)) + " on #" + pokemon.Name);
       bool flag = false;
       if (pokemon.isEgg)
       {
-        this.pbDisplay(Game._INTL("But it had no effect!"));
+        this.Display(Game._INTL("But it had no effect!"));
       }
       else
       {
         for (int index = 0; index < this.battlers.Length; ++index)
         {
-          if (!this.pbIsOpposing(index) && this.battlers[index].pokemonIndex == pkmnIndex)
+          if (!this.IsOpposing(index) && this.battlers[index].pokemonIndex == pkmnIndex)
             battler = this.battlers[index];
         }
         flag = UnityItemHandlers.triggerBattleUseOnPokemon(item, pokemon, battler, scene);
       }
-      if (!flag && this.pbBelongsToPlayer(userPkmn.Index))
+      if (!flag && this.BelongsToPlayer(userPkmn.Index))
       {
-        if (Game.GameData.Bag.pbCanStore(item))
-          Game.GameData.Bag.pbStoreItem(item);
+        if (Game.GameData.Bag.CanStore(item))
+          Game.GameData.Bag.StoreItem(item);
         else
           GameDebug.LogError(Game._INTL("Couldn't return unused item to Bag somehow."));
       }
       return flag;
     }
 
-    public bool pbUseItemOnBattler(
+    public bool UseItemOnBattler(
       Items item,
       int index,
       IBattler userPkmn,
@@ -6561,29 +6537,29 @@ label_41:;
     {
       GameDebug.Log("[Use item] Player used #" + Game._INTL(item.ToString(TextScripts.Name)) + " on #" + this.battlers[index].ToString(true));
       bool flag = UnityItemHandlers.triggerBattleUseOnBattler(item, this.battlers[index], scene);
-      if (!flag && this.pbBelongsToPlayer(userPkmn.Index))
+      if (!flag && this.BelongsToPlayer(userPkmn.Index))
       {
-        if (Game.GameData.Bag.pbCanStore(item))
-          Game.GameData.Bag.pbStoreItem(item);
+        if (Game.GameData.Bag.CanStore(item))
+          Game.GameData.Bag.StoreItem(item);
         else
           GameDebug.LogError(Game._INTL("Couldn't return unused item to Bag somehow."));
       }
       return flag;
     }
 
-    public bool pbRegisterItem(int idxPokemon, Items idxItem, int? idxTarget = null)
+    public bool RegisterItem(int idxPokemon, Items idxItem, int? idxTarget = null)
     {
       if (idxTarget.HasValue && idxTarget.Value >= 0)
       {
         for (int index = 0; index < this.battlers.Length; ++index)
         {
-          if (!this.battlers[index].pbIsOpposing(idxPokemon) && this.battlers[index].pokemonIndex == idxTarget.Value && this.battlers[index].effects.Embargo > 0)
+          if (!this.battlers[index].IsOpposing(idxPokemon) && this.battlers[index].pokemonIndex == idxTarget.Value && this.battlers[index].effects.Embargo > 0)
           {
-            this.pbDisplay(Game._INTL("Embargo's effect prevents the item's use on {1}!", (object) this.battlers[index].ToString(true)));
-            if (this.pbBelongsToPlayer(this.battlers[index].Index))
+            this.Display(Game._INTL("Embargo's effect prevents the item's use on {1}!", (object) this.battlers[index].ToString(true)));
+            if (this.BelongsToPlayer(this.battlers[index].Index))
             {
-              if (Game.GameData.Bag.pbCanStore(idxItem))
-                Game.GameData.Bag.pbStoreItem(idxItem);
+              if (Game.GameData.Bag.CanStore(idxItem))
+                Game.GameData.Bag.StoreItem(idxItem);
               else
                 GameDebug.LogError(Game._INTL("Couldn't return unused item to Bag somehow."));
             }
@@ -6603,8 +6579,8 @@ label_41:;
           }
           else
           {
-            if (Game.GameData.Bag.pbCanStore(idxItem))
-              Game.GameData.Bag.pbStoreItem(idxItem);
+            if (Game.GameData.Bag.CanStore(idxItem))
+              Game.GameData.Bag.StoreItem(idxItem);
             else
               GameDebug.LogError(Game._INTL("Couldn't return unusable item to Bag somehow."));
             return false;
@@ -6613,26 +6589,26 @@ label_41:;
         else
         {
           if (UnityItemHandlers.triggerBattleUseOnBattler(idxItem, this.battlers[idxPokemon], (IHasDisplayMessage) this))
-            this.pbDisplay(Game._INTL("It's impossible to aim without being focused!"));
+            this.Display(Game._INTL("It's impossible to aim without being focused!"));
           return false;
         }
       }
       this.choices[idxPokemon] = (IBattleChoice) new Choice(ChoiceAction.UseItem, idxItem, idxTarget.Value);
-      int index1 = this.pbIsOpposing(idxPokemon) ? 1 : 0;
-      int ownerIndex = this.pbGetOwnerIndex(idxPokemon);
+      int index1 = this.IsOpposing(idxPokemon) ? 1 : 0;
+      int ownerIndex = this.GetOwnerIndex(idxPokemon);
       if (this.megaEvolution[index1][ownerIndex] == idxPokemon)
         this.megaEvolution[index1][ownerIndex] = -1;
       return true;
     }
 
-    public void pbEnemyUseItem(Items item, IBattler battler)
+    public void EnemyUseItem(Items item, IBattler battler)
     {
       if (!this.internalbattle)
         return;
-      Items[] ownerItems = this.pbGetOwnerItems(battler.Index);
+      Items[] ownerItems = this.GetOwnerItems(battler.Index);
       if (ownerItems == null)
         return;
-      ITrainer owner = this.pbGetOwner(battler.Index);
+      ITrainer owner = this.GetOwner(battler.Index);
       for (int index = 0; index < ownerItems.Length; ++index)
       {
         if (ownerItems[index] == item)
@@ -6642,89 +6618,89 @@ label_41:;
         }
       }
       string str = Game._INTL(item.ToString(TextScripts.Name));
-      this.pbDisplayBrief(Game._INTL("{1} used the\r\n{2}!", (object) owner.name, (object) str));
+      this.DisplayBrief(Game._INTL("{1} used the\r\n{2}!", (object) owner.name, (object) str));
       GameDebug.Log("[Use item] Opponent used #" + str + " on #" + battler.ToString(true));
       switch (item)
       {
         case Items.POTION:
-          battler.pbRecoverHP(20, true);
-          this.pbDisplay(Game._INTL("{1}'s HP was restored.", (object) battler.ToString(false)));
+          battler.RecoverHP(20, true);
+          this.Display(Game._INTL("{1}'s HP was restored.", (object) battler.ToString(false)));
           break;
         case Items.FULL_RESTORE:
           bool flag = battler.HP == battler.TotalHP;
-          battler.pbRecoverHP(battler.TotalHP - battler.HP, true);
+          battler.RecoverHP(battler.TotalHP - battler.HP, true);
           battler.Status = Status.NONE;
           battler.StatusCount = 0;
           battler.effects.Confusion = 0;
           if (flag)
           {
-            this.pbDisplay(Game._INTL("{1} became healthy!", (object) battler.ToString(false)));
+            this.Display(Game._INTL("{1} became healthy!", (object) battler.ToString(false)));
             break;
           }
-          this.pbDisplay(Game._INTL("{1}'s HP was restored.", (object) battler.ToString(false)));
+          this.Display(Game._INTL("{1}'s HP was restored.", (object) battler.ToString(false)));
           break;
         case Items.MAX_POTION:
-          battler.pbRecoverHP(battler.TotalHP - battler.HP, true);
-          this.pbDisplay(Game._INTL("{1}'s HP was restored.", (object) battler.ToString(false)));
+          battler.RecoverHP(battler.TotalHP - battler.HP, true);
+          this.Display(Game._INTL("{1}'s HP was restored.", (object) battler.ToString(false)));
           break;
         case Items.HYPER_POTION:
-          battler.pbRecoverHP(200, true);
-          this.pbDisplay(Game._INTL("{1}'s HP was restored.", (object) battler.ToString(false)));
+          battler.RecoverHP(200, true);
+          this.Display(Game._INTL("{1}'s HP was restored.", (object) battler.ToString(false)));
           break;
         case Items.SUPER_POTION:
-          battler.pbRecoverHP(50, true);
-          this.pbDisplay(Game._INTL("{1}'s HP was restored.", (object) battler.ToString(false)));
+          battler.RecoverHP(50, true);
+          this.Display(Game._INTL("{1}'s HP was restored.", (object) battler.ToString(false)));
           break;
         case Items.FULL_HEAL:
           battler.Status = Status.NONE;
           battler.StatusCount = 0;
           battler.effects.Confusion = 0;
-          this.pbDisplay(Game._INTL("{1} became healthy!", (object) battler.ToString(false)));
+          this.Display(Game._INTL("{1} became healthy!", (object) battler.ToString(false)));
           break;
         case Items.X_ATTACK:
-          if (!(battler is IBattlerEffect battlerEffect1) || !battlerEffect1.pbCanIncreaseStatStage(Stats.ATTACK, battler))
+          if (!(battler is IBattlerEffect battlerEffect1) || !battlerEffect1.CanIncreaseStatStage(Stats.ATTACK, battler))
             break;
-          battlerEffect1.pbIncreaseStat(Stats.ATTACK, 1, battler, true);
+          battlerEffect1.IncreaseStat(Stats.ATTACK, 1, battler, true);
           break;
         case Items.X_DEFENSE:
-          if (!(battler is IBattlerEffect battlerEffect2) || !battlerEffect2.pbCanIncreaseStatStage(Stats.DEFENSE, battler))
+          if (!(battler is IBattlerEffect battlerEffect2) || !battlerEffect2.CanIncreaseStatStage(Stats.DEFENSE, battler))
             break;
-          battlerEffect2.pbIncreaseStat(Stats.DEFENSE, 1, battler, true);
+          battlerEffect2.IncreaseStat(Stats.DEFENSE, 1, battler, true);
           break;
         case Items.X_SPEED:
-          if (!(battler is IBattlerEffect battlerEffect3) || !battlerEffect3.pbCanIncreaseStatStage(Stats.SPEED, battler))
+          if (!(battler is IBattlerEffect battlerEffect3) || !battlerEffect3.CanIncreaseStatStage(Stats.SPEED, battler))
             break;
-          battlerEffect3.pbIncreaseStat(Stats.SPEED, 1, battler, true);
+          battlerEffect3.IncreaseStat(Stats.SPEED, 1, battler, true);
           break;
         case Items.X_ACCURACY:
-          if (battler is IBattlerEffect battlerEffect4 && battlerEffect4.pbCanIncreaseStatStage(Stats.ACCURACY, battler))
-            battlerEffect4.pbIncreaseStat(Stats.ACCURACY, 1, battler, true);
+          if (battler is IBattlerEffect battlerEffect4 && battlerEffect4.CanIncreaseStatStage(Stats.ACCURACY, battler))
+            battlerEffect4.IncreaseStat(Stats.ACCURACY, 1, battler, true);
           break;
         case Items.X_SP_ATK:
-          if (!(battler is IBattlerEffect battlerEffect5) || !battlerEffect5.pbCanIncreaseStatStage(Stats.SPATK, battler))
+          if (!(battler is IBattlerEffect battlerEffect5) || !battlerEffect5.CanIncreaseStatStage(Stats.SPATK, battler))
             break;
-          battlerEffect5.pbIncreaseStat(Stats.SPATK, 1, battler, true);
+          battlerEffect5.IncreaseStat(Stats.SPATK, 1, battler, true);
           break;
         case Items.X_SP_DEF:
-          if (!(battler is IBattlerEffect battlerEffect6) || !battlerEffect6.pbCanIncreaseStatStage(Stats.SPDEF, battler))
+          if (!(battler is IBattlerEffect battlerEffect6) || !battlerEffect6.CanIncreaseStatStage(Stats.SPDEF, battler))
             break;
-          battlerEffect6.pbIncreaseStat(Stats.SPDEF, 1, battler, true);
+          battlerEffect6.IncreaseStat(Stats.SPDEF, 1, battler, true);
           break;
       }
     }
 
-    public bool pbCanRun(int idxPokemon)
+    public bool CanRun(int idxPokemon)
     {
-      if ((uint) this.opponent.Length > 0U || this.cantescape && !this.pbIsOpposing(idxPokemon))
+      if ((uint) this.opponent.Length > 0U || this.cantescape && !this.IsOpposing(idxPokemon))
         return false;
       IBattler battler = this.battlers[idxPokemon];
-      return !battler.pbHasType(Types.GHOST) && false || battler.hasWorkingItem(Items.SMOKE_BALL) || battler.hasWorkingAbility(Abilities.RUN_AWAY) || this.pbCanSwitch(idxPokemon, -1, false, false);
+      return !battler.HasType(Types.GHOST) && false || battler.hasWorkingItem(Items.SMOKE_BALL) || battler.hasWorkingAbility(Abilities.RUN_AWAY) || this.CanSwitch(idxPokemon, -1, false, false);
     }
 
-    public virtual int pbRun(int idxPokemon, bool duringBattle = false)
+    public virtual int Run(int idxPokemon, bool duringBattle = false)
     {
       IBattler battler1 = this.battlers[idxPokemon];
-      if (this.pbIsOpposing(idxPokemon))
+      if (this.IsOpposing(idxPokemon))
       {
         if ((uint) this.opponent.Length > 0U)
           return 0;
@@ -6735,22 +6711,22 @@ label_41:;
       {
         if (this.debug && Input.press(0))
         {
-          if (this.pbDisplayConfirm(Game._INTL("Treat this battle as a win?")))
+          if (this.DisplayConfirm(Game._INTL("Treat this battle as a win?")))
           {
             this.decision = BattleResults.WON;
             return 1;
           }
-          if (this.pbDisplayConfirm(Game._INTL("Treat this battle as a loss?")))
+          if (this.DisplayConfirm(Game._INTL("Treat this battle as a loss?")))
           {
             this.decision = BattleResults.LOST;
             return 1;
           }
         }
         else if (this.internalbattle)
-          this.pbDisplayPaused(Game._INTL("No! There's no running from a Trainer battle!"));
-        else if (this.pbDisplayConfirm(Game._INTL("Would you like to forfeit the match and quit now?")))
+          this.DisplayPaused(Game._INTL("No! There's no running from a Trainer battle!"));
+        else if (this.DisplayConfirm(Game._INTL("Would you like to forfeit the match and quit now?")))
         {
-          this.pbDisplay(Game._INTL("{1} forfeited the match!", (object) this.pbPlayer().name));
+          this.Display(Game._INTL("{1} forfeited the match!", (object) this.Player().name));
           this.decision = BattleResults.FORFEIT;
           return 1;
         }
@@ -6758,48 +6734,48 @@ label_41:;
       }
       if (this.debug && Input.press(0))
       {
-        this.pbDisplayPaused(Game._INTL("Got away safely!"));
+        this.DisplayPaused(Game._INTL("Got away safely!"));
         this.decision = BattleResults.FORFEIT;
         return 1;
       }
       if (this.cantescape)
       {
-        this.pbDisplayPaused(Game._INTL("Can't escape!"));
+        this.DisplayPaused(Game._INTL("Can't escape!"));
         return 0;
       }
-      if (!battler1.pbHasType(Types.GHOST) && false)
+      if (!battler1.HasType(Types.GHOST) && false)
       {
-        this.pbDisplayPaused(Game._INTL("Got away safely!"));
+        this.DisplayPaused(Game._INTL("Got away safely!"));
         this.decision = BattleResults.FORFEIT;
         return 1;
       }
       if (battler1.hasWorkingAbility(Abilities.RUN_AWAY))
       {
         if (duringBattle)
-          this.pbDisplayPaused(Game._INTL("Got away safely!"));
+          this.DisplayPaused(Game._INTL("Got away safely!"));
         else
-          this.pbDisplayPaused(Game._INTL("{1} escaped using Run Away!", (object) battler1.ToString(false)));
+          this.DisplayPaused(Game._INTL("{1} escaped using Run Away!", (object) battler1.ToString(false)));
         this.decision = BattleResults.FORFEIT;
         return 1;
       }
       if (battler1.hasWorkingItem(Items.SMOKE_BALL))
       {
         if (duringBattle)
-          this.pbDisplayPaused(Game._INTL("Got away safely!"));
+          this.DisplayPaused(Game._INTL("Got away safely!"));
         else
-          this.pbDisplayPaused(Game._INTL("{1} escaped using its {2}!", (object) battler1.ToString(false), (object) Game._INTL(battler1.Item.ToString(TextScripts.Name))));
+          this.DisplayPaused(Game._INTL("{1} escaped using its {2}!", (object) battler1.ToString(false), (object) Game._INTL(battler1.Item.ToString(TextScripts.Name))));
         this.decision = BattleResults.FORFEIT;
         return 1;
       }
-      if (!duringBattle && !this.pbCanSwitch(idxPokemon, -1, false, false))
+      if (!duringBattle && !this.CanSwitch(idxPokemon, -1, false, false))
       {
-        this.pbDisplayPaused(Game._INTL("Can't escape!"));
+        this.DisplayPaused(Game._INTL("Can't escape!"));
         return 0;
       }
       int spe = this.battlers[idxPokemon].pokemon.SPE;
-      IBattler battler2 = this.battlers[idxPokemon].pbOppositeOpposing;
+      IBattler battler2 = this.battlers[idxPokemon].OppositeOpposing;
       if (battler2.isFainted())
-        battler2 = battler2.pbPartner;
+        battler2 = battler2.Partner;
       int num1;
       if (!battler2.isFainted())
       {
@@ -6818,14 +6794,14 @@ label_41:;
       else
         num1 = 256;
       int num3 = 1;
-      if (this.pbRandom(256) < num1)
+      if (this.Random(256) < num1)
       {
-        this.pbDisplayPaused(Game._INTL("Got away safely!"));
+        this.DisplayPaused(Game._INTL("Got away safely!"));
         this.decision = BattleResults.FORFEIT;
       }
       else
       {
-        this.pbDisplayPaused(Game._INTL("Can't escape!"));
+        this.DisplayPaused(Game._INTL("Can't escape!"));
         num3 = -1;
       }
       if (!duringBattle)
@@ -6833,10 +6809,10 @@ label_41:;
       return num3;
     }
     
-    public virtual IEnumerator pbRunIE(int idxPokemon, bool duringBattle, System.Action<int> result)
+    public virtual IEnumerator RunIE(int idxPokemon, bool duringBattle, System.Action<int> result)
     {
       IBattler battler1 = this.battlers[idxPokemon];
-      if (this.pbIsOpposing(idxPokemon))
+      if (this.IsOpposing(idxPokemon))
       {
         if ((uint) this.opponent.Length > 0U)
         {
@@ -6851,13 +6827,13 @@ label_41:;
       {
         if (this.debug && Input.press(0))
         {
-          if (this.pbDisplayConfirm(Game._INTL("Treat this battle as a win?")))
+          if (this.DisplayConfirm(Game._INTL("Treat this battle as a win?")))
           {
             this.decision = BattleResults.WON;
             result(1);
             goto label_run;
           }
-          if (this.pbDisplayConfirm(Game._INTL("Treat this battle as a loss?")))
+          if (this.DisplayConfirm(Game._INTL("Treat this battle as a loss?")))
           {
             this.decision = BattleResults.LOST;
             result(1);
@@ -6865,10 +6841,10 @@ label_41:;
           }
         }
         else if (this.internalbattle)
-          this.pbDisplayPaused(Game._INTL("No! There's no running from a Trainer battle!"));
-        else if (this.pbDisplayConfirm(Game._INTL("Would you like to forfeit the match and quit now?")))
+          this.DisplayPaused(Game._INTL("No! There's no running from a Trainer battle!"));
+        else if (this.DisplayConfirm(Game._INTL("Would you like to forfeit the match and quit now?")))
         {
-          this.pbDisplay(Game._INTL("{1} forfeited the match!", (object) this.pbPlayer().name));
+          this.Display(Game._INTL("{1} forfeited the match!", (object) this.Player().name));
           this.decision = BattleResults.FORFEIT;
           result(1);
           goto label_run;
@@ -6878,20 +6854,20 @@ label_41:;
       }
       if (this.debug && Input.press(0))
       {
-        this.pbDisplayPaused(Game._INTL("Got away safely!"));
+        this.DisplayPaused(Game._INTL("Got away safely!"));
         this.decision = BattleResults.FORFEIT;
         result(1);
         goto label_run;
       }
       if (this.cantescape)
       {
-        this.pbDisplayPaused(Game._INTL("Can't escape!"));
+        this.DisplayPaused(Game._INTL("Can't escape!"));
         result(0);
         goto label_run;
       }
-      if (!battler1.pbHasType(Types.GHOST) && false)
+      if (!battler1.HasType(Types.GHOST) && false)
       {
-        this.pbDisplayPaused(Game._INTL("Got away safely!"));
+        this.DisplayPaused(Game._INTL("Got away safely!"));
         this.decision = BattleResults.FORFEIT;
         result(1);
         goto label_run;
@@ -6899,9 +6875,9 @@ label_41:;
       if (battler1.hasWorkingAbility(Abilities.RUN_AWAY))
       {
         if (duringBattle)
-          this.pbDisplayPaused(Game._INTL("Got away safely!"));
+          this.DisplayPaused(Game._INTL("Got away safely!"));
         else
-          this.pbDisplayPaused(Game._INTL("{1} escaped using Run Away!", (object) battler1.ToString(false)));
+          this.DisplayPaused(Game._INTL("{1} escaped using Run Away!", (object) battler1.ToString(false)));
         this.decision = BattleResults.FORFEIT;
         result(1);
         goto label_run;
@@ -6909,23 +6885,23 @@ label_41:;
       if (battler1.hasWorkingItem(Items.SMOKE_BALL))
       {
         if (duringBattle)
-          this.pbDisplayPaused(Game._INTL("Got away safely!"));
+          this.DisplayPaused(Game._INTL("Got away safely!"));
         else
-          this.pbDisplayPaused(Game._INTL("{1} escaped using its {2}!", (object) battler1.ToString(false), (object) Game._INTL(battler1.Item.ToString(TextScripts.Name))));
+          this.DisplayPaused(Game._INTL("{1} escaped using its {2}!", (object) battler1.ToString(false), (object) Game._INTL(battler1.Item.ToString(TextScripts.Name))));
         this.decision = BattleResults.FORFEIT;
         result(1);
         goto label_run;
       }
-      if (!duringBattle && !this.pbCanSwitch(idxPokemon, -1, false, false))
+      if (!duringBattle && !this.CanSwitch(idxPokemon, -1, false, false))
       {
-        this.pbDisplayPaused(Game._INTL("Can't escape!"));
+        this.DisplayPaused(Game._INTL("Can't escape!"));
         result(0);
         goto label_run;
       }
       int spe = this.battlers[idxPokemon].pokemon.SPE;
-      IBattler battler2 = this.battlers[idxPokemon].pbOppositeOpposing;
+      IBattler battler2 = this.battlers[idxPokemon].OppositeOpposing;
       if (battler2.isFainted())
-        battler2 = battler2.pbPartner;
+        battler2 = battler2.Partner;
       int num1;
       if (!battler2.isFainted())
       {
@@ -6944,14 +6920,14 @@ label_41:;
       else
         num1 = 256;
       int num3 = 1;
-      if (this.pbRandom(256) < num1)
+      if (this.Random(256) < num1)
       {
-        this.pbDisplayPaused(Game._INTL("Got away safely!"));
+        this.DisplayPaused(Game._INTL("Got away safely!"));
         this.decision = BattleResults.FORFEIT;
       }
       else
       {
-        this.pbDisplayPaused(Game._INTL("Can't escape!"));
+        this.DisplayPaused(Game._INTL("Can't escape!"));
         num3 = -1;
       }
       if (!duringBattle)
@@ -6961,72 +6937,72 @@ label_41:;
       yield return null;
     }
 
-    public bool pbCanMegaEvolve(int index) => false;
+    public bool CanMegaEvolve(int index) => false;
 
-    public void pbRegisterMegaEvolution(int index) => this.megaEvolution[this.pbIsOpposing(index) ? 1 : 0][this.pbGetOwnerIndex(index)] = (int) (sbyte) index;
+    public void RegisterMegaEvolution(int index) => this.megaEvolution[this.IsOpposing(index) ? 1 : 0][this.GetOwnerIndex(index)] = (int) (sbyte) index;
 
-    public void pbMegaEvolve(int index)
+    public void MegaEvolve(int index)
     {
       if (!this.battlers[index].IsNotNullOrNone() || !this.battlers[index].pokemon.IsNotNullOrNone() || !this.battlers[index].hasMega || this.battlers[index].isMega)
         return;
-      string name = this.pbGetOwner(index).name;
-      if (this.pbBelongsToPlayer(index))
-        name = this.pbGetOwner(index).name;
+      string name = this.GetOwner(index).name;
+      if (this.BelongsToPlayer(index))
+        name = this.GetOwner(index).name;
       if (this.battlers[index].pokemon is IPokemonMegaEvolution pokemon1 && pokemon1.megaMessage() == 1)
-        this.pbDisplay(Game._INTL("{1}'s fervent wish has reached {2}!", (object) name, (object) this.battlers[index].ToString(false)));
+        this.Display(Game._INTL("{1}'s fervent wish has reached {2}!", (object) name, (object) this.battlers[index].ToString(false)));
       else
-        this.pbDisplay(Game._INTL("{1}'s {2} is reacting to {3}'s {4}!", (object) this.battlers[index].ToString(false), (object) Game._INTL(this.battlers[index].Item.ToString(TextScripts.Name)), (object) name, (object) this.pbGetMegaRingName(index)));
-      this.pbCommonAnimation("MegaEvolution", this.battlers[index], (IBattler) null, 0);
+        this.Display(Game._INTL("{1}'s {2} is reacting to {3}'s {4}!", (object) this.battlers[index].ToString(false), (object) Game._INTL(this.battlers[index].Item.ToString(TextScripts.Name)), (object) name, (object) this.GetMegaRingName(index)));
+      this.CommonAnimation("MegaEvolution", this.battlers[index], (IBattler) null, 0);
       if (this.battlers[index].pokemon is IPokemonMegaEvolution pokemon2)
         pokemon2.makeMega();
       this.battlers[index].form = this.battlers[index].pokemon is IPokemonMultipleForms pokemon3 ? pokemon3.form : 0;
-      this.battlers[index].pbUpdate(true);
+      this.battlers[index].Update(true);
       if (this.scene is IPokeBattle_Scene scene)
       {
         IBattler battler = this.battlers[index];
         int id = (int) (this.battlers[index] as Pokemon).Form.Id;
-        scene.pbChangePokemon(battler, (Forms) id);
+        scene.ChangePokemon(battler, (Forms) id);
       }
-      this.pbCommonAnimation("MegaEvolution2", this.battlers[index], (IBattler) null, 0);
+      this.CommonAnimation("MegaEvolution2", this.battlers[index], (IBattler) null, 0);
       string str = this.battlers[index].pokemon.Name;
       if (string.IsNullOrEmpty(str))
         str = Game._INTL("Mega {1}", (object) Game._INTL(this.battlers[index].pokemon.Species.ToString(TextScripts.Name)));
-      this.pbDisplay(Game._INTL("{1} has Mega Evolved into {2}!", (object) this.battlers[index].ToString(false), (object) str));
+      this.Display(Game._INTL("{1} has Mega Evolved into {2}!", (object) this.battlers[index].ToString(false), (object) str));
       GameDebug.Log("[Mega Evolution] #" + this.battlers[index].ToString(false) + " Mega Evolved");
-      this.megaEvolution[this.pbIsOpposing(index) ? 1 : 0][this.pbGetOwnerIndex(index)] = -2;
+      this.megaEvolution[this.IsOpposing(index) ? 1 : 0][this.GetOwnerIndex(index)] = -2;
     }
 
-    public void pbPrimalReversion(int index)
+    public void PrimalReversion(int index)
     {
       if (!this.battlers[index].IsNotNullOrNone() || !this.battlers[index].pokemon.IsNotNullOrNone() || !this.battlers[index].hasPrimal || this.battlers[index].pokemon.Species != Pokemons.KYOGRE || this.battlers[index].pokemon.Species != Pokemons.GROUDON || this.battlers[index].isPrimal)
         return;
       if (this.battlers[index].pokemon.Species == Pokemons.KYOGRE)
-        this.pbCommonAnimation("PrimalKyogre", this.battlers[index], (IBattler) null, 0);
+        this.CommonAnimation("PrimalKyogre", this.battlers[index], (IBattler) null, 0);
       else if (this.battlers[index].pokemon.Species == Pokemons.GROUDON)
-        this.pbCommonAnimation("PrimalGroudon", this.battlers[index], (IBattler) null, 0);
+        this.CommonAnimation("PrimalGroudon", this.battlers[index], (IBattler) null, 0);
       if (this.battlers[index].pokemon is IPokemonMegaEvolution pokemon1)
         pokemon1.makePrimal();
       this.battlers[index].form = this.battlers[index].pokemon is IPokemonMultipleForms pokemon2 ? pokemon2.form : 0;
-      this.battlers[index].pbUpdate(true);
+      this.battlers[index].Update(true);
       if (this.scene is IPokeBattle_Scene scene)
       {
         IBattler battler = this.battlers[index];
         int id = (int) (this.battlers[index] as Pokemon).Form.Id;
-        scene.pbChangePokemon(battler, (Forms) id);
+        scene.ChangePokemon(battler, (Forms) id);
       }
       if (this.battlers[index].pokemon.Species == Pokemons.KYOGRE)
-        this.pbCommonAnimation("PrimalKyogre2", this.battlers[index], (IBattler) null, 0);
+        this.CommonAnimation("PrimalKyogre2", this.battlers[index], (IBattler) null, 0);
       else if (this.battlers[index].pokemon.Species == Pokemons.GROUDON)
-        this.pbCommonAnimation("PrimalGroudon2", this.battlers[index], (IBattler) null, 0);
-      this.pbDisplay(Game._INTL("{1}'s Primal Reversion!\nIt reverted to its primal form!", (object) this.battlers[index].ToString(false)));
+        this.CommonAnimation("PrimalGroudon2", this.battlers[index], (IBattler) null, 0);
+      this.Display(Game._INTL("{1}'s Primal Reversion!\nIt reverted to its primal form!", (object) this.battlers[index].ToString(false)));
       GameDebug.Log("[Primal Reversion] #" + this.battlers[index].ToString(false) + " Primal Reverted");
     }
 
-    public void pbCall(int index)
+    public void Call(int index)
     {
-      ITrainer owner = this.pbGetOwner(index);
-      this.pbDisplay(Game._INTL("{1} called {2}!", (object) owner.name, (object) this.battlers[index].Name));
-      this.pbDisplay(Game._INTL("{1}!", (object) this.battlers[index].Name));
+      ITrainer owner = this.GetOwner(index);
+      this.Display(Game._INTL("{1} called {2}!", (object) owner.name, (object) this.battlers[index].Name));
+      this.Display(Game._INTL("{1}!", (object) this.battlers[index].Name));
       GameDebug.Log("[Call to Pokémon] #" + owner.name + " called to #" + this.battlers[index].ToString(true));
       if (this.battlers[index] is IBattlerShadowPokemon battler2 && battler2.isShadow())
       {
@@ -7047,67 +7023,67 @@ label_41:;
             pokemon.adjustHeart(-300);
           }
 
-          this.pbDisplay(Game._INTL("{1} came to its senses from the Trainer's call!", (object) this.battlers[index].ToString(false)));
+          this.Display(Game._INTL("{1} came to its senses from the Trainer's call!", (object) this.battlers[index].ToString(false)));
         }
         else
-          this.pbDisplay(Game._INTL("But nothing happened!"));
+          this.Display(Game._INTL("But nothing happened!"));
       }
-      else if (this.battlers[index].Status != Status.SLEEP && this.battlers[index] is IBattlerEffect battler1 && battler1.pbCanIncreaseStatStage(Stats.ACCURACY, this.battlers[index]))
-        battler1.pbIncreaseStat(Stats.ACCURACY, 1, this.battlers[index], true);
+      else if (this.battlers[index].Status != Status.SLEEP && this.battlers[index] is IBattlerEffect battler1 && battler1.CanIncreaseStatStage(Stats.ACCURACY, this.battlers[index]))
+        battler1.IncreaseStat(Stats.ACCURACY, 1, this.battlers[index], true);
       else
-        this.pbDisplay(Game._INTL("But nothing happened!"));
+        this.Display(Game._INTL("But nothing happened!"));
     }
 
-    public virtual void pbGainEXP()
+    public virtual void GainEXP()
     {
       if (!this.internalbattle)
         return;
       bool flag1 = true;
       for (int index1 = 0; index1 < this.battlers.Length; ++index1)
       {
-        if (!this.doublebattle && this.pbIsDoubleBattler(index1))
+        if (!this.doublebattle && this.IsDoubleBattler(index1))
           this.battlers[index1].participants.Clear();
-        else if (this.pbIsOpposing(index1) && this.battlers[index1].participants.Count > 0 && (this.battlers[index1].isFainted() || this.battlers[index1].captured))
+        else if (this.IsOpposing(index1) && this.battlers[index1].participants.Count > 0 && (this.battlers[index1].isFainted() || this.battlers[index1].captured))
         {
-          bool haveexpall = Game.GameData.Bag.pbQuantity(Items.EXP_ALL) > 0;
+          bool haveexpall = Game.GameData.Bag.Quantity(Items.EXP_ALL) > 0;
           int partic = 0;
           int expshare = 0;
           foreach (int participant in (IEnumerable<int>) this.battlers[index1].participants)
           {
-            if (this.party1[participant].IsNotNullOrNone() && this.pbIsOwner(0, participant) && this.party1[participant].HP > 0 && !this.party1[participant].isEgg)
+            if (this.party1[participant].IsNotNullOrNone() && this.IsOwner(0, participant) && this.party1[participant].HP > 0 && !this.party1[participant].isEgg)
               ++partic;
           }
           if (!haveexpall)
           {
             for (int partyIndex = 0; partyIndex < this.party1.Length; ++partyIndex)
             {
-              if (this.party1[partyIndex].IsNotNullOrNone() && this.pbIsOwner(0, partyIndex) && this.party1[partyIndex].HP > 0 && !this.party1[partyIndex].isEgg && (this.party1[partyIndex].Item == Items.EXP_SHARE || this.party1[partyIndex].itemInitial == Items.EXP_SHARE))
+              if (this.party1[partyIndex].IsNotNullOrNone() && this.IsOwner(0, partyIndex) && this.party1[partyIndex].HP > 0 && !this.party1[partyIndex].isEgg && (this.party1[partyIndex].Item == Items.EXP_SHARE || this.party1[partyIndex].itemInitial == Items.EXP_SHARE))
                 ++expshare;
             }
           }
           if (((partic > 0 ? 1 : (expshare > 0 ? 1 : 0)) | (haveexpall ? 1 : 0)) != 0)
           {
-            if (this.opponent == null & flag1 && this.pbAllFainted(this.party2))
+            if (this.opponent == null & flag1 && this.AllFainted(this.party2))
             {
-              (this.scene as IPokeBattle_DebugSceneNoGraphics).pbWildBattleSuccess();
+              (this.scene as IPokeBattle_DebugSceneNoGraphics).WildBattleSuccess();
               flag1 = false;
             }
             for (int index2 = 0; index2 < this.party1.Length; ++index2)
             {
-              if (this.party1[index2].IsNotNullOrNone() && this.pbIsOwner(0, index2) && this.party1[index2].HP > 0 && !this.party1[index2].isEgg && (this.party1[index2].Item == Items.EXP_SHARE || this.party1[index2].itemInitial == Items.EXP_SHARE || this.battlers[index1].participants.Contains((int) (byte) index2)))
-                this.pbGainExpOne(index2, this.battlers[index1], partic, expshare, haveexpall, true);
+              if (this.party1[index2].IsNotNullOrNone() && this.IsOwner(0, index2) && this.party1[index2].HP > 0 && !this.party1[index2].isEgg && (this.party1[index2].Item == Items.EXP_SHARE || this.party1[index2].itemInitial == Items.EXP_SHARE || this.battlers[index1].participants.Contains((int) (byte) index2)))
+                this.GainExpOne(index2, this.battlers[index1], partic, expshare, haveexpall, true);
             }
             if (haveexpall)
             {
               bool flag2 = true;
               for (int index3 = 0; index3 < this.party1.Length; ++index3)
               {
-                if (this.party1[index3].IsNotNullOrNone() && this.pbIsOwner(0, index3) && this.party1[index3].HP > 0 && !this.party1[index3].isEgg && this.party1[index3].Item != Items.EXP_SHARE && this.party1[index3].itemInitial != Items.EXP_SHARE && !this.battlers[index1].participants.Contains((int) (byte) index3))
+                if (this.party1[index3].IsNotNullOrNone() && this.IsOwner(0, index3) && this.party1[index3].HP > 0 && !this.party1[index3].isEgg && this.party1[index3].Item != Items.EXP_SHARE && this.party1[index3].itemInitial != Items.EXP_SHARE && !this.battlers[index1].participants.Contains((int) (byte) index3))
                 {
                   if (flag2)
-                    this.pbDisplayPaused(Game._INTL("The rest of your team gained Exp. Points thanks to the {1}!", (object) Game._INTL(Items.EXP_ALL.ToString(TextScripts.Name))));
+                    this.DisplayPaused(Game._INTL("The rest of your team gained Exp. Points thanks to the {1}!", (object) Game._INTL(Items.EXP_ALL.ToString(TextScripts.Name))));
                   flag2 = false;
-                  this.pbGainExpOne(index3, this.battlers[index1], partic, expshare, haveexpall, false);
+                  this.GainExpOne(index3, this.battlers[index1], partic, expshare, haveexpall, false);
                 }
               }
             }
@@ -7117,7 +7093,7 @@ label_41:;
       }
     }
 
-    public void pbGainExpOne(
+    public void GainExpOne(
       int index,
       IBattler defeated,
       int partic,
@@ -7231,7 +7207,7 @@ label_41:;
       int experienceGain = (int) Math.Floor((double) (int) Math.Floor((double) num3 / 5.0) * Math.Sqrt(Math.Pow(((double) (2 * level1) + 10.0) / ((double) (level1 + thispoke.Level) + 10.0), 5.0)));
       if (flag1 | flag2)
         ++experienceGain;
-      bool flag3 = thispoke.isForeign(this.pbPlayer());
+      bool flag3 = thispoke.isForeign(this.Player());
       if (flag3)
         experienceGain = (int) Math.Floor((double) (experienceGain * 3) / 2.0);
       if (thispoke.Item == Items.LUCKY_EGG || thispoke.itemInitial == Items.LUCKY_EGG)
@@ -7246,9 +7222,9 @@ label_41:;
       if (showmessages)
       {
         if (flag3)
-          this.pbDisplayPaused(Game._INTL("{1} gained a boosted {2} Exp. Points!", (object) thispoke.Name, (object) num6.ToString()));
+          this.DisplayPaused(Game._INTL("{1} gained a boosted {2} Exp. Points!", (object) thispoke.Name, (object) num6.ToString()));
         else
-          this.pbDisplayPaused(Game._INTL("{1} gained {2} Exp. Points!", (object) thispoke.Name, (object) num6.ToString()));
+          this.DisplayPaused(Game._INTL("{1} gained {2} Exp. Points!", (object) thispoke.Name, (object) num6.ToString()));
       }
       int levelFromExperience = (int) Experience.GetLevelFromExperience(growthRate, total);
       int level2 = thispoke.Level;
@@ -7264,14 +7240,14 @@ label_41:;
       else
       {
         int tempexp1 = thispoke.Exp;
-        IBattler playerBattler = this.pbFindPlayerBattler(index);
+        IBattler playerBattler = this.FindPlayerBattler(index);
         while (true)
         {
           int startExperience1 = Experience.GetStartExperience(growthRate, level2);
           int startExperience2 = Experience.GetStartExperience(growthRate, level2 + 1);
           int tempexp2 = startExperience2 < total ? startExperience2 : total;
           thispoke.Exp = tempexp2;
-          (this.scene as IPokeBattle_DebugSceneNoGraphics).pbEXPBar(playerBattler, thispoke, startExperience1, startExperience2, tempexp1, tempexp2);
+          (this.scene as IPokeBattle_DebugSceneNoGraphics).EXPBar(playerBattler, thispoke, startExperience1, startExperience2, tempexp1, tempexp2);
           tempexp1 = tempexp2;
           ++level2;
           if (level2 <= levelFromExperience)
@@ -7286,30 +7262,30 @@ label_41:;
               (playerBattler.pokemon as PokemonUnity.Monster.Pokemon).ChangeHappiness(HappinessMethods.LEVELUP);
             thispoke.calcStats();
             if (playerBattler.IsNotNullOrNone())
-              playerBattler.pbUpdate();
-            this.scene.pbRefresh();
-            this.pbDisplayPaused(Game._INTL("{1} grew to Level {2}!", (object) thispoke.Name, (object) level2.ToString()));
-            (this.scene as IPokeBattle_DebugSceneNoGraphics).pbLevelUp(playerBattler, thispoke, totalHp, atk, def, spe, spa, spd);
+              playerBattler.Update();
+            this.scene.Refresh();
+            this.DisplayPaused(Game._INTL("{1} grew to Level {2}!", (object) thispoke.Name, (object) level2.ToString()));
+            (this.scene as IPokeBattle_DebugSceneNoGraphics).LevelUp(playerBattler, thispoke, totalHp, atk, def, spe, spa, spd);
             foreach (Moves move in thispoke.getMoveList(new LearnMethod?(LearnMethod.levelup)))
-              this.pbLearnMove(index, move);
+              this.LearnMove(index, move);
           }
           else
             break;
         }
         thispoke.calcStats();
         if (playerBattler.IsNotNullOrNone())
-          playerBattler.pbUpdate();
-        this.scene.pbRefresh();
+          playerBattler.Update();
+        this.scene.Refresh();
       }
     }
 
-    public void pbLearnMove(int pkmnIndex, Moves move)
+    public void LearnMove(int pkmnIndex, Moves move)
     {
       IPokemon pokemon = this.party1[pkmnIndex];
       if (!pokemon.IsNotNullOrNone())
         return;
       string name = pokemon.Name;
-      IBattler playerBattler = this.pbFindPlayerBattler(pkmnIndex);
+      IBattler playerBattler = this.FindPlayerBattler(pkmnIndex);
       string str1 = Game._INTL(move.ToString(TextScripts.Name));
       for (int index = 0; index < pokemon.moves.Length; ++index)
       {
@@ -7319,8 +7295,8 @@ label_41:;
         {
           pokemon.moves[index] = (IMove) new PokemonUnity.Attack.Move(move);
           if (playerBattler.IsNotNullOrNone())
-            playerBattler.moves[index] = Move.pbFromPBMove((IBattle) this, pokemon.moves[index]);
-          this.pbDisplayPaused(Game._INTL("{1} learned {2}!", (object) name, (object) str1));
+            playerBattler.moves[index] = Move.FromPBMove((IBattle) this, pokemon.moves[index]);
+          this.DisplayPaused(Game._INTL("{1} learned {2}!", (object) name, (object) str1));
           GameDebug.Log("[Learn move] #" + name + " learned #" + str1);
           return;
         }
@@ -7328,69 +7304,69 @@ label_41:;
       int index1;
       while (true)
       {
-        this.pbDisplayPaused(Game._INTL("{1} is trying to learn {2}.", (object) name, (object) str1));
-        this.pbDisplayPaused(Game._INTL("But {1} can't learn more than four moves.", (object) name));
-        if (this.pbDisplayConfirm(Game._INTL("Delete a move to make room for {1}?", (object) str1)))
+        this.DisplayPaused(Game._INTL("{1} is trying to learn {2}.", (object) name, (object) str1));
+        this.DisplayPaused(Game._INTL("But {1} can't learn more than four moves.", (object) name));
+        if (this.DisplayConfirm(Game._INTL("Delete a move to make room for {1}?", (object) str1)))
         {
-          this.pbDisplayPaused(Game._INTL("Which move should be forgotten?"));
-          index1 = (this.scene as IPokeBattle_DebugSceneNoGraphics).pbForgetMove(pokemon, move);
+          this.DisplayPaused(Game._INTL("Which move should be forgotten?"));
+          index1 = (this.scene as IPokeBattle_DebugSceneNoGraphics).ForgetMove(pokemon, move);
           if (index1 < 0)
           {
-            if (this.pbDisplayConfirm(Game._INTL("Should {1} stop learning {2}?", (object) name, (object) str1)))
+            if (this.DisplayConfirm(Game._INTL("Should {1} stop learning {2}?", (object) name, (object) str1)))
               goto label_15;
           }
           else
             break;
         }
-        else if (this.pbDisplayConfirm(Game._INTL("Should {1} stop learning {2}?", (object) name, (object) str1)))
+        else if (this.DisplayConfirm(Game._INTL("Should {1} stop learning {2}?", (object) name, (object) str1)))
           goto label_17;
       }
       string str2 = Game._INTL(pokemon.moves[index1].id.ToString(TextScripts.Name));
       pokemon.moves[index1] = (IMove) new PokemonUnity.Attack.Move(move);
       if (playerBattler.IsNotNullOrNone())
-        playerBattler.moves[index1] = Move.pbFromPBMove((IBattle) this, pokemon.moves[index1]);
-      this.pbDisplayPaused(Game._INTL("1,  2, and... ... ..."));
-      this.pbDisplayPaused(Game._INTL("Poof!"));
-      this.pbDisplayPaused(Game._INTL("{1} forgot {2}.", (object) name, (object) str2));
-      this.pbDisplayPaused(Game._INTL("And..."));
-      this.pbDisplayPaused(Game._INTL("{1} learned {2}!", (object) name, (object) str1));
+        playerBattler.moves[index1] = Move.FromPBMove((IBattle) this, pokemon.moves[index1]);
+      this.DisplayPaused(Game._INTL("1,  2, and... ... ..."));
+      this.DisplayPaused(Game._INTL("Poof!"));
+      this.DisplayPaused(Game._INTL("{1} forgot {2}.", (object) name, (object) str2));
+      this.DisplayPaused(Game._INTL("And..."));
+      this.DisplayPaused(Game._INTL("{1} learned {2}!", (object) name, (object) str1));
       GameDebug.Log("[Learn move] #" + name + " forgot #" + str2 + " and learned #" + str1);
       return;
 label_15:
-      this.pbDisplayPaused(Game._INTL("{1} did not learn {2}.", (object) name, (object) str1));
+      this.DisplayPaused(Game._INTL("{1} did not learn {2}.", (object) name, (object) str1));
       return;
 label_17:
-      this.pbDisplayPaused(Game._INTL("{1} did not learn {2}.", (object) name, (object) str1));
+      this.DisplayPaused(Game._INTL("{1} did not learn {2}.", (object) name, (object) str1));
     }
 
-    public virtual void pbOnActiveAll()
+    public virtual void OnActiveAll()
     {
       for (int index = 0; index < this.battlers.Length; ++index)
       {
-        if (this.pbIsOpposing(index))
-          this.battlers[index].pbUpdateParticipants();
-        if (!this.pbIsOpposing(index) && (this.battlers[index].Item == Items.AMULET_COIN || this.battlers[index].Item == Items.LUCK_INCENSE))
+        if (this.IsOpposing(index))
+          this.battlers[index].UpdateParticipants();
+        if (!this.IsOpposing(index) && (this.battlers[index].Item == Items.AMULET_COIN || this.battlers[index].Item == Items.LUCK_INCENSE))
           this.amuletcoin = true;
       }
       for (int index = 0; index < this.battlers.Length; ++index)
       {
-        if (!this.battlers[index].isFainted() && this.battlers[index] is IBattlerShadowPokemon battler && battler.isShadow() && this.pbIsOpposing(index))
+        if (!this.battlers[index].isFainted() && this.battlers[index] is IBattlerShadowPokemon battler && battler.isShadow() && this.IsOpposing(index))
         {
-          this.pbCommonAnimation("Shadow", this.battlers[index], (IBattler) null, 0);
-          this.pbDisplay(Game._INTL("Oh!\nA Shadow Pokémon!"));
+          this.CommonAnimation("Shadow", this.battlers[index], (IBattler) null, 0);
+          this.Display(Game._INTL("Oh!\nA Shadow Pokémon!"));
         }
       }
       this.usepriority = false;
-      foreach (IBattler battler in this.pbPriority(false, false))
-        battler?.pbAbilitiesOnSwitchIn(true);
+      foreach (IBattler battler in this.Priority(false, false))
+        battler?.AbilitiesOnSwitchIn(true);
       for (int index = 0; index < this.battlers.Length; ++index)
       {
         if (!this.battlers[index].isFainted())
-          this.battlers[index].pbCheckForm();
+          this.battlers[index].CheckForm();
       }
     }
 
-    public virtual bool pbOnActiveOne(IBattler pkmn, bool onlyabilities = false, bool moldbreaker = false)
+    public virtual bool OnActiveOne(IBattler pkmn, bool onlyabilities = false, bool moldbreaker = false)
     {
       if (pkmn.isFainted())
         return false;
@@ -7398,93 +7374,93 @@ label_17:
       {
         for (int index = 0; index < this.battlers.Length; ++index)
         {
-          if (this.pbIsOpposing(index))
-            this.battlers[index].pbUpdateParticipants();
-          if (!this.pbIsOpposing(index) && (this.battlers[index].Item == Items.AMULET_COIN || this.battlers[index].Item == Items.LUCK_INCENSE))
+          if (this.IsOpposing(index))
+            this.battlers[index].UpdateParticipants();
+          if (!this.IsOpposing(index) && (this.battlers[index].Item == Items.AMULET_COIN || this.battlers[index].Item == Items.LUCK_INCENSE))
             this.amuletcoin = true;
         }
-        if (pkmn is IPokemonShadowPokemon pokemonShadowPokemon && pokemonShadowPokemon.isShadow && this.pbIsOpposing(pkmn.Index))
+        if (pkmn is IPokemonShadowPokemon pokemonShadowPokemon && pokemonShadowPokemon.isShadow && this.IsOpposing(pkmn.Index))
         {
-          this.pbCommonAnimation("Shadow", pkmn, (IBattler) null, 0);
-          this.pbDisplay(Game._INTL("Oh!\nA Shadow Pokémon!"));
+          this.CommonAnimation("Shadow", pkmn, (IBattler) null, 0);
+          this.Display(Game._INTL("Oh!\nA Shadow Pokémon!"));
         }
         if (pkmn.effects.HealingWish)
         {
           GameDebug.Log("[Lingering effect triggered] #" + pkmn.ToString(false) + "'s Healing Wish");
-          this.pbCommonAnimation("HealingWish", pkmn, (IBattler) null, 0);
-          this.pbDisplayPaused(Game._INTL("The healing wish came true for {1}!", (object) pkmn.ToString(true)));
-          pkmn.pbRecoverHP(pkmn.TotalHP, true);
+          this.CommonAnimation("HealingWish", pkmn, (IBattler) null, 0);
+          this.DisplayPaused(Game._INTL("The healing wish came true for {1}!", (object) pkmn.ToString(true)));
+          pkmn.RecoverHP(pkmn.TotalHP, true);
           if (pkmn is IBattlerEffect battlerEffect)
-            battlerEffect.pbCureStatus(false);
+            battlerEffect.CureStatus(false);
           pkmn.effects.HealingWish = false;
         }
         if (pkmn.effects.LunarDance)
         {
           GameDebug.Log("[Lingering effect triggered] #" + pkmn.ToString(false) + "'s Lunar Dance");
-          this.pbCommonAnimation("LunarDance", pkmn, (IBattler) null, 0);
-          this.pbDisplayPaused(Game._INTL("{1} became cloaked in mystical moonlight!", (object) pkmn.ToString(false)));
-          pkmn.pbRecoverHP(pkmn.TotalHP, true);
+          this.CommonAnimation("LunarDance", pkmn, (IBattler) null, 0);
+          this.DisplayPaused(Game._INTL("{1} became cloaked in mystical moonlight!", (object) pkmn.ToString(false)));
+          pkmn.RecoverHP(pkmn.TotalHP, true);
           if (pkmn is IBattlerEffect battlerEffect)
-            battlerEffect.pbCureStatus(false);
+            battlerEffect.CureStatus(false);
           for (int index = 0; index < pkmn.moves.Length; ++index)
             pkmn.moves[index].PP = (int) (byte) pkmn.moves[index].TotalPP;
           pkmn.effects.LunarDance = false;
         }
-        if (pkmn.pbOwnSide.Spikes > (byte) 0 && !pkmn.isAirborne(moldbreaker) && !pkmn.hasWorkingAbility(Abilities.MAGIC_GUARD))
+        if (pkmn.OwnSide.Spikes > (byte) 0 && !pkmn.isAirborne(moldbreaker) && !pkmn.hasWorkingAbility(Abilities.MAGIC_GUARD))
         {
           GameDebug.Log("[Entry hazard] #" + pkmn.ToString(false) + " triggered Spikes");
-          float num = (float) new int[3]{ 8, 6, 4 }[(int) pkmn.pbOwnSide.Spikes - 1];
-          (this.scene as IPokeBattle_DebugSceneNoGraphics).pbDamageAnimation(pkmn, TypeEffective.Ineffective);
-          pkmn.pbReduceHP((int) Math.Floor((double) pkmn.TotalHP / (double) num));
-          this.pbDisplayPaused(Game._INTL("{1} is hurt by the spikes!", (object) pkmn.ToString(false)));
+          float num = (float) new int[3]{ 8, 6, 4 }[(int) pkmn.OwnSide.Spikes - 1];
+          (this.scene as IPokeBattle_DebugSceneNoGraphics).DamageAnimation(pkmn, TypeEffective.Ineffective);
+          pkmn.ReduceHP((int) Math.Floor((double) pkmn.TotalHP / (double) num));
+          this.DisplayPaused(Game._INTL("{1} is hurt by the spikes!", (object) pkmn.ToString(false)));
         }
         if (pkmn.isFainted())
-          pkmn.pbFaint();
-        if (!pkmn.pbOwnSide.StealthRock || pkmn.isFainted() || pkmn.hasWorkingAbility(Abilities.MAGIC_GUARD))
+          pkmn.Faint();
+        if (!pkmn.OwnSide.StealthRock || pkmn.isFainted() || pkmn.hasWorkingAbility(Abilities.MAGIC_GUARD))
           ;
         if (pkmn.isFainted())
-          pkmn.pbFaint();
-        if (pkmn.pbOwnSide.ToxicSpikes > (byte) 0 && !pkmn.isFainted() && !pkmn.isAirborne(moldbreaker))
+          pkmn.Faint();
+        if (pkmn.OwnSide.ToxicSpikes > (byte) 0 && !pkmn.isFainted() && !pkmn.isAirborne(moldbreaker))
         {
-          if (pkmn.pbHasType(Types.POISON))
+          if (pkmn.HasType(Types.POISON))
           {
             GameDebug.Log("[Entry hazard] #" + pkmn.ToString(false) + " absorbed Toxic Spikes");
-            pkmn.pbOwnSide.ToxicSpikes = (byte) 0;
-            this.pbDisplayPaused(Game._INTL("{1} absorbed the poison spikes!", (object) pkmn.ToString(false)));
+            pkmn.OwnSide.ToxicSpikes = (byte) 0;
+            this.DisplayPaused(Game._INTL("{1} absorbed the poison spikes!", (object) pkmn.ToString(false)));
           }
-          else if (pkmn is IBattlerEffect battlerEffect1 && battlerEffect1.pbCanPoisonSpikes(moldbreaker))
+          else if (pkmn is IBattlerEffect battlerEffect1 && battlerEffect1.CanPoisonSpikes(moldbreaker))
           {
             GameDebug.Log("[Entry hazard] #" + pkmn.ToString(false) + " triggered Toxic Spikes");
-            if (pkmn.pbOwnSide.ToxicSpikes == (byte) 2)
-              battlerEffect1.pbPoison((IBattler) null, Game._INTL("{1} was badly poisoned by the poison spikes!", (object) pkmn.ToString(false)), true);
+            if (pkmn.OwnSide.ToxicSpikes == (byte) 2)
+              battlerEffect1.Poison((IBattler) null, Game._INTL("{1} was badly poisoned by the poison spikes!", (object) pkmn.ToString(false)), true);
             else
-              battlerEffect1.pbPoison((IBattler) null, Game._INTL("{1} was poisoned by the poison spikes!", (object) pkmn.ToString(false)));
+              battlerEffect1.Poison((IBattler) null, Game._INTL("{1} was poisoned by the poison spikes!", (object) pkmn.ToString(false)));
           }
         }
-        if (pkmn.pbOwnSide.StickyWeb && !pkmn.isFainted() && !pkmn.isAirborne(moldbreaker) && pkmn is IBattlerEffect battlerEffect2 && battlerEffect2.pbCanReduceStatStage(Stats.SPEED, moldbreaker: moldbreaker))
+        if (pkmn.OwnSide.StickyWeb && !pkmn.isFainted() && !pkmn.isAirborne(moldbreaker) && pkmn is IBattlerEffect battlerEffect2 && battlerEffect2.CanReduceStatStage(Stats.SPEED, moldbreaker: moldbreaker))
         {
           GameDebug.Log("[Entry hazard] #" + pkmn.ToString(false) + " triggered Sticky Web");
-          this.pbDisplayPaused(Game._INTL("{1} was caught in a sticky web!", (object) pkmn.ToString(false)));
-          battlerEffect2.pbReduceStat(Stats.SPEED, 1, (IBattler) null, false, moldbreaker: moldbreaker);
+          this.DisplayPaused(Game._INTL("{1} was caught in a sticky web!", (object) pkmn.ToString(false)));
+          battlerEffect2.ReduceStat(Stats.SPEED, 1, (IBattler) null, false, moldbreaker: moldbreaker);
         }
       }
-      pkmn.pbAbilityCureCheck();
+      pkmn.AbilityCureCheck();
       if (pkmn.isFainted())
       {
-        this.pbGainEXP();
-        this.pbJudge();
+        this.GainEXP();
+        this.Judge();
         return false;
       }
-      pkmn.pbAbilitiesOnSwitchIn(true);
+      pkmn.AbilitiesOnSwitchIn(true);
       if (!onlyabilities)
       {
-        pkmn.pbCheckForm();
-        pkmn.pbBerryCureCheck();
+        pkmn.CheckForm();
+        pkmn.BerryCureCheck();
       }
       return true;
     }
 
-    public void pbPrimordialWeather()
+    public void PrimordialWeather()
     {
       bool flag1 = false;
       bool flag2;
@@ -7501,7 +7477,7 @@ label_17:
             if (!flag1)
             {
               this.weather = Weather.NONE;
-              this.pbDisplayBrief("The heavy rain has lifted!");
+              this.DisplayBrief("The heavy rain has lifted!");
             }
           }
           break;
@@ -7516,7 +7492,7 @@ label_17:
             if (!flag1)
             {
               this.weather = Weather.NONE;
-              this.pbDisplayBrief("The harsh sunlight faded!");
+              this.DisplayBrief("The harsh sunlight faded!");
             }
           }
           break;
@@ -7531,7 +7507,7 @@ label_17:
             if (!flag1)
             {
               this.weather = Weather.NONE;
-              this.pbDisplayBrief("The mysterious air current has dissipated!");
+              this.DisplayBrief("The mysterious air current has dissipated!");
             }
           }
           break;
@@ -7542,7 +7518,7 @@ label_17:
     {
     }
 
-    public BattleResults pbDecisionOnTime()
+    public BattleResults DecisionOnTime()
     {
       int num1 = 0;
       int num2 = 0;
@@ -7573,7 +7549,7 @@ label_17:
       return num3 < num4 ? BattleResults.LOST : BattleResults.DRAW;
     }
 
-    public BattleResults pbDecisionOnTime2()
+    public BattleResults DecisionOnTime2()
     {
       int num1 = 0;
       int num2 = 0;
@@ -7608,103 +7584,103 @@ label_17:
       return num3 < num4 ? BattleResults.LOST : BattleResults.DRAW;
     }
 
-    BattleResults IBattle.pbDecisionOnDraw() => BattleResults.DRAW;
+    BattleResults IBattle.DecisionOnDraw() => BattleResults.DRAW;
 
-    public void pbJudge()
+    public void Judge()
     {
-      GameDebug.Log(string.Format("[Counts: #{0}/#{1}]", (object) this.pbPokemonCount(this.party1), (object) this.pbPokemonCount(this.party2)));
-      if (this.pbAllFainted(this.party1) && this.pbAllFainted(this.party2))
-        this.decision = this.pbDecisionOnDraw();
-      else if (this.pbAllFainted(this.party1))
+      GameDebug.Log(string.Format("[Counts: #{0}/#{1}]", (object) this.PokemonCount(this.party1), (object) this.PokemonCount(this.party2)));
+      if (this.AllFainted(this.party1) && this.AllFainted(this.party2))
+        this.decision = this.DecisionOnDraw();
+      else if (this.AllFainted(this.party1))
       {
         this.decision = BattleResults.LOST;
       }
       else
       {
-        if (!this.pbAllFainted(this.party2))
+        if (!this.AllFainted(this.party2))
           return;
         this.decision = BattleResults.WON;
       }
     }
 
-    public virtual void pbDisplay(string msg) => (this.scene as IPokeBattle_DebugSceneNoGraphics).pbDisplayMessage(msg);
+    public virtual void Display(string msg) => (this.scene as IPokeBattle_DebugSceneNoGraphics).DisplayMessage(msg);
 
-    public virtual IEnumerator pbDisplayIE(string msg)
+    public virtual IEnumerator DisplayIE(string msg)
     {
       yield return null;
     }
 
-    public virtual void pbDisplayPaused(string msg) => (this.scene as IPokeBattle_DebugSceneNoGraphics).pbDisplayPausedMessage(msg);
+    public virtual void DisplayPaused(string msg) => (this.scene as IPokeBattle_DebugSceneNoGraphics).DisplayPausedMessage(msg);
 
-    public virtual IEnumerator pbDisplayPausedIE(string msg)
+    public virtual IEnumerator DisplayPausedIE(string msg)
     {
       yield return null;
     }
 
-    public virtual void pbDisplayBrief(string msg) => (this.scene as IPokeBattle_DebugSceneNoGraphics).pbDisplayMessage(msg, true);
+    public virtual void DisplayBrief(string msg) => (this.scene as IPokeBattle_DebugSceneNoGraphics).DisplayMessage(msg, true);
 
-    public virtual IEnumerator pbDisplayBriefIE(string msg)
+    public virtual IEnumerator DisplayBriefIE(string msg)
     {
       yield return null;
     }
 
-    public virtual bool pbDisplayConfirm(string msg) => (this.scene as IPokeBattle_DebugSceneNoGraphics).pbDisplayConfirmMessage(msg);
+    public virtual bool DisplayConfirm(string msg) => (this.scene as IPokeBattle_DebugSceneNoGraphics).DisplayConfirmMessage(msg);
 
-    public virtual IEnumerator pbDisplayConfirmIE(string msg)
+    public virtual IEnumerator DisplayConfirmIE(string msg)
     {
       yield return null;
     }
 
-    public void pbShowCommands(string msg, string[] commands, bool cancancel = true) => (this.scene as IPokeBattle_DebugSceneNoGraphics).pbShowCommands(msg, commands, cancancel);
+    public void ShowCommands(string msg, string[] commands, bool cancancel = true) => (this.scene as IPokeBattle_DebugSceneNoGraphics).ShowCommands(msg, commands, cancancel);
 
-    public void pbShowCommands(string msg, string[] commands, int cancancel) => (this.scene as IPokeBattle_DebugSceneNoGraphics).pbShowCommands(msg, commands, cancancel);
+    public void ShowCommands(string msg, string[] commands, int cancancel) => (this.scene as IPokeBattle_DebugSceneNoGraphics).ShowCommands(msg, commands, cancancel);
 
-    public void pbAnimation(Moves move, IBattler attacker, IBattler opponent, int hitnum = 0)
+    public void Animation(Moves move, IBattler attacker, IBattler opponent, int hitnum = 0)
     {
       if (!this.battlescene)
         return;
-      (this.scene as IPokeBattle_DebugSceneNoGraphics).pbAnimation(move, attacker, opponent, hitnum);
+      (this.scene as IPokeBattle_DebugSceneNoGraphics).Animation(move, attacker, opponent, hitnum);
     }
 
-    public void pbCommonAnimation(string name, IBattler attacker, IBattler opponent, int hitnum = 0)
+    public void CommonAnimation(string name, IBattler attacker, IBattler opponent, int hitnum = 0)
     {
       if (!this.battlescene || !(this.scene is IPokeBattle_Scene scene))
         return;
-      scene.pbCommonAnimation(name, attacker, opponent, hitnum);
+      scene.CommonAnimation(name, attacker, opponent, hitnum);
     }
     
-    public virtual BattleResults pbStartBattle(bool canlose = false)
+    public virtual BattleResults StartBattle(bool canlose = false)
     {
-      GameDebug.LogError("Use pbStartBattleIE instead");
+      GameDebug.LogError("Use StartBattleIE instead");
       return this.decision;
     }
 
-    public virtual IEnumerator pbStartBattleIE(MonoBehaviour owner, bool canlose = false)
+    public virtual IEnumerator StartBattleIE(MonoBehaviour owner, bool canlose = false)
     {
       GameDebug.Log("");
       GameDebug.Log("******************************************");
       this.decision = BattleResults.InProgress;
       try
       {
-        owner.StartCoroutine(pbStartBattleCoreIE(owner, canlose));
+        owner.StartCoroutine(StartBattleCoreIE(owner, canlose));
       }
       catch (BattleAbortedException ex)
       {
         GameDebug.LogError(ex.Message);
         GameDebug.LogError(ex.StackTrace);
         this.decision = BattleResults.ABORTED;
-        (this.scene as IPokeBattle_DebugSceneNoGraphics).pbEndBattle(this.decision);
+        (this.scene as IPokeBattle_DebugSceneNoGraphics).EndBattle(this.decision);
       }
 
       yield return this.decision;
     }
 
-    public void pbStartBattleCore(bool canlose)
+    public void StartBattleCore(bool canlose)
     {
-      GameDebug.LogError("Use pbStartBattleCoreIE instead");
+      GameDebug.LogError("Use StartBattleCoreIE instead");
     }
 
-    public IEnumerator pbStartBattleCoreIE(MonoBehaviour owner, bool canlose)
+    public IEnumerator StartBattleCoreIE(MonoBehaviour owner, bool canlose)
     {
       if (!this.fullparty1 && this.party1.Length > 6)
       {
@@ -7744,16 +7720,16 @@ label_17:
                 continue;
               }
             }
-            this.battlers[1].pbInitialize(this.party2[0], 0, false);
-            this.battlers[3].pbInitialize(this.party2[1], 0, false);
+            this.battlers[1].Initialize(this.party2[0], 0, false);
+            this.battlers[3].Initialize(this.party2[1], 0, false);
             if (this.peer is IBattlePeerMultipleForms peer1)
-              peer1.pbOnEnteringBattle((IBattle) this, this.party2[0]);
+              peer1.OnEnteringBattle((IBattle) this, this.party2[0]);
             if (this.peer is IBattlePeerMultipleForms peer2)
-              peer2.pbOnEnteringBattle((IBattle) this, this.party2[1]);
-            this.pbSetSeen(this.party2[0]);
-            this.pbSetSeen(this.party2[1]);
-            (this.scene as IPokeBattle_DebugSceneNoGraphics).pbStartBattle((IBattle) this);
-            this.pbDisplayPaused(Game._INTL("Wild {1} and\r\n{2} appeared!", (object) Game._INTL(this.party2[0].Species.ToString(TextScripts.Name)), (object) Game._INTL(this.party2[1].Species.ToString(TextScripts.Name))));
+              peer2.OnEnteringBattle((IBattle) this, this.party2[1]);
+            this.SetSeen(this.party2[0]);
+            this.SetSeen(this.party2[1]);
+            (this.scene as IPokeBattle_DebugSceneNoGraphics).StartBattle((IBattle) this);
+            this.DisplayPaused(Game._INTL("Wild {1} and\r\n{2} appeared!", (object) Game._INTL(this.party2[0].Species.ToString(TextScripts.Name)), (object) Game._INTL(this.party2[1].Species.ToString(TextScripts.Name))));
             goto label_51;
           }
           else
@@ -7769,12 +7745,12 @@ label_17:
           GameDebug.LogWarning("Changed battle to single.");
         }
         IPokemon pokemon = this.party2[0];
-        this.battlers[1].pbInitialize(pokemon, 0, false);
+        this.battlers[1].Initialize(pokemon, 0, false);
         if (this.peer is IBattlePeerMultipleForms peer)
-          peer.pbOnEnteringBattle((IBattle) this, pokemon);
-        this.pbSetSeen(pokemon);
-        (this.scene as IPokeBattle_DebugSceneNoGraphics).pbStartBattle((IBattle) this);
-        this.pbDisplayPaused(Game._INTL("Wild {1} appeared!", (object) Game._INTL(pokemon.Species.ToString(TextScripts.Name))));
+          peer.OnEnteringBattle((IBattle) this, pokemon);
+        this.SetSeen(pokemon);
+        (this.scene as IPokeBattle_DebugSceneNoGraphics).StartBattle((IBattle) this);
+        this.DisplayPaused(Game._INTL("Wild {1} appeared!", (object) Game._INTL(pokemon.Species.ToString(TextScripts.Name))));
       }
       else if (this.doublebattle)
       {
@@ -7796,40 +7772,40 @@ label_17:
             this.player[1]
           };
         }
-        (this.scene as IPokeBattle_DebugSceneNoGraphics).pbStartBattle((IBattle) this);
+        (this.scene as IPokeBattle_DebugSceneNoGraphics).StartBattle((IBattle) this);
         if ((uint) this.opponent.Length > 0U)
         {
-          this.pbDisplayPaused(Game._INTL("{1} and {2} want to battle!", (object) this.opponent[0].name, (object) this.opponent[1].name));
-          int nextUnfainted1 = this.pbFindNextUnfainted(this.party2, 0, this.pbSecondPartyBegin(1));
+          this.DisplayPaused(Game._INTL("{1} and {2} want to battle!", (object) this.opponent[0].name, (object) this.opponent[1].name));
+          int nextUnfainted1 = this.FindNextUnfainted(this.party2, 0, this.SecondPartyBegin(1));
           if (nextUnfainted1 < 0)
             GameDebug.LogError(Game._INTL("Opponent 1 has no unfainted Pokémon"));
-          int nextUnfainted2 = this.pbFindNextUnfainted(this.party2, this.pbSecondPartyBegin(1), -1);
+          int nextUnfainted2 = this.FindNextUnfainted(this.party2, this.SecondPartyBegin(1), -1);
           if (nextUnfainted2 < 0)
             GameDebug.LogError(Game._INTL("Opponent 2 has no unfainted Pokémon"));
-          this.battlers[1].pbInitialize(this.party2[nextUnfainted1], (int) (sbyte) nextUnfainted1, false);
-          this.pbDisplayBrief(Game._INTL("{1} sent\r\nout {2}!", (object) this.opponent[0].name, (object) this.battlers[1].Name));
-          this.pbSendOut(1, this.party2[nextUnfainted1]);
-          this.battlers[3].pbInitialize(this.party2[nextUnfainted2], (int) (sbyte) nextUnfainted2, false);
-          this.pbDisplayBrief(Game._INTL("{1} sent\r\nout {2}!", (object) this.opponent[1].name, (object) this.battlers[3].Name));
-          this.pbSendOut(3, this.party2[nextUnfainted2]);
+          this.battlers[1].Initialize(this.party2[nextUnfainted1], (int) (sbyte) nextUnfainted1, false);
+          this.DisplayBrief(Game._INTL("{1} sent\r\nout {2}!", (object) this.opponent[0].name, (object) this.battlers[1].Name));
+          this.SendOut(1, this.party2[nextUnfainted1]);
+          this.battlers[3].Initialize(this.party2[nextUnfainted2], (int) (sbyte) nextUnfainted2, false);
+          this.DisplayBrief(Game._INTL("{1} sent\r\nout {2}!", (object) this.opponent[1].name, (object) this.battlers[3].Name));
+          this.SendOut(3, this.party2[nextUnfainted2]);
         }
         else
         {
-          this.pbDisplayPaused(Game._INTL("{1}\r\nwould like to battle!", (object) this.opponent[0].name));
-          int nextUnfainted3 = this.pbFindNextUnfainted(this.party2, 0, -1);
-          int nextUnfainted4 = this.pbFindNextUnfainted(this.party2, nextUnfainted3 + 1, -1);
+          this.DisplayPaused(Game._INTL("{1}\r\nwould like to battle!", (object) this.opponent[0].name));
+          int nextUnfainted3 = this.FindNextUnfainted(this.party2, 0, -1);
+          int nextUnfainted4 = this.FindNextUnfainted(this.party2, nextUnfainted3 + 1, -1);
           if (nextUnfainted3 < 0 || nextUnfainted4 < 0)
             GameDebug.LogError(Game._INTL("Opponent doesn't have two unfainted Pokémon"));
-          this.battlers[1].pbInitialize(this.party2[nextUnfainted3], (int) (sbyte) nextUnfainted3, false);
-          this.battlers[3].pbInitialize(this.party2[nextUnfainted4], (int) (sbyte) nextUnfainted4, false);
-          this.pbDisplayBrief(Game._INTL("{1} sent\r\nout {2} and {3}!", (object) this.opponent[0].name, (object) this.battlers[1].Name, (object) this.battlers[3].Name));
-          this.pbSendOut(1, this.party2[nextUnfainted3]);
-          this.pbSendOut(3, this.party2[nextUnfainted4]);
+          this.battlers[1].Initialize(this.party2[nextUnfainted3], (int) (sbyte) nextUnfainted3, false);
+          this.battlers[3].Initialize(this.party2[nextUnfainted4], (int) (sbyte) nextUnfainted4, false);
+          this.DisplayBrief(Game._INTL("{1} sent\r\nout {2} and {3}!", (object) this.opponent[0].name, (object) this.battlers[1].Name, (object) this.battlers[3].Name));
+          this.SendOut(1, this.party2[nextUnfainted3]);
+          this.SendOut(3, this.party2[nextUnfainted4]);
         }
       }
       else
       {
-        int nextUnfainted = this.pbFindNextUnfainted(this.party2, 0, -1);
+        int nextUnfainted = this.FindNextUnfainted(this.party2, 0, -1);
         if (nextUnfainted < 0)
           GameDebug.LogError(Game._INTL("Trainer has no unfainted Pokémon"));
         if ((uint) this.opponent.Length > 0U)
@@ -7848,11 +7824,11 @@ label_17:
           this.player = new ITrainer[1]{ this.player[0] };
         }
         IPokemon pokemon = this.party2[nextUnfainted];
-        (this.scene as IPokeBattle_DebugSceneNoGraphics).pbStartBattle((IBattle) this);
-        this.pbDisplayPaused(Game._INTL("{1}\r\nwould like to battle!", (object) this.opponent[0].name));
-        this.battlers[1].pbInitialize(pokemon, (int) (sbyte) nextUnfainted, false);
-        this.pbDisplayBrief(Game._INTL("{1} sent\r\nout {2}!", (object) this.opponent[0].name, (object) this.battlers[1].Name));
-        this.pbSendOut(1, pokemon);
+        (this.scene as IPokeBattle_DebugSceneNoGraphics).StartBattle((IBattle) this);
+        this.DisplayPaused(Game._INTL("{1}\r\nwould like to battle!", (object) this.opponent[0].name));
+        this.battlers[1].Initialize(pokemon, (int) (sbyte) nextUnfainted, false);
+        this.DisplayBrief(Game._INTL("{1} sent\r\nout {2}!", (object) this.opponent[0].name, (object) this.battlers[1].Name));
+        this.SendOut(1, pokemon);
       }
 label_51:
       if (this.doublebattle)
@@ -7861,76 +7837,76 @@ label_51:
         int nextUnfainted6;
         if ((uint) this.player.Length > 0U)
         {
-          nextUnfainted5 = this.pbFindNextUnfainted(this.party1, 0, this.pbSecondPartyBegin(0));
+          nextUnfainted5 = this.FindNextUnfainted(this.party1, 0, this.SecondPartyBegin(0));
           if (nextUnfainted5 < 0)
             GameDebug.LogError(Game._INTL("Player 1 has no unfainted Pokémon"));
-          nextUnfainted6 = this.pbFindNextUnfainted(this.party1, this.pbSecondPartyBegin(0), -1);
+          nextUnfainted6 = this.FindNextUnfainted(this.party1, this.SecondPartyBegin(0), -1);
           if (nextUnfainted6 < 0)
             GameDebug.LogError(Game._INTL("Player 2 has no unfainted Pokémon"));
-          this.battlers[0].pbInitialize(this.party1[nextUnfainted5], (int) (sbyte) nextUnfainted5, false);
-          this.battlers[2].pbInitialize(this.party1[nextUnfainted6], (int) (sbyte) nextUnfainted6, false);
-          this.pbDisplayBrief(Game._INTL("{1} sent\r\nout {2}! Go! {3}!", (object) this.player[1].name, (object) this.battlers[2].Name, (object) this.battlers[0].Name));
-          this.pbSetSeen(this.party1[nextUnfainted5]);
-          this.pbSetSeen(this.party1[nextUnfainted6]);
+          this.battlers[0].Initialize(this.party1[nextUnfainted5], (int) (sbyte) nextUnfainted5, false);
+          this.battlers[2].Initialize(this.party1[nextUnfainted6], (int) (sbyte) nextUnfainted6, false);
+          this.DisplayBrief(Game._INTL("{1} sent\r\nout {2}! Go! {3}!", (object) this.player[1].name, (object) this.battlers[2].Name, (object) this.battlers[0].Name));
+          this.SetSeen(this.party1[nextUnfainted5]);
+          this.SetSeen(this.party1[nextUnfainted6]);
         }
         else
         {
-          nextUnfainted5 = this.pbFindNextUnfainted(this.party1, 0, -1);
-          nextUnfainted6 = this.pbFindNextUnfainted(this.party1, nextUnfainted5 + 1, -1);
+          nextUnfainted5 = this.FindNextUnfainted(this.party1, 0, -1);
+          nextUnfainted6 = this.FindNextUnfainted(this.party1, nextUnfainted5 + 1, -1);
           if (nextUnfainted5 < 0 || nextUnfainted6 < 0)
             GameDebug.LogError(Game._INTL("Player doesn't have two unfainted Pokémon"));
-          this.battlers[0].pbInitialize(this.party1[nextUnfainted5], (int) (sbyte) nextUnfainted5, false);
-          this.battlers[2].pbInitialize(this.party1[nextUnfainted6], (int) (sbyte) nextUnfainted6, false);
-          this.pbDisplayBrief(Game._INTL("Go! {1} and {2}!", (object) this.battlers[0].Name, (object) this.battlers[2].Name));
+          this.battlers[0].Initialize(this.party1[nextUnfainted5], (int) (sbyte) nextUnfainted5, false);
+          this.battlers[2].Initialize(this.party1[nextUnfainted6], (int) (sbyte) nextUnfainted6, false);
+          this.DisplayBrief(Game._INTL("Go! {1} and {2}!", (object) this.battlers[0].Name, (object) this.battlers[2].Name));
         }
-        this.pbSendOut(0, this.party1[nextUnfainted5]);
-        this.pbSendOut(2, this.party1[nextUnfainted6]);
+        this.SendOut(0, this.party1[nextUnfainted5]);
+        this.SendOut(2, this.party1[nextUnfainted6]);
       }
       else
       {
-        int nextUnfainted = this.pbFindNextUnfainted(this.party1, 0, -1);
+        int nextUnfainted = this.FindNextUnfainted(this.party1, 0, -1);
         if (nextUnfainted < 0)
           GameDebug.LogError(Game._INTL("Player has no unfainted Pokémon"));
-        this.battlers[0].pbInitialize(this.party1[nextUnfainted], (int) (sbyte) nextUnfainted, false);
-        this.pbDisplayBrief(Game._INTL("Go! {1}!", (object) this.battlers[0].Name));
-        this.pbSendOut(0, this.party1[nextUnfainted]);
+        this.battlers[0].Initialize(this.party1[nextUnfainted], (int) (sbyte) nextUnfainted, false);
+        this.DisplayBrief(Game._INTL("Go! {1}!", (object) this.battlers[0].Name));
+        this.SendOut(0, this.party1[nextUnfainted]);
       }
       if (this.weather == Weather.SUNNYDAY)
       {
-        this.pbCommonAnimation("Sunny", (IBattler) null, (IBattler) null, 0);
-        this.pbDisplay(Game._INTL("The sunlight is strong."));
+        this.CommonAnimation("Sunny", (IBattler) null, (IBattler) null, 0);
+        this.Display(Game._INTL("The sunlight is strong."));
       }
       else if (this.weather == Weather.RAINDANCE)
       {
-        this.pbCommonAnimation("Rain", (IBattler) null, (IBattler) null, 0);
-        this.pbDisplay(Game._INTL("It is raining."));
+        this.CommonAnimation("Rain", (IBattler) null, (IBattler) null, 0);
+        this.Display(Game._INTL("It is raining."));
       }
       else if (this.weather == Weather.SANDSTORM)
       {
-        this.pbCommonAnimation("Sandstorm", (IBattler) null, (IBattler) null, 0);
-        this.pbDisplay(Game._INTL("A sandstorm is raging."));
+        this.CommonAnimation("Sandstorm", (IBattler) null, (IBattler) null, 0);
+        this.Display(Game._INTL("A sandstorm is raging."));
       }
       else if (this.weather == Weather.HAIL)
       {
-        this.pbCommonAnimation("Hail", (IBattler) null, (IBattler) null, 0);
-        this.pbDisplay(Game._INTL("Hail is falling."));
+        this.CommonAnimation("Hail", (IBattler) null, (IBattler) null, 0);
+        this.Display(Game._INTL("Hail is falling."));
       }
       else if (this.weather == Weather.HEAVYRAIN)
       {
-        this.pbCommonAnimation("HeavyRain", (IBattler) null, (IBattler) null, 0);
-        this.pbDisplay(Game._INTL("It is raining heavily."));
+        this.CommonAnimation("HeavyRain", (IBattler) null, (IBattler) null, 0);
+        this.Display(Game._INTL("It is raining heavily."));
       }
       else if (this.weather == Weather.HARSHSUN)
       {
-        this.pbCommonAnimation("HarshSun", (IBattler) null, (IBattler) null, 0);
-        this.pbDisplay(Game._INTL("The sunlight is extremely harsh."));
+        this.CommonAnimation("HarshSun", (IBattler) null, (IBattler) null, 0);
+        this.Display(Game._INTL("The sunlight is extremely harsh."));
       }
       else if (this.weather == Weather.STRONGWINDS)
       {
-        this.pbCommonAnimation("StrongWinds", (IBattler) null, (IBattler) null, 0);
-        this.pbDisplay(Game._INTL("The wind is strong."));
+        this.CommonAnimation("StrongWinds", (IBattler) null, (IBattler) null, 0);
+        this.Display(Game._INTL("The wind is strong."));
       }
-      this.pbOnActiveAll();
+      this.OnActiveAll();
       this.turncount = 0;
       do
       {
@@ -7938,19 +7914,19 @@ label_51:
         GameDebug.Log(string.Format("***Round #{0}***", (object) (this.turncount + 1)));
         if (this.debug && this.turncount >= 100)
         {
-          this.decision = this.pbDecisionOnTime();
+          this.decision = this.DecisionOnTime();
           GameDebug.Log("");
           GameDebug.Log("***Undecided after 100 rounds, aborting***");
-          this.pbAbort();
+          this.Abort();
           break;
         }
-        yield return owner.StartCoroutine(pbCommandPhaseIE(owner));
+        yield return owner.StartCoroutine(CommandPhaseIE(owner));
         if (this.decision <= BattleResults.ABORTED)
         {
-          this.pbAttackPhase();
+          this.AttackPhase();
           if (this.decision <= BattleResults.ABORTED)
           {
-            this.pbEndOfRoundPhase();
+            this.EndOfRoundPhase();
             if (this.decision <= BattleResults.ABORTED)
               ++this.turncount;
             else
@@ -7963,33 +7939,33 @@ label_51:
           break;
       }
       while (this.decision == BattleResults.InProgress);
-      int num = (int) this.pbEndOfBattle(canlose);
+      int num = (int) this.EndOfBattle(canlose);
 
       yield return null;
     }
-    public virtual MenuCommands pbCommandMenu(int i) => (MenuCommands) (this.scene as IPokeBattle_SceneNonInteractive).pbCommandMenu(i);
+    public virtual MenuCommands CommandMenu(int i) => (MenuCommands) (this.scene as IPokeBattle_SceneNonInteractive).CommandMenu(i);
 
-    public virtual KeyValuePair<Items, int?> pbItemMenu(int i) => new KeyValuePair<Items, int?>((this.scene as IPokeBattle_SceneNonInteractive).pbItemMenu(i), new int?());
+    public virtual KeyValuePair<Items, int?> ItemMenu(int i) => new KeyValuePair<Items, int?>((this.scene as IPokeBattle_SceneNonInteractive).ItemMenu(i), new int?());
 
-    public virtual bool pbAutoFightMenu(int i) => false;
+    public virtual bool AutoFightMenu(int i) => false;
 
-    public virtual void pbCommandPhase()
+    public virtual void CommandPhase()
     {
       
     }
 
-    public virtual IEnumerator pbCommandPhaseIE(MonoBehaviour owner)
+    public virtual IEnumerator CommandPhaseIE(MonoBehaviour owner)
     {
       if (this.scene is IPokeBattle_DebugSceneNoGraphics scene1)
-        scene1.pbBeginCommandPhase();
+        scene1.BeginCommandPhase();
       if (this.scene is IPokeBattle_Scene scene2)
-        scene2.pbResetCommandIndices();
+        scene2.ResetCommandIndices();
       for (int index = 0; index < this.battlers.Length; ++index)
       {
         this.battlers[index].effects.SkipTurn = false;
         if (this.CanShowCommands(index) || this.battlers[index].isFainted())
           this.choices[index] = (IBattleChoice) new Choice();
-        else if (this.doublebattle && !this.pbIsDoubleBattler(index))
+        else if (this.doublebattle && !this.IsDoubleBattler(index))
           GameDebug.Log("[Reusing commands] #" + this.battlers[index].ToString(true));
       }
       for (int index1 = 0; index1 < this.sides.Length; ++index1)
@@ -8004,10 +7980,10 @@ label_51:
       {
         if ((uint) this.choices[index3].Action <= 0U)
         {
-          if (!this.pbOwnedByPlayer(index3) || this.controlPlayer)
+          if (!this.OwnedByPlayer(index3) || this.controlPlayer)
           {
             if (!this.battlers[index3].isFainted() && this.CanShowCommands(index3))
-              (this.scene as IPokeBattle_SceneNonInteractive).pbChooseEnemyCommand(index3);
+              (this.scene as IPokeBattle_SceneNonInteractive).ChooseEnemyCommand(index3);
           }
           else
           {
@@ -8018,14 +7994,14 @@ label_51:
               {
                 // Command Menu Selection
                 MenuCommands menuCommands = MenuCommands.POKEMON;
-                //yield return owner.StartCoroutine((this.scene as BattleScene).pbCommandMenuIE(index3, new string[] {
+                //yield return owner.StartCoroutine((this.scene as BattleScene).CommandMenuIE(index3, new string[] {
                 //    Game._INTL("What will\n{1} do?", this.battlers[index3].Name),
                 //    Game._INTL("Battle"),
                 //    Game._INTL("Bag"),
                 //    Game._INTL("Pokémon"),
                 //    Game._INTL("Run") //shadowTrainer ? Game._INTL("Call") :
                 //}, 0, value => menuCommands = (MenuCommands) value));
-                menuCommands = (MenuCommands)(this.scene as BattleScene).pbCommandMenu(index3);
+                menuCommands = (MenuCommands)(this.scene as BattleScene).CommandMenu(index3);
                 
                 Debug.Log(System.Reflection.MethodBase.GetCurrentMethod().Name + " - menuCommands = " + menuCommands);
 
@@ -8034,20 +8010,20 @@ label_51:
                 {
                   if (this.CanShowFightMenu(index3))
                   {
-                    if (this.pbAutoFightMenu(index3))
+                    if (this.AutoFightMenu(index3))
                       flag = true;
                     do
                     {
                       // Fight Menu Selection
                       int idxMove = 0;
-                      //yield return owner.StartCoroutine((this.scene as BattleScene).pbFightMenuIE(index3, value => idxMove = value));
-                      idxMove = (this.scene as BattleScene).pbFightMenu(index3);
+                      //yield return owner.StartCoroutine((this.scene as BattleScene).FightMenuIE(index3, value => idxMove = value));
+                      idxMove = (this.scene as BattleScene).FightMenu(index3);
                       
                       // Fight Menu Result Check
                       if (idxMove < 0)
                       {
-                        int index4 = this.pbIsOpposing(index3) ? 1 : 0;
-                        int ownerIndex = this.pbGetOwnerIndex(index3);
+                        int index4 = this.IsOpposing(index3) ? 1 : 0;
+                        int ownerIndex = this.GetOwnerIndex(index3);
                         if (this.megaEvolution[index4][ownerIndex] == index3)
                         {
                           this.megaEvolution[index4][ownerIndex] = -1;
@@ -8055,23 +8031,23 @@ label_51:
                         }
                         break;
                       }
-                      if (this.pbRegisterMove(index3, idxMove, true))
+                      if (this.RegisterMove(index3, idxMove, true))
                       {
                         // Selects a target in Double Battle
                         if (this.doublebattle)
                         {
                           IBattleMove move = this.battlers[index3].moves[idxMove];
-                          Targets targettype = this.battlers[index3].pbTarget(move);
+                          Targets targettype = this.battlers[index3].Target(move);
                           if (targettype == Targets.SELECTED_POKEMON || targettype == Targets.SELECTED_POKEMON_ME_FIRST)
                           {
                             // Target Selection
                             int idxTarget = -1;
-                            //owner.StartCoroutine((this.scene as BattleScene).pbChooseTargetIE(index3, targettype, value => idxTarget = value));
-                            idxTarget = (this.scene as BattleScene).pbChooseTarget(index3, targettype);
+                            //owner.StartCoroutine((this.scene as BattleScene).ChooseTargetIE(index3, targettype, value => idxTarget = value));
+                            idxTarget = (this.scene as BattleScene).ChooseTarget(index3, targettype);
                             
                             // Target Selection Result Check
                             if (idxTarget >= 0)
-                              this.pbRegisterTarget(index3, idxTarget);
+                              this.RegisterTarget(index3, idxTarget);
                             else
                               goto label_43;
                           }
@@ -8079,12 +8055,12 @@ label_51:
                           {
                             // Target Selection
                             int idxTarget = -1;
-                            //owner.StartCoroutine((this.scene as BattleScene).pbChooseTargetIE(index3, targettype, value => idxTarget = value));
-                            idxTarget = (this.scene as BattleScene).pbChooseTarget(index3, targettype);
+                            //owner.StartCoroutine((this.scene as BattleScene).ChooseTargetIE(index3, targettype, value => idxTarget = value));
+                            idxTarget = (this.scene as BattleScene).ChooseTarget(index3, targettype);
                             
                             // Target Selection Result Check
                             if (idxTarget >= 0 && idxTarget % 2 != 1)
-                              this.pbRegisterTarget(index3, idxTarget);
+                              this.RegisterTarget(index3, idxTarget);
                             else
                               goto label_43;
                           }
@@ -8097,13 +8073,13 @@ label_43:;
                   }
                   else
                   {
-                    this.pbAutoChooseMove(index3, true);
+                    this.AutoChooseMove(index3, true);
                     flag = true;
                   }
                 }
                 else if (menuCommands != MenuCommands.FIGHT && this.battlers[index3].effects.SkyDrop)
                 {
-                  this.pbDisplay(Game._INTL("Sky Drop won't let {1} go!", (object) this.battlers[index3].ToString(true)));
+                  this.Display(Game._INTL("Sky Drop won't let {1} go!", (object) this.battlers[index3].ToString(true)));
                 }
                 else
                 {
@@ -8114,9 +8090,9 @@ label_43:;
                     case MenuCommands.BAG:
                       if (!this.internalbattle)
                       {
-                        if (this.pbOwnedByPlayer(index3))
+                        if (this.OwnedByPlayer(index3))
                         {
-                          this.pbDisplay(Game._INTL("Items can't be used here."));
+                          this.Display(Game._INTL("Items can't be used here."));
                           break;
                         }
                         break;
@@ -8124,22 +8100,22 @@ label_43:;
                       
                       // Item Menu Selection
                       KeyValuePair<Items, int?> keyValuePair = new KeyValuePair<Items, int?>(Items.NONE, new int?());
-                      //yield return owner.StartCoroutine((scene as BattleScene).pbItemMenuIE(index3, 
+                      //yield return owner.StartCoroutine((scene as BattleScene).ItemMenuIE(index3, 
                       //  value => keyValuePair = new KeyValuePair<Items, int?>((Items)value, new int?())));
-                      keyValuePair = new KeyValuePair<Items, int?>((scene as BattleScene).pbItemMenu(index3), new int?());
+                      keyValuePair = new KeyValuePair<Items, int?>((scene as BattleScene).ItemMenu(index3), new int?());
                       
                       // Item Menu Result Check
-                      if (keyValuePair.Key > Items.NONE && this.pbRegisterItem(index3, keyValuePair.Key, keyValuePair.Value))
+                      if (keyValuePair.Key > Items.NONE && this.RegisterItem(index3, keyValuePair.Key, keyValuePair.Value))
                         flag = true;
                       break;
                     case MenuCommands.POKEMON:
                       // Pokemon Switch Selection
                       int idxOther = -1;
-                      //yield return owner.StartCoroutine((this.scene as BattleScene).pbSwitchIE(index3, false, true, value => idxOther = value));
-                      idxOther = (this.scene as BattleScene).pbSwitch(index3, false, true);
+                      //yield return owner.StartCoroutine((this.scene as BattleScene).SwitchIE(index3, false, true, value => idxOther = value));
+                      idxOther = (this.scene as BattleScene).Switch(index3, false, true);
                       
                       // Pokemon Switch Result Check
-                      if (idxOther >= 0 && this.pbRegisterSwitch(index3, idxOther))
+                      if (idxOther >= 0 && this.RegisterSwitch(index3, idxOther))
                       {
                         flag = true;
                         break;
@@ -8148,7 +8124,7 @@ label_43:;
                     case MenuCommands.RUN:
                       // Run Check
                       int num = -1;
-                      yield return owner.StartCoroutine(this.pbRunIE(index3, false, value => num = value));
+                      yield return owner.StartCoroutine(this.RunIE(index3, false, value => num = value));
                       
                       // Run Value Set
                       if (num <= 0)
@@ -8156,8 +8132,8 @@ label_43:;
                         if (num < 0)
                         {
                           flag = true;
-                          int index5 = this.pbIsOpposing(index3) ? 1 : 0;
-                          int ownerIndex = this.pbGetOwnerIndex(index3);
+                          int index5 = this.IsOpposing(index3) ? 1 : 0;
+                          int ownerIndex = this.GetOwnerIndex(index3);
                           if (this.megaEvolution[index5][ownerIndex] == index3)
                             this.megaEvolution[index5][ownerIndex] = -1;
                           break;
@@ -8168,8 +8144,8 @@ label_43:;
                     case MenuCommands.CALL:
                       IBattler battler = this.battlers[index3];
                       this.choices[index3] = (IBattleChoice) new Choice(ChoiceAction.CallPokemon);
-                      int index6 = this.pbIsOpposing(index3) ? 1 : 0;
-                      int ownerIndex1 = this.pbGetOwnerIndex(index3);
+                      int index6 = this.IsOpposing(index3) ? 1 : 0;
+                      int ownerIndex1 = this.GetOwnerIndex(index3);
                       if (this.megaEvolution[index6][ownerIndex1] == index3)
                         this.megaEvolution[index6][ownerIndex1] = -1;
                       flag = true;
@@ -8186,9 +8162,9 @@ label_66:
                 this.megaEvolution[0][0] = -1;
               if (this.megaEvolution[1][0] >= 0)
                 this.megaEvolution[1][0] = -1;
-              if (this.choices[0].Action == ChoiceAction.UseItem && Game.GameData.Bag != null && Game.GameData.Bag.pbCanStore((Items) this.choices[0].Index))
-                Game.GameData.Bag.pbStoreItem((Items) this.choices[0].Index);
-              owner.StartCoroutine(pbCommandPhaseIE(owner));
+              if (this.choices[0].Action == ChoiceAction.UseItem && Game.GameData.Bag != null && Game.GameData.Bag.CanStore((Items) this.choices[0].Index))
+                Game.GameData.Bag.StoreItem((Items) this.choices[0].Index);
+              owner.StartCoroutine(CommandPhaseIE(owner));
               break;
             }
 label_75:;
@@ -8197,10 +8173,10 @@ label_75:;
       }
     }
 
-    public void pbAttackPhase()
+    public void AttackPhase()
     {
       if (this.scene is IPokeBattle_DebugSceneNoGraphics scene)
-        scene.pbBeginAttackPhase();
+        scene.BeginAttackPhase();
       for (int i = 0; i < this.battlers.Length; ++i)
       {
         this.successStates[i].Clear();
@@ -8211,15 +8187,15 @@ label_75:;
         }
         if (!this.battlers[i].isFainted())
           ++this.battlers[i].turncount;
-        if (!this.pbChoseMove(i, Moves.RAGE))
+        if (!this.ChoseMove(i, Moves.RAGE))
           this.battlers[i].effects.Rage = false;
       }
       this.usepriority = false;
-      this.priority = this.pbPriority(false, true);
+      this.priority = this.Priority(false, true);
       List<int> intList1 = new List<int>();
       foreach (IBattler battler in this.priority)
       {
-        if (this.choices[battler.Index].Action == ChoiceAction.UseMove && !battler.effects.SkipTurn && this.megaEvolution[this.pbIsOpposing(battler.Index) ? 1 : 0][this.pbGetOwnerIndex(battler.Index)] == battler.Index)
+        if (this.choices[battler.Index].Action == ChoiceAction.UseMove && !battler.effects.SkipTurn && this.megaEvolution[this.IsOpposing(battler.Index) ? 1 : 0][this.GetOwnerIndex(battler.Index)] == battler.Index)
           intList1.Add(battler.Index);
       }
       if (intList1.Count > 0)
@@ -8227,13 +8203,13 @@ label_75:;
         foreach (IBattler battler in this.priority)
         {
           if (intList1.Contains(battler.Index))
-            battler.pbAbilitiesOnSwitchIn(true);
+            battler.AbilitiesOnSwitchIn(true);
         }
       }
       foreach (IBattler battler in this.priority)
       {
         if (this.choices[battler.Index].Action == ChoiceAction.CallPokemon && !battler.effects.SkipTurn)
-          this.pbCall(battler.Index);
+          this.Call(battler.Index);
       }
       this.switching = true;
       List<int> intList2 = new List<int>();
@@ -8243,27 +8219,27 @@ label_75:;
         {
           int index = this.choices[battler1.Index].Index;
           int newpokename = index;
-          if (this.pbParty(battler1.Index)[index].Ability == Abilities.ILLUSION)
-            newpokename = this.pbGetLastPokeInTeam(battler1.Index);
+          if (this.Party(battler1.Index)[index].Ability == Abilities.ILLUSION)
+            newpokename = this.GetLastPokeInTeam(battler1.Index);
           this.lastMoveUser = battler1.Index;
-          if (!this.pbOwnedByPlayer(battler1.Index))
+          if (!this.OwnedByPlayer(battler1.Index))
           {
-            this.pbDisplayBrief(Game._INTL("{1} withdrew {2}!", (object) this.pbGetOwner(battler1.Index).name, (object) battler1.Name));
+            this.DisplayBrief(Game._INTL("{1} withdrew {2}!", (object) this.GetOwner(battler1.Index).name, (object) battler1.Name));
             GameDebug.Log("[Withdrew Pokémon] Opponent withdrew #" + battler1.ToString(true));
           }
           else
           {
-            this.pbDisplayBrief(Game._INTL("{1}, that's enough!\r\nCome back!", (object) battler1.Name));
+            this.DisplayBrief(Game._INTL("{1}, that's enough!\r\nCome back!", (object) battler1.Name));
             GameDebug.Log("[Withdrew Pokémon] Player withdrew #" + battler1.ToString(true));
           }
           foreach (IBattler battler2 in this.priority)
           {
-            if (battler1.pbIsOpposing(battler2.Index))
+            if (battler1.IsOpposing(battler2.Index))
             {
-              if (this.pbChoseMoveFunctionCode(battler2.Index, PokemonUnity.Attack.Data.Effects.x081) && !battler2.hasMovedThisRound() && battler2.Status != Status.SLEEP && battler2.Status != Status.FROZEN && !battler2.effects.SkyDrop && (!battler2.hasWorkingAbility(Abilities.TRUANT) || !battler2.effects.Truant))
+              if (this.ChoseMoveFunctionCode(battler2.Index, PokemonUnity.Attack.Data.Effects.x081) && !battler2.hasMovedThisRound() && battler2.Status != Status.SLEEP && battler2.Status != Status.FROZEN && !battler2.effects.SkyDrop && (!battler2.hasWorkingAbility(Abilities.TRUANT) || !battler2.effects.Truant))
               {
                 this.choices[battler2.Index] = (IBattleChoice) new Choice(this.choices[battler2.Index].Action, this.choices[battler2.Index].Index, this.choices[battler2.Index].Move, battler1.Index);
-                battler2.pbUseMove(this.choices[battler2.Index]);
+                battler2.UseMove(this.choices[battler2.Index]);
                 battler2.effects.Pursuit = true;
                 this.switching = false;
                 if (this.decision > BattleResults.ABORTED)
@@ -8273,7 +8249,7 @@ label_75:;
                 break;
             }
           }
-          if (!this.pbRecallAndReplace(battler1.Index, index, newpokename, false, false))
+          if (!this.RecallAndReplace(battler1.Index, index, newpokename, false, false))
           {
             if (!this.doublebattle)
             {
@@ -8290,7 +8266,7 @@ label_75:;
         foreach (IBattler battler in this.priority)
         {
           if (intList2.Contains(battler.Index))
-            battler.pbAbilitiesOnSwitchIn(true);
+            battler.AbilitiesOnSwitchIn(true);
         }
       }
       this.switching = false;
@@ -8298,9 +8274,9 @@ label_75:;
       {
         if (this.choices[battler.Index].Action == ChoiceAction.UseItem && !battler.effects.SkipTurn)
         {
-          if (this.pbIsOpposing(battler.Index))
+          if (this.IsOpposing(battler.Index))
           {
-            this.pbEnemyUseItem((Items) this.choices[battler.Index].Index, battler);
+            this.EnemyUseItem((Items) this.choices[battler.Index].Index, battler);
           }
           else
           {
@@ -8311,20 +8287,20 @@ label_75:;
               if (num == 1 || num == 3)
               {
                 if (this.choices[battler.Index].Target >= 0)
-                  this.pbUseItemOnPokemon(index, this.choices[battler.Index].Target, battler, (IHasDisplayMessage) this.scene);
+                  this.UseItemOnPokemon(index, this.choices[battler.Index].Target, battler, (IHasDisplayMessage) this.scene);
               }
               else if ((num == 2 || num == 4) && !UnityItemHandlers.hasUseInBattle(index))
-                this.pbUseItemOnBattler(index, this.choices[battler.Index].Target, battler, (IHasDisplayMessage) this.scene);
+                this.UseItemOnBattler(index, this.choices[battler.Index].Target, battler, (IHasDisplayMessage) this.scene);
             }
           }
         }
       }
       foreach (IBattler attacker in this.priority)
       {
-        if (!attacker.effects.SkipTurn && this.pbChoseMoveFunctionCode(attacker.Index, PokemonUnity.Attack.Data.Effects.x0AB))
+        if (!attacker.effects.SkipTurn && this.ChoseMoveFunctionCode(attacker.Index, PokemonUnity.Attack.Data.Effects.x0AB))
         {
-          this.pbCommonAnimation("FocusPunch", attacker, (IBattler) null, 0);
-          this.pbDisplay(Game._INTL("{1} is tightening its focus!", (object) attacker.ToString(false)));
+          this.CommonAnimation("FocusPunch", attacker, (IBattler) null, 0);
+          this.Display(Game._INTL("{1} is tightening its focus!", (object) attacker.ToString(false)));
         }
       }
       int num1 = 0;
@@ -8335,7 +8311,7 @@ label_75:;
         {
           if (battler.effects.MoveNext && !battler.hasMovedThisRound() && !battler.effects.SkipTurn)
           {
-            flag = battler.pbProcessTurn(this.choices[battler.Index]);
+            flag = battler.ProcessTurn(this.choices[battler.Index]);
             if (flag)
               break;
           }
@@ -8348,7 +8324,7 @@ label_75:;
             {
               if (!battler.effects.Quash && !battler.hasMovedThisRound() && !battler.effects.SkipTurn)
               {
-                flag = battler.pbProcessTurn(this.choices[battler.Index]);
+                flag = battler.ProcessTurn(this.choices[battler.Index]);
                 if (flag)
                   break;
               }
@@ -8361,7 +8337,7 @@ label_75:;
                 {
                   if (battler.effects.Quash && !battler.hasMovedThisRound() && !battler.effects.SkipTurn)
                   {
-                    flag = battler.pbProcessTurn(this.choices[battler.Index]);
+                    flag = battler.ProcessTurn(this.choices[battler.Index]);
                     if (flag)
                       break;
                   }
@@ -8419,10 +8395,10 @@ label_91:
 label_110:
       if (!(Game.GameData is IGameField gameData))
         return;
-      gameData.pbWait(20);
+      gameData.Wait(20);
     }
 
-    void IBattle.pbEndOfRoundPhase()
+    void IBattle.EndOfRoundPhase()
     {
       GameDebug.Log("[End of round]");
       for (int index = 0; index < this.battlers.Length; ++index)
@@ -8443,7 +8419,7 @@ label_110:
         this.battlers[index].effects.SpikyShield = false;
       }
       this.usepriority = false;
-      this.priority = this.pbPriority(true, false);
+      this.priority = this.Priority(true, false);
       switch (this.weather)
       {
         case Weather.RAINDANCE:
@@ -8451,13 +8427,13 @@ label_110:
             --this.weatherduration;
           if (this.weatherduration == 0)
           {
-            this.pbDisplay(Game._INTL("The rain stopped."));
+            this.Display(Game._INTL("The rain stopped."));
             this.weather = Weather.NONE;
             GameDebug.Log("[End of effect] Rain weather ended");
             break;
           }
-          this.pbCommonAnimation("Rain", (IBattler) null, (IBattler) null, 0);
-          this.pbDisplay(Game._INTL("Rain continues to fall."));
+          this.CommonAnimation("Rain", (IBattler) null, (IBattler) null, 0);
+          this.Display(Game._INTL("Rain continues to fall."));
           break;
         case Weather.HEAVYRAIN:
           bool flag1 = false;
@@ -8473,37 +8449,37 @@ label_110:
             this.weatherduration = 0;
           if (this.weatherduration == 0)
           {
-            this.pbDisplay(Game._INTL("The heavy rain stopped."));
+            this.Display(Game._INTL("The heavy rain stopped."));
             this.weather = Weather.NONE;
             GameDebug.Log("[End of effect] Primordial Sea's rain weather ended");
             break;
           }
-          this.pbCommonAnimation("HeavyRain", (IBattler) null, (IBattler) null, 0);
-          this.pbDisplay(Game._INTL("It is raining heavily."));
+          this.CommonAnimation("HeavyRain", (IBattler) null, (IBattler) null, 0);
+          this.Display(Game._INTL("It is raining heavily."));
           break;
         case Weather.SUNNYDAY:
           if (this.weatherduration > 0)
             --this.weatherduration;
           if (this.weatherduration == 0)
           {
-            this.pbDisplay(Game._INTL("The sunlight faded."));
+            this.Display(Game._INTL("The sunlight faded."));
             this.weather = Weather.NONE;
             GameDebug.Log("[End of effect] Sunlight weather ended");
             break;
           }
-          this.pbCommonAnimation("Sunny", (IBattler) null, (IBattler) null, 0);
-          this.pbDisplay(Game._INTL("The sunlight is strong."));
-          if (this.pbWeather == Weather.SUNNYDAY)
+          this.CommonAnimation("Sunny", (IBattler) null, (IBattler) null, 0);
+          this.Display(Game._INTL("The sunlight is strong."));
+          if (this.Weather == Weather.SUNNYDAY)
           {
             foreach (IBattler pkmn in this.priority)
             {
               if (pkmn.hasWorkingAbility(Abilities.SOLAR_POWER))
               {
                 GameDebug.Log("[Ability triggered] #" + pkmn.ToString(false) + "'s Solar Power");
-                (this.scene as IPokeBattle_DebugSceneNoGraphics).pbDamageAnimation(pkmn, TypeEffective.Ineffective);
-                pkmn.pbReduceHP((int) Math.Floor((double) pkmn.TotalHP / 8.0));
-                this.pbDisplay(Game._INTL("{1} was hurt by the sunlight!", (object) pkmn.ToString(false)));
-                if (pkmn.isFainted() && !pkmn.pbFaint())
+                (this.scene as IPokeBattle_DebugSceneNoGraphics).DamageAnimation(pkmn, TypeEffective.Ineffective);
+                pkmn.ReduceHP((int) Math.Floor((double) pkmn.TotalHP / 8.0));
+                this.Display(Game._INTL("{1} was hurt by the sunlight!", (object) pkmn.ToString(false)));
+                if (pkmn.isFainted() && !pkmn.Faint())
                   return;
               }
             }
@@ -8523,24 +8499,24 @@ label_110:
             this.weatherduration = 0;
           if (this.weatherduration == 0)
           {
-            this.pbDisplay(Game._INTL("The harsh sunlight faded."));
+            this.Display(Game._INTL("The harsh sunlight faded."));
             this.weather = Weather.NONE;
             GameDebug.Log("[End of effect] Desolate Land's sunlight weather ended");
             break;
           }
-          this.pbCommonAnimation("HarshSun", (IBattler) null, (IBattler) null, 0);
-          this.pbDisplay(Game._INTL("The sunlight is extremely harsh."));
-          if (this.pbWeather == Weather.HARSHSUN)
+          this.CommonAnimation("HarshSun", (IBattler) null, (IBattler) null, 0);
+          this.Display(Game._INTL("The sunlight is extremely harsh."));
+          if (this.Weather == Weather.HARSHSUN)
           {
             foreach (IBattler pkmn in this.priority)
             {
               if (pkmn.hasWorkingAbility(Abilities.SOLAR_POWER))
               {
                 GameDebug.Log("[Ability triggered] #" + pkmn.ToString(false) + "'s Solar Power");
-                (this.scene as IPokeBattle_DebugSceneNoGraphics).pbDamageAnimation(pkmn, TypeEffective.Ineffective);
-                pkmn.pbReduceHP((int) Math.Floor((double) pkmn.TotalHP / 8.0));
-                this.pbDisplay(Game._INTL("{1} was hurt by the sunlight!", (object) pkmn.ToString(false)));
-                if (pkmn.isFainted() && !pkmn.pbFaint())
+                (this.scene as IPokeBattle_DebugSceneNoGraphics).DamageAnimation(pkmn, TypeEffective.Ineffective);
+                pkmn.ReduceHP((int) Math.Floor((double) pkmn.TotalHP / 8.0));
+                this.Display(Game._INTL("{1} was hurt by the sunlight!", (object) pkmn.ToString(false)));
+                if (pkmn.isFainted() && !pkmn.Faint())
                   return;
               }
             }
@@ -8551,14 +8527,14 @@ label_110:
             --this.weatherduration;
           if (this.weatherduration == 0)
           {
-            this.pbDisplay(Game._INTL("The sandstorm subsided."));
+            this.Display(Game._INTL("The sandstorm subsided."));
             this.weather = Weather.NONE;
             GameDebug.Log("[End of effect] Sandstorm weather ended");
             break;
           }
-          this.pbCommonAnimation("Sandstorm", (IBattler) null, (IBattler) null, 0);
-          this.pbDisplay(Game._INTL("The sandstorm rages."));
-          if (this.pbWeather == Weather.SANDSTORM)
+          this.CommonAnimation("Sandstorm", (IBattler) null, (IBattler) null, 0);
+          this.Display(Game._INTL("The sandstorm rages."));
+          if (this.Weather == Weather.SANDSTORM)
           {
             GameDebug.Log("[Lingering effect triggered] Sandstorm weather damage");
             foreach (IBattler pkmn in this.priority)
@@ -8566,7 +8542,7 @@ label_110:
               if (!pkmn.isFainted())
               {
                 int num;
-                if (!pkmn.pbHasType(Types.GROUND) && !pkmn.pbHasType(Types.ROCK) && !pkmn.pbHasType(Types.STEEL) && !pkmn.hasWorkingAbility(Abilities.SAND_VEIL) && !pkmn.hasWorkingAbility(Abilities.SAND_RUSH) && !pkmn.hasWorkingAbility(Abilities.SAND_FORCE) && !pkmn.hasWorkingAbility(Abilities.MAGIC_GUARD) && !pkmn.hasWorkingAbility(Abilities.OVERCOAT) && !pkmn.hasWorkingItem(Items.SAFETY_GOGGLES))
+                if (!pkmn.HasType(Types.GROUND) && !pkmn.HasType(Types.ROCK) && !pkmn.HasType(Types.STEEL) && !pkmn.hasWorkingAbility(Abilities.SAND_VEIL) && !pkmn.hasWorkingAbility(Abilities.SAND_RUSH) && !pkmn.hasWorkingAbility(Abilities.SAND_FORCE) && !pkmn.hasWorkingAbility(Abilities.MAGIC_GUARD) && !pkmn.hasWorkingAbility(Abilities.OVERCOAT) && !pkmn.hasWorkingItem(Items.SAFETY_GOGGLES))
                   num = !((IEnumerable<PokemonUnity.Attack.Data.Effects>) new PokemonUnity.Attack.Data.Effects[2]
                   {
                     PokemonUnity.Attack.Data.Effects.x101,
@@ -8576,10 +8552,10 @@ label_110:
                   num = 0;
                 if (num != 0)
                 {
-                  (this.scene as IPokeBattle_DebugSceneNoGraphics).pbDamageAnimation(pkmn, TypeEffective.Ineffective);
-                  pkmn.pbReduceHP((int) Math.Floor((double) pkmn.TotalHP / 16.0));
-                  this.pbDisplay(Game._INTL("{1} is buffeted by the sandstorm!", (object) pkmn.ToString(false)));
-                  if (pkmn.isFainted() && !pkmn.pbFaint())
+                  (this.scene as IPokeBattle_DebugSceneNoGraphics).DamageAnimation(pkmn, TypeEffective.Ineffective);
+                  pkmn.ReduceHP((int) Math.Floor((double) pkmn.TotalHP / 16.0));
+                  this.Display(Game._INTL("{1} is buffeted by the sandstorm!", (object) pkmn.ToString(false)));
+                  if (pkmn.isFainted() && !pkmn.Faint())
                     return;
                 }
               }
@@ -8600,27 +8576,27 @@ label_110:
             this.weatherduration = 0;
           if (this.weatherduration == 0)
           {
-            this.pbDisplay(Game._INTL("The air current subsided."));
+            this.Display(Game._INTL("The air current subsided."));
             this.weather = Weather.NONE;
             GameDebug.Log("[End of effect] Delta Stream's wind weather ended");
             break;
           }
-          this.pbCommonAnimation("StrongWinds", (IBattler) null, (IBattler) null, 0);
-          this.pbDisplay(Game._INTL("The wind is strong."));
+          this.CommonAnimation("StrongWinds", (IBattler) null, (IBattler) null, 0);
+          this.Display(Game._INTL("The wind is strong."));
           break;
         case Weather.HAIL:
           if (this.weatherduration > 0)
             --this.weatherduration;
           if (this.weatherduration == 0)
           {
-            this.pbDisplay(Game._INTL("The hail stopped."));
+            this.Display(Game._INTL("The hail stopped."));
             this.weather = Weather.NONE;
             GameDebug.Log("[End of effect] Hail weather ended");
             break;
           }
-          this.pbCommonAnimation("Hail", (IBattler) null, (IBattler) null, 0);
-          this.pbDisplay(Game._INTL("Hail continues to fall."));
-          if (this.pbWeather == Weather.HAIL)
+          this.CommonAnimation("Hail", (IBattler) null, (IBattler) null, 0);
+          this.Display(Game._INTL("Hail continues to fall."));
+          if (this.Weather == Weather.HAIL)
           {
             GameDebug.Log("[Lingering effect triggered] Hail weather damage");
             foreach (IBattler pkmn in this.priority)
@@ -8628,7 +8604,7 @@ label_110:
               if (!pkmn.isFainted())
               {
                 int num;
-                if (!pkmn.pbHasType(Types.ICE) && !pkmn.hasWorkingAbility(Abilities.ICE_BODY) && !pkmn.hasWorkingAbility(Abilities.SNOW_CLOAK) && !pkmn.hasWorkingAbility(Abilities.MAGIC_GUARD) && !pkmn.hasWorkingAbility(Abilities.OVERCOAT) && !pkmn.hasWorkingItem(Items.SAFETY_GOGGLES))
+                if (!pkmn.HasType(Types.ICE) && !pkmn.hasWorkingAbility(Abilities.ICE_BODY) && !pkmn.hasWorkingAbility(Abilities.SNOW_CLOAK) && !pkmn.hasWorkingAbility(Abilities.MAGIC_GUARD) && !pkmn.hasWorkingAbility(Abilities.OVERCOAT) && !pkmn.hasWorkingItem(Items.SAFETY_GOGGLES))
                   num = !((IEnumerable<int>) new int[2]
                   {
                     202,
@@ -8638,10 +8614,10 @@ label_110:
                   num = 0;
                 if (num != 0)
                 {
-                  (this.scene as IPokeBattle_DebugSceneNoGraphics).pbDamageAnimation(pkmn, TypeEffective.Ineffective);
-                  pkmn.pbReduceHP((int) Math.Floor((double) pkmn.TotalHP / 16.0));
-                  this.pbDisplay(Game._INTL("{1} is buffeted by the hail!", (object) pkmn.ToString(false)));
-                  if (pkmn.isFainted() && !pkmn.pbFaint())
+                  (this.scene as IPokeBattle_DebugSceneNoGraphics).DamageAnimation(pkmn, TypeEffective.Ineffective);
+                  pkmn.ReduceHP((int) Math.Floor((double) pkmn.TotalHP / 16.0));
+                  this.Display(Game._INTL("{1} is buffeted by the hail!", (object) pkmn.ToString(false)));
+                  if (pkmn.isFainted() && !pkmn.Faint())
                     return;
                 }
               }
@@ -8655,25 +8631,25 @@ label_110:
           --this.weatherduration;
         if (this.weatherduration == 0)
         {
-          this.pbDisplay(Game._INTL("The shadow sky faded."));
+          this.Display(Game._INTL("The shadow sky faded."));
           this.weather = Weather.NONE;
           GameDebug.Log("[End of effect] Shadow Sky weather ended");
         }
         else
         {
-          this.pbCommonAnimation("ShadowSky", (IBattler) null, (IBattler) null, 0);
-          this.pbDisplay(Game._INTL("The shadow sky continues."));
-          if (this.pbWeather == Weather.SHADOWSKY)
+          this.CommonAnimation("ShadowSky", (IBattler) null, (IBattler) null, 0);
+          this.Display(Game._INTL("The shadow sky continues."));
+          if (this.Weather == Weather.SHADOWSKY)
           {
             GameDebug.Log("[Lingering effect triggered] Shadow Sky weather damage");
             foreach (IBattler pkmn in this.priority)
             {
               if (!pkmn.isFainted() && pkmn is IBattlerShadowPokemon battlerShadowPokemon && !battlerShadowPokemon.isShadow())
               {
-                (this.scene as IPokeBattle_DebugSceneNoGraphics).pbDamageAnimation(pkmn, TypeEffective.Ineffective);
-                pkmn.pbReduceHP((int) Math.Floor((double) pkmn.TotalHP / 16.0));
-                this.pbDisplay(Game._INTL("{1} was hurt by the shadow sky!", (object) pkmn.ToString(false)));
-                if (pkmn.isFainted() && !pkmn.pbFaint())
+                (this.scene as IPokeBattle_DebugSceneNoGraphics).DamageAnimation(pkmn, TypeEffective.Ineffective);
+                pkmn.ReduceHP((int) Math.Floor((double) pkmn.TotalHP / 16.0));
+                this.Display(Game._INTL("{1} was hurt by the shadow sky!", (object) pkmn.ToString(false)));
+                if (pkmn.isFainted() && !pkmn.Faint())
                   return;
               }
             }
@@ -8689,11 +8665,11 @@ label_110:
           {
             Moves futureSightMove = battler1.effects.FutureSightMove;
             GameDebug.Log("[Lingering effect triggered] #" + Game._INTL(futureSightMove.ToString(TextScripts.Name)) + " struck #" + battler1.ToString(true));
-            this.pbDisplay(Game._INTL("{1} took the {2} attack!", (object) battler1.ToString(false), (object) Game._INTL(futureSightMove.ToString(TextScripts.Name))));
+            this.Display(Game._INTL("{1} took the {2} attack!", (object) battler1.ToString(false), (object) Game._INTL(futureSightMove.ToString(TextScripts.Name))));
             IBattler pokemon = (IBattler) null;
             foreach (IBattler battler2 in this.battlers)
             {
-              if (!battler2.pbIsOpposing(battler1.effects.FutureSightUserPos) && battler2.pokemonIndex == battler1.effects.FutureSightUser && !battler2.isFainted())
+              if (!battler2.IsOpposing(battler1.effects.FutureSightUserPos) && battler2.pokemonIndex == battler1.effects.FutureSightUser && !battler2.isFainted())
               {
                 pokemon = battler2;
                 break;
@@ -8701,28 +8677,28 @@ label_110:
             }
             if (!pokemon.IsNotNullOrNone())
             {
-              IPokemon[] pokemonArray = this.pbParty(battler1.effects.FutureSightUserPos);
+              IPokemon[] pokemonArray = this.Party(battler1.effects.FutureSightUserPos);
               if (pokemonArray[battler1.effects.FutureSightUser].HP > 0)
               {
                 pokemon = (IBattler) new Pokemon((IBattle) this, (int) (sbyte) battler1.effects.FutureSightUserPos);
-                pokemon.pbInitPokemon(pokemonArray[battler1.effects.FutureSightUser], (int) (sbyte) battler1.effects.FutureSightUser);
+                pokemon.InitPokemon(pokemonArray[battler1.effects.FutureSightUser], (int) (sbyte) battler1.effects.FutureSightUser);
               }
             }
             if (!pokemon.IsNotNullOrNone())
             {
-              this.pbDisplay(Game._INTL("But it failed!"));
+              this.Display(Game._INTL("But it failed!"));
             }
             else
             {
               this.futuresight = true;
-              pokemon.pbUseMoveSimple(futureSightMove, target: battler1.Index);
+              pokemon.UseMoveSimple(futureSightMove, target: battler1.Index);
               this.futuresight = false;
             }
             battler1.effects.FutureSight = 0;
             battler1.effects.FutureSightMove = Moves.NONE;
             battler1.effects.FutureSightUser = -1;
             battler1.effects.FutureSightUserPos = -1;
-            if (battler1.isFainted() && !battler1.pbFaint())
+            if (battler1.isFainted() && !battler1.Faint())
               return;
           }
         }
@@ -8731,35 +8707,35 @@ label_110:
       {
         if (!pkmn.isFainted())
         {
-          if (pkmn.hasWorkingAbility(Abilities.RAIN_DISH) && (this.pbWeather == Weather.RAINDANCE || this.pbWeather == Weather.HEAVYRAIN))
+          if (pkmn.hasWorkingAbility(Abilities.RAIN_DISH) && (this.Weather == Weather.RAINDANCE || this.Weather == Weather.HEAVYRAIN))
           {
             GameDebug.Log("[Ability triggered] #" + pkmn.ToString(false) + "'s Rain Dish");
-            if (pkmn.pbRecoverHP((int) Math.Floor((double) pkmn.TotalHP / 16.0), true) > 0)
-              this.pbDisplay(Game._INTL("{1}'s {2} restored its HP a little!", (object) pkmn.ToString(false), (object) Game._INTL(pkmn.Ability.ToString(TextScripts.Name))));
+            if (pkmn.RecoverHP((int) Math.Floor((double) pkmn.TotalHP / 16.0), true) > 0)
+              this.Display(Game._INTL("{1}'s {2} restored its HP a little!", (object) pkmn.ToString(false), (object) Game._INTL(pkmn.Ability.ToString(TextScripts.Name))));
           }
           if (pkmn.hasWorkingAbility(Abilities.DRY_SKIN))
           {
-            if (this.pbWeather == Weather.RAINDANCE || this.pbWeather == Weather.HEAVYRAIN)
+            if (this.Weather == Weather.RAINDANCE || this.Weather == Weather.HEAVYRAIN)
             {
               GameDebug.Log("[Ability triggered] #" + pkmn.ToString(false) + "'s Dry Skin (in rain)");
-              if (pkmn.pbRecoverHP((int) Math.Floor((double) pkmn.TotalHP / 8.0), true) > 0)
-                this.pbDisplay(Game._INTL("{1}'s {2} was healed by the rain!", (object) pkmn.ToString(false), (object) Game._INTL(pkmn.Ability.ToString(TextScripts.Name))));
+              if (pkmn.RecoverHP((int) Math.Floor((double) pkmn.TotalHP / 8.0), true) > 0)
+                this.Display(Game._INTL("{1}'s {2} was healed by the rain!", (object) pkmn.ToString(false), (object) Game._INTL(pkmn.Ability.ToString(TextScripts.Name))));
             }
-            else if (this.pbWeather == Weather.SUNNYDAY || this.pbWeather == Weather.HARSHSUN)
+            else if (this.Weather == Weather.SUNNYDAY || this.Weather == Weather.HARSHSUN)
             {
               GameDebug.Log("[Ability triggered] #" + pkmn.ToString(false) + "'s Dry Skin (in sun)");
-              (this.scene as IPokeBattle_DebugSceneNoGraphics).pbDamageAnimation(pkmn, TypeEffective.Ineffective);
-              if (pkmn.pbReduceHP((int) Math.Floor((double) pkmn.TotalHP / 8.0)) > 0)
-                this.pbDisplay(Game._INTL("{1}'s {2} was hurt by the sunlight!", (object) pkmn.ToString(false), (object) Game._INTL(pkmn.Ability.ToString(TextScripts.Name))));
+              (this.scene as IPokeBattle_DebugSceneNoGraphics).DamageAnimation(pkmn, TypeEffective.Ineffective);
+              if (pkmn.ReduceHP((int) Math.Floor((double) pkmn.TotalHP / 8.0)) > 0)
+                this.Display(Game._INTL("{1}'s {2} was hurt by the sunlight!", (object) pkmn.ToString(false), (object) Game._INTL(pkmn.Ability.ToString(TextScripts.Name))));
             }
           }
-          if (pkmn.hasWorkingAbility(Abilities.ICE_BODY) && this.pbWeather == Weather.HAIL)
+          if (pkmn.hasWorkingAbility(Abilities.ICE_BODY) && this.Weather == Weather.HAIL)
           {
             GameDebug.Log("[Ability triggered] #" + pkmn.ToString(false) + "'s Ice Body");
-            if (pkmn.pbRecoverHP((int) Math.Floor((double) pkmn.TotalHP / 16.0), true) > 0)
-              this.pbDisplay(Game._INTL("{1}'s {2} restored its HP a little!", (object) pkmn.ToString(false), (object) Game._INTL(pkmn.Ability.ToString(TextScripts.Name))));
+            if (pkmn.RecoverHP((int) Math.Floor((double) pkmn.TotalHP / 16.0), true) > 0)
+              this.Display(Game._INTL("{1}'s {2} restored its HP a little!", (object) pkmn.ToString(false), (object) Game._INTL(pkmn.Ability.ToString(TextScripts.Name))));
           }
-          if (pkmn.isFainted() && !pkmn.pbFaint())
+          if (pkmn.isFainted() && !pkmn.Faint())
             return;
         }
       }
@@ -8771,27 +8747,27 @@ label_110:
           if (battler.effects.Wish == 0)
           {
             GameDebug.Log("[Lingering effect triggered] #" + battler.ToString(false) + "'s Wish");
-            if (battler.pbRecoverHP(battler.effects.WishAmount, true) > 0)
-              this.pbDisplay(Game._INTL("{1}'s wish came true!", (object) this.ToString(battler.Index, battler.effects.WishMaker)));
+            if (battler.RecoverHP(battler.effects.WishAmount, true) > 0)
+              this.Display(Game._INTL("{1}'s wish came true!", (object) this.ToString(battler.Index, battler.effects.WishMaker)));
           }
         }
       }
       for (int index = 0; index < this.sides.Length; ++index)
       {
-        if (this.sides[index].SeaOfFire > (byte) 0 && this.pbWeather != Weather.RAINDANCE && this.pbWeather != Weather.HEAVYRAIN)
+        if (this.sides[index].SeaOfFire > (byte) 0 && this.Weather != Weather.RAINDANCE && this.Weather != Weather.HEAVYRAIN)
         {
           if (index == 0)
-            this.pbCommonAnimation("SeaOfFire", (IBattler) null, (IBattler) null, 0);
+            this.CommonAnimation("SeaOfFire", (IBattler) null, (IBattler) null, 0);
           if (index == 1)
-            this.pbCommonAnimation("SeaOfFireOpp", (IBattler) null, (IBattler) null, 0);
+            this.CommonAnimation("SeaOfFireOpp", (IBattler) null, (IBattler) null, 0);
           foreach (IBattler pkmn in this.priority)
           {
-            if ((pkmn.Index & 1) == index && !pkmn.pbHasType(Types.FIRE) && !pkmn.hasWorkingAbility(Abilities.MAGIC_GUARD))
+            if ((pkmn.Index & 1) == index && !pkmn.HasType(Types.FIRE) && !pkmn.hasWorkingAbility(Abilities.MAGIC_GUARD))
             {
-              (this.scene as IPokeBattle_DebugSceneNoGraphics).pbDamageAnimation(pkmn, TypeEffective.Ineffective);
-              if (pkmn.pbReduceHP((int) Math.Floor((double) pkmn.TotalHP / 8.0)) > 0)
-                this.pbDisplay(Game._INTL("{1} is hurt by the sea of fire!", (object) pkmn.ToString(false)));
-              if (pkmn.isFainted() && !pkmn.pbFaint())
+              (this.scene as IPokeBattle_DebugSceneNoGraphics).DamageAnimation(pkmn, TypeEffective.Ineffective);
+              if (pkmn.ReduceHP((int) Math.Floor((double) pkmn.TotalHP / 8.0)) > 0)
+                this.Display(Game._INTL("{1} is hurt by the sea of fire!", (object) pkmn.ToString(false)));
+              if (pkmn.isFainted() && !pkmn.Faint())
                 return;
             }
           }
@@ -8801,56 +8777,56 @@ label_110:
       {
         if (!battler.isFainted())
         {
-          if ((battler.hasWorkingAbility(Abilities.SHED_SKIN) && this.pbRandom(10) < 3 || battler.hasWorkingAbility(Abilities.HYDRATION) && (this.pbWeather == Weather.RAINDANCE || this.pbWeather == Weather.HEAVYRAIN)) && battler.Status > Status.NONE)
+          if ((battler.hasWorkingAbility(Abilities.SHED_SKIN) && this.Random(10) < 3 || battler.hasWorkingAbility(Abilities.HYDRATION) && (this.Weather == Weather.RAINDANCE || this.Weather == Weather.HEAVYRAIN)) && battler.Status > Status.NONE)
           {
             GameDebug.Log("[Ability triggered] #" + battler.ToString(false) + "'s #" + Game._INTL(battler.Ability.ToString(TextScripts.Name)));
             Status status = battler.Status;
             if (battler is IBattlerEffect battlerEffect)
-              battlerEffect.pbCureStatus(false);
+              battlerEffect.CureStatus(false);
             switch (status)
             {
               case Status.SLEEP:
-                this.pbDisplay(Game._INTL("{1}'s {2} cured its sleep problem!", (object) battler.ToString(false), (object) Game._INTL(battler.Ability.ToString(TextScripts.Name))));
+                this.Display(Game._INTL("{1}'s {2} cured its sleep problem!", (object) battler.ToString(false), (object) Game._INTL(battler.Ability.ToString(TextScripts.Name))));
                 break;
               case Status.POISON:
-                this.pbDisplay(Game._INTL("{1}'s {2} cured its poison problem!", (object) battler.ToString(false), (object) Game._INTL(battler.Ability.ToString(TextScripts.Name))));
+                this.Display(Game._INTL("{1}'s {2} cured its poison problem!", (object) battler.ToString(false), (object) Game._INTL(battler.Ability.ToString(TextScripts.Name))));
                 break;
               case Status.PARALYSIS:
-                this.pbDisplay(Game._INTL("{1}'s {2} cured its paralysis!", (object) battler.ToString(false), (object) Game._INTL(battler.Ability.ToString(TextScripts.Name))));
+                this.Display(Game._INTL("{1}'s {2} cured its paralysis!", (object) battler.ToString(false), (object) Game._INTL(battler.Ability.ToString(TextScripts.Name))));
                 break;
               case Status.BURN:
-                this.pbDisplay(Game._INTL("{1}'s {2} healed its burn!", (object) battler.ToString(false), (object) Game._INTL(battler.Ability.ToString(TextScripts.Name))));
+                this.Display(Game._INTL("{1}'s {2} healed its burn!", (object) battler.ToString(false), (object) Game._INTL(battler.Ability.ToString(TextScripts.Name))));
                 break;
               case Status.FROZEN:
-                this.pbDisplay(Game._INTL("{1}'s {2} thawed it out!", (object) battler.ToString(false), (object) Game._INTL(battler.Ability.ToString(TextScripts.Name))));
+                this.Display(Game._INTL("{1}'s {2} thawed it out!", (object) battler.ToString(false), (object) Game._INTL(battler.Ability.ToString(TextScripts.Name))));
                 break;
             }
           }
-          if (battler.hasWorkingAbility(Abilities.HEALER) && this.pbRandom(10) < 3)
+          if (battler.hasWorkingAbility(Abilities.HEALER) && this.Random(10) < 3)
           {
-            IBattler pbPartner = battler.pbPartner;
-            if (pbPartner.IsNotNullOrNone() && pbPartner.Status > Status.NONE)
+            IBattler Partner = battler.Partner;
+            if (Partner.IsNotNullOrNone() && Partner.Status > Status.NONE)
             {
               GameDebug.Log("[Ability triggered] #" + battler.ToString(false) + "'s #" + Game._INTL(battler.Ability.ToString(TextScripts.Name)));
-              Status status = pbPartner.Status;
-              if (pbPartner is IBattlerEffect battlerEffect)
-                battlerEffect.pbCureStatus(false);
+              Status status = Partner.Status;
+              if (Partner is IBattlerEffect battlerEffect)
+                battlerEffect.CureStatus(false);
               switch (status)
               {
                 case Status.SLEEP:
-                  this.pbDisplay(Game._INTL("{1}'s {2} cured its partner's sleep problem!", (object) battler.ToString(false), (object) Game._INTL(battler.Ability.ToString(TextScripts.Name))));
+                  this.Display(Game._INTL("{1}'s {2} cured its partner's sleep problem!", (object) battler.ToString(false), (object) Game._INTL(battler.Ability.ToString(TextScripts.Name))));
                   break;
                 case Status.POISON:
-                  this.pbDisplay(Game._INTL("{1}'s {2} cured its partner's poison problem!", (object) battler.ToString(false), (object) Game._INTL(battler.Ability.ToString(TextScripts.Name))));
+                  this.Display(Game._INTL("{1}'s {2} cured its partner's poison problem!", (object) battler.ToString(false), (object) Game._INTL(battler.Ability.ToString(TextScripts.Name))));
                   break;
                 case Status.PARALYSIS:
-                  this.pbDisplay(Game._INTL("{1}'s {2} cured its partner's paralysis!", (object) battler.ToString(false), (object) Game._INTL(battler.Ability.ToString(TextScripts.Name))));
+                  this.Display(Game._INTL("{1}'s {2} cured its partner's paralysis!", (object) battler.ToString(false), (object) Game._INTL(battler.Ability.ToString(TextScripts.Name))));
                   break;
                 case Status.BURN:
-                  this.pbDisplay(Game._INTL("{1}'s {2} healed its partner's burn!", (object) battler.ToString(false), (object) Game._INTL(battler.Ability.ToString(TextScripts.Name))));
+                  this.Display(Game._INTL("{1}'s {2} healed its partner's burn!", (object) battler.ToString(false), (object) Game._INTL(battler.Ability.ToString(TextScripts.Name))));
                   break;
                 case Status.FROZEN:
-                  this.pbDisplay(Game._INTL("{1}'s {2} thawed its partner out!", (object) battler.ToString(false), (object) Game._INTL(battler.Ability.ToString(TextScripts.Name))));
+                  this.Display(Game._INTL("{1}'s {2} thawed its partner out!", (object) battler.ToString(false), (object) Game._INTL(battler.Ability.ToString(TextScripts.Name))));
                   break;
               }
             }
@@ -8861,10 +8837,10 @@ label_110:
       {
         if (!battler.isFainted())
         {
-          if (this.field.GrassyTerrain > (byte) 0 && !battler.isAirborne() && battler.pbRecoverHP((int) Math.Floor((double) battler.TotalHP / 16.0), true) > 0)
-            this.pbDisplay(Game._INTL("{1}'s HP was restored.", (object) battler.ToString(false)));
-          battler.pbBerryCureCheck(true);
-          if (battler.isFainted() && !battler.pbFaint())
+          if (this.field.GrassyTerrain > (byte) 0 && !battler.isAirborne() && battler.RecoverHP((int) Math.Floor((double) battler.TotalHP / 16.0), true) > 0)
+            this.Display(Game._INTL("{1}'s HP was restored.", (object) battler.ToString(false)));
+          battler.BerryCureCheck(true);
+          if (battler.isFainted() && !battler.Faint())
             return;
         }
       }
@@ -8876,8 +8852,8 @@ label_110:
           int amt = (int) Math.Floor((double) battler.TotalHP / 16.0);
           if (battler.hasWorkingItem(Items.BIG_ROOT))
             amt = (int) Math.Floor((double) amt * 1.3);
-          if (battler.pbRecoverHP(amt, true) > 0)
-            this.pbDisplay(Game._INTL("Aqua Ring restored {1}'s HP!", (object) battler.ToString(false)));
+          if (battler.RecoverHP(amt, true) > 0)
+            this.Display(Game._INTL("Aqua Ring restored {1}'s HP!", (object) battler.ToString(false)));
         }
       }
       foreach (IBattler battler in this.priority)
@@ -8888,8 +8864,8 @@ label_110:
           int amt = (int) Math.Floor((double) battler.TotalHP / 16.0);
           if (battler.hasWorkingItem(Items.BIG_ROOT))
             amt = (int) Math.Floor((double) amt * 1.3);
-          if (battler.pbRecoverHP(amt, true) > 0)
-            this.pbDisplay(Game._INTL("{1} absorbed nutrients with its roots!", (object) battler.ToString(false)));
+          if (battler.RecoverHP(amt, true) > 0)
+            this.Display(Game._INTL("{1} absorbed nutrients with its roots!", (object) battler.ToString(false)));
         }
       }
       foreach (IBattler opponent in this.priority)
@@ -8900,12 +8876,12 @@ label_110:
           if (battler.IsNotNullOrNone() && !battler.isFainted())
           {
             GameDebug.Log("[Lingering effect triggered] #" + opponent.ToString(false) + "'s Leech Seed");
-            this.pbCommonAnimation("LeechSeed", battler, opponent, 0);
-            int amt = opponent.pbReduceHP((int) Math.Floor((double) opponent.TotalHP / 8.0), true);
+            this.CommonAnimation("LeechSeed", battler, opponent, 0);
+            int amt = opponent.ReduceHP((int) Math.Floor((double) opponent.TotalHP / 8.0), true);
             if (opponent.hasWorkingAbility(Abilities.LIQUID_OOZE))
             {
-              battler.pbReduceHP(amt, true);
-              this.pbDisplay(Game._INTL("{1} sucked up the liquid ooze!", (object) battler.ToString(false)));
+              battler.ReduceHP(amt, true);
+              this.Display(Game._INTL("{1} sucked up the liquid ooze!", (object) battler.ToString(false)));
             }
             else
             {
@@ -8913,11 +8889,11 @@ label_110:
               {
                 if (battler.hasWorkingItem(Items.BIG_ROOT))
                   amt = (int) Math.Floor((double) amt * 1.3);
-                battler.pbRecoverHP(amt, true);
+                battler.RecoverHP(amt, true);
               }
-              this.pbDisplay(Game._INTL("{1}'s health was sapped by Leech Seed!", (object) opponent.ToString(false)));
+              this.Display(Game._INTL("{1}'s health was sapped by Leech Seed!", (object) opponent.ToString(false)));
             }
-            if (opponent.isFainted() && !opponent.pbFaint() || battler.isFainted() && !battler.pbFaint())
+            if (opponent.isFainted() && !opponent.Faint() || battler.isFainted() && !battler.Faint())
               return;
           }
         }
@@ -8935,23 +8911,23 @@ label_110:
             }
             if (attacker.hasWorkingAbility(Abilities.POISON_HEAL))
             {
-              this.pbCommonAnimation("Poison", attacker, (IBattler) null, 0);
+              this.CommonAnimation("Poison", attacker, (IBattler) null, 0);
               if (attacker.effects.HealBlock == 0 && attacker.HP < attacker.TotalHP)
               {
                 GameDebug.Log("[Ability triggered] #" + attacker.ToString(false) + "'s Poison Heal");
-                attacker.pbRecoverHP((int) Math.Floor((double) attacker.TotalHP / 8.0), true);
-                this.pbDisplay(Game._INTL("{1} is healed by poison!", (object) attacker.ToString(false)));
+                attacker.RecoverHP((int) Math.Floor((double) attacker.TotalHP / 8.0), true);
+                this.Display(Game._INTL("{1} is healed by poison!", (object) attacker.ToString(false)));
               }
             }
             else if (!attacker.hasWorkingAbility(Abilities.MAGIC_GUARD))
             {
               GameDebug.Log("[Status damage] #" + attacker.ToString(false) + " took damage from poison/toxic");
               if (attacker.StatusCount == 0)
-                attacker.pbReduceHP((int) Math.Floor((double) attacker.TotalHP / 8.0));
+                attacker.ReduceHP((int) Math.Floor((double) attacker.TotalHP / 8.0));
               else
-                attacker.pbReduceHP((int) Math.Floor((double) (attacker.TotalHP * attacker.effects.Toxic) / 16.0));
+                attacker.ReduceHP((int) Math.Floor((double) (attacker.TotalHP * attacker.effects.Toxic) / 16.0));
               if (attacker is IBattlerEffect battlerEffect)
-                battlerEffect.pbContinueStatus();
+                battlerEffect.ContinueStatus();
             }
           }
           if (attacker.Status == Status.BURN)
@@ -8962,13 +8938,13 @@ label_110:
               if (attacker.hasWorkingAbility(Abilities.HEATPROOF))
               {
                 GameDebug.Log("[Ability triggered] #" + attacker.ToString(false) + "'s Heatproof");
-                attacker.pbReduceHP((int) Math.Floor((double) attacker.TotalHP / 16.0));
+                attacker.ReduceHP((int) Math.Floor((double) attacker.TotalHP / 16.0));
               }
               else
-                attacker.pbReduceHP((int) Math.Floor((double) attacker.TotalHP / 8.0));
+                attacker.ReduceHP((int) Math.Floor((double) attacker.TotalHP / 8.0));
             }
             if (attacker is IBattlerEffect battlerEffect)
-              battlerEffect.pbContinueStatus();
+              battlerEffect.ContinueStatus();
           }
           if (attacker.effects.Nightmare)
           {
@@ -8977,14 +8953,14 @@ label_110:
               if (!attacker.hasWorkingAbility(Abilities.MAGIC_GUARD))
               {
                 GameDebug.Log("[Lingering effect triggered] #" + attacker.ToString(false) + "'s nightmare");
-                attacker.pbReduceHP((int) Math.Floor((double) attacker.TotalHP / 4.0), true);
-                this.pbDisplay(Game._INTL("{1} is locked in a nightmare!", (object) attacker.ToString(false)));
+                attacker.ReduceHP((int) Math.Floor((double) attacker.TotalHP / 4.0), true);
+                this.Display(Game._INTL("{1} is locked in a nightmare!", (object) attacker.ToString(false)));
               }
             }
             else
               attacker.effects.Nightmare = false;
           }
-          if (attacker.isFainted() && !attacker.pbFaint())
+          if (attacker.isFainted() && !attacker.Faint())
             return;
         }
       }
@@ -8995,10 +8971,10 @@ label_110:
           if (battler.effects.Curse && !battler.hasWorkingAbility(Abilities.MAGIC_GUARD))
           {
             GameDebug.Log("[Lingering effect triggered] #" + battler.ToString(false) + "'s curse");
-            battler.pbReduceHP((int) Math.Floor((double) battler.TotalHP / 4.0), true);
-            this.pbDisplay(Game._INTL("{1} is afflicted by the curse!", (object) battler.ToString(false)));
+            battler.ReduceHP((int) Math.Floor((double) battler.TotalHP / 4.0), true);
+            this.Display(Game._INTL("{1} is afflicted by the curse!", (object) battler.ToString(false)));
           }
-          if (battler.isFainted() && !battler.pbFaint())
+          if (battler.isFainted() && !battler.Faint())
             return;
         }
       }
@@ -9013,39 +8989,39 @@ label_110:
             if (battler.effects.MultiTurn == 0)
             {
               GameDebug.Log("[End of effect] Trapping move #" + str + " affecting #" + battler.ToString(false) + " ended");
-              this.pbDisplay(Game._INTL("{1} was freed from {2}!", (object) battler.ToString(false), (object) str));
+              this.Display(Game._INTL("{1} was freed from {2}!", (object) battler.ToString(false), (object) str));
             }
             else
             {
               if (battler.effects.MultiTurnAttack == Moves.BIND)
-                this.pbCommonAnimation("Bind", battler, (IBattler) null, 0);
+                this.CommonAnimation("Bind", battler, (IBattler) null, 0);
               else if (battler.effects.MultiTurnAttack == Moves.CLAMP)
-                this.pbCommonAnimation("Clamp", battler, (IBattler) null, 0);
+                this.CommonAnimation("Clamp", battler, (IBattler) null, 0);
               else if (battler.effects.MultiTurnAttack == Moves.FIRE_SPIN)
-                this.pbCommonAnimation("FireSpin", battler, (IBattler) null, 0);
+                this.CommonAnimation("FireSpin", battler, (IBattler) null, 0);
               else if (battler.effects.MultiTurnAttack == Moves.MAGMA_STORM)
-                this.pbCommonAnimation("MagmaStorm", battler, (IBattler) null, 0);
+                this.CommonAnimation("MagmaStorm", battler, (IBattler) null, 0);
               else if (battler.effects.MultiTurnAttack == Moves.SAND_TOMB)
-                this.pbCommonAnimation("SandTomb", battler, (IBattler) null, 0);
+                this.CommonAnimation("SandTomb", battler, (IBattler) null, 0);
               else if (battler.effects.MultiTurnAttack == Moves.WRAP)
-                this.pbCommonAnimation("Wrap", battler, (IBattler) null, 0);
+                this.CommonAnimation("Wrap", battler, (IBattler) null, 0);
               else if (battler.effects.MultiTurnAttack == Moves.INFESTATION)
-                this.pbCommonAnimation("Infestation", battler, (IBattler) null, 0);
+                this.CommonAnimation("Infestation", battler, (IBattler) null, 0);
               else
-                this.pbCommonAnimation("Wrap", battler, (IBattler) null, 0);
+                this.CommonAnimation("Wrap", battler, (IBattler) null, 0);
               if (!battler.hasWorkingAbility(Abilities.MAGIC_GUARD))
               {
                 GameDebug.Log("[Lingering effect triggered] #" + battler.ToString(false) + " took damage from trapping move #" + str);
-                (this.scene as IPokeBattle_DebugSceneNoGraphics).pbDamageAnimation(battler, TypeEffective.Ineffective);
+                (this.scene as IPokeBattle_DebugSceneNoGraphics).DamageAnimation(battler, TypeEffective.Ineffective);
                 int amt = (int) Math.Floor((double) battler.TotalHP / 16.0);
                 if (this.battlers[battler.effects.MultiTurnUser].hasWorkingItem(Items.BINDING_BAND))
                   amt = (int) Math.Floor((double) battler.TotalHP / 8.0);
-                battler.pbReduceHP(amt);
-                this.pbDisplay(Game._INTL("{1} is hurt by {2}!", (object) battler.ToString(false), (object) str));
+                battler.ReduceHP(amt);
+                this.Display(Game._INTL("{1} is hurt by {2}!", (object) battler.ToString(false), (object) str));
               }
             }
           }
-          if (battler.isFainted() && !battler.pbFaint())
+          if (battler.isFainted() && !battler.Faint())
             return;
         }
       }
@@ -9056,7 +9032,7 @@ label_110:
           --battler.effects.Taunt;
           if (battler.effects.Taunt == 0)
           {
-            this.pbDisplay(Game._INTL("{1}'s taunt wore off!", (object) battler.ToString(false)));
+            this.Display(Game._INTL("{1}'s taunt wore off!", (object) battler.ToString(false)));
             GameDebug.Log("[End of effect] #" + battler.ToString(false) + " is no longer taunted");
           }
         }
@@ -9078,7 +9054,7 @@ label_110:
             if (battler.effects.Encore == 0 || battler.moves[battler.effects.EncoreIndex].PP == 0)
             {
               battler.effects.Encore = 0;
-              this.pbDisplay(Game._INTL("{1}'s encore ended!", (object) battler.ToString(false)));
+              this.Display(Game._INTL("{1}'s encore ended!", (object) battler.ToString(false)));
               GameDebug.Log("[End of effect] #" + battler.ToString(false) + " is no longer encored");
             }
           }
@@ -9092,7 +9068,7 @@ label_110:
           if (battler.effects.Disable == 0)
           {
             battler.effects.DisableMove = Moves.NONE;
-            this.pbDisplay(Game._INTL("{1} is no longer disabled!", (object) battler.ToString(false)));
+            this.Display(Game._INTL("{1} is no longer disabled!", (object) battler.ToString(false)));
             GameDebug.Log("[End of effect] #" + battler.ToString(false) + " is no longer disabled");
           }
         }
@@ -9104,7 +9080,7 @@ label_110:
           --battler.effects.MagnetRise;
           if (battler.effects.MagnetRise == 0)
           {
-            this.pbDisplay(Game._INTL("{1} stopped levitating.", (object) battler.ToString(false)));
+            this.Display(Game._INTL("{1} stopped levitating.", (object) battler.ToString(false)));
             GameDebug.Log("[End of effect] #" + battler.ToString(false) + " is no longer levitating by Magnet Rise");
           }
         }
@@ -9116,7 +9092,7 @@ label_110:
           --battler.effects.Telekinesis;
           if (battler.effects.Telekinesis == 0)
           {
-            this.pbDisplay(Game._INTL("{1} stopped levitating.", (object) battler.ToString(false)));
+            this.Display(Game._INTL("{1} stopped levitating.", (object) battler.ToString(false)));
             GameDebug.Log("[End of effect] #" + battler.ToString(false) + " is no longer levitating by Telekinesis");
           }
         }
@@ -9128,7 +9104,7 @@ label_110:
           --battler.effects.HealBlock;
           if (battler.effects.HealBlock == 0)
           {
-            this.pbDisplay(Game._INTL("{1}'s Heal Block wore off!", (object) battler.ToString(false)));
+            this.Display(Game._INTL("{1}'s Heal Block wore off!", (object) battler.ToString(false)));
             GameDebug.Log("[End of effect] #" + battler.ToString(false) + " is no longer Heal Blocked");
           }
         }
@@ -9140,7 +9116,7 @@ label_110:
           --battler.effects.Embargo;
           if (battler.effects.Embargo == 0)
           {
-            this.pbDisplay(Game._INTL("{1} can use items again!", (object) battler.ToString(true)));
+            this.Display(Game._INTL("{1} can use items again!", (object) battler.ToString(true)));
             GameDebug.Log("[End of effect] #" + battler.ToString(false) + " is no longer affected by an embargo");
           }
         }
@@ -9150,11 +9126,11 @@ label_110:
         if (!battler.isFainted() && battler.effects.Yawn > 0)
         {
           --battler.effects.Yawn;
-          if (battler.effects.Yawn == 0 && battler is IBattlerClause battlerClause && battlerClause.pbCanSleepYawn())
+          if (battler.effects.Yawn == 0 && battler is IBattlerClause battlerClause && battlerClause.CanSleepYawn())
           {
             GameDebug.Log("[Lingering effect triggered] #" + battler.ToString(false) + "'s Yawn");
             if (battler is IBattlerEffect battlerEffect)
-              battlerEffect.pbSleep();
+              battlerEffect.Sleep();
           }
         }
       }
@@ -9166,23 +9142,23 @@ label_110:
           if (battler.effects.PerishSong > 0)
           {
             --battler.effects.PerishSong;
-            this.pbDisplay(Game._INTL("{1}'s perish count fell to {2}!", (object) battler.ToString(false), (object) battler.effects.PerishSong.ToString()));
+            this.Display(Game._INTL("{1}'s perish count fell to {2}!", (object) battler.ToString(false), (object) battler.effects.PerishSong.ToString()));
             GameDebug.Log(string.Format("[Lingering effect triggered] #{0}'s Perish Song count dropped to #{1}", (object) battler.ToString(false), (object) battler.effects.PerishSong));
             if (battler.effects.PerishSong == 0)
             {
               source.Add(battler.effects.PerishSongUser);
-              battler.pbReduceHP(battler.HP, true);
+              battler.ReduceHP(battler.HP, true);
             }
           }
-          if (battler.isFainted() && !battler.pbFaint())
+          if (battler.isFainted() && !battler.Faint())
             return;
         }
       }
-      if (source.Count > 0 && (source.Count<int>((Func<int, bool>) (item => this.pbIsOpposing(item))) == source.Count || source.Count<int>((Func<int, bool>) (item => !this.pbIsOpposing(item))) == source.Count))
-        this.pbJudgeCheckpoint(this.battlers[source[0]], (IBattleMove) null);
+      if (source.Count > 0 && (source.Count<int>((Func<int, bool>) (item => this.IsOpposing(item))) == source.Count || source.Count<int>((Func<int, bool>) (item => !this.IsOpposing(item))) == source.Count))
+        this.JudgeCheckpoint(this.battlers[source[0]], (IBattleMove) null);
       if (this.decision > BattleResults.ABORTED)
       {
-        this.pbGainEXP();
+        this.GainEXP();
       }
       else
       {
@@ -9194,9 +9170,9 @@ label_110:
             if (this.sides[index].Reflect == (byte) 0)
             {
               if (index == 0)
-                this.pbDisplay(Game._INTL("Your team's Reflect faded!"));
+                this.Display(Game._INTL("Your team's Reflect faded!"));
               if (index == 1)
-                this.pbDisplay(Game._INTL("The opposing team's Reflect faded!"));
+                this.Display(Game._INTL("The opposing team's Reflect faded!"));
               if (index == 0)
                 GameDebug.Log("[End of effect] Reflect ended on the player's side");
               if (index == 1)
@@ -9212,9 +9188,9 @@ label_110:
             if (this.sides[index].LightScreen == (byte) 0)
             {
               if (index == 0)
-                this.pbDisplay(Game._INTL("Your team's Light Screen faded!"));
+                this.Display(Game._INTL("Your team's Light Screen faded!"));
               if (index == 1)
-                this.pbDisplay(Game._INTL("The opposing team's Light Screen faded!"));
+                this.Display(Game._INTL("The opposing team's Light Screen faded!"));
               if (index == 0)
                 GameDebug.Log("[End of effect] Light Screen ended on the player's side");
               if (index == 1)
@@ -9230,9 +9206,9 @@ label_110:
             if (this.sides[index].Safeguard == (byte) 0)
             {
               if (index == 0)
-                this.pbDisplay(Game._INTL("Your team is no longer protected by Safeguard!"));
+                this.Display(Game._INTL("Your team is no longer protected by Safeguard!"));
               if (index == 1)
-                this.pbDisplay(Game._INTL("The opposing team is no longer protected by Safeguard!"));
+                this.Display(Game._INTL("The opposing team is no longer protected by Safeguard!"));
               if (index == 0)
                 GameDebug.Log("[End of effect] Safeguard ended on the player's side");
               if (index == 1)
@@ -9248,9 +9224,9 @@ label_110:
             if (this.sides[index].Mist == (byte) 0)
             {
               if (index == 0)
-                this.pbDisplay(Game._INTL("Your team's Mist faded!"));
+                this.Display(Game._INTL("Your team's Mist faded!"));
               if (index == 1)
-                this.pbDisplay(Game._INTL("The opposing team's Mist faded!"));
+                this.Display(Game._INTL("The opposing team's Mist faded!"));
               if (index == 0)
                 GameDebug.Log("[End of effect] Mist ended on the player's side");
               if (index == 1)
@@ -9266,9 +9242,9 @@ label_110:
             if (this.sides[index].Tailwind == (byte) 0)
             {
               if (index == 0)
-                this.pbDisplay(Game._INTL("Your team's Tailwind petered out!"));
+                this.Display(Game._INTL("Your team's Tailwind petered out!"));
               if (index == 1)
-                this.pbDisplay(Game._INTL("The opposing team's Tailwind petered out!"));
+                this.Display(Game._INTL("The opposing team's Tailwind petered out!"));
               if (index == 0)
                 GameDebug.Log("[End of effect] Tailwind ended on the player's side");
               if (index == 1)
@@ -9284,9 +9260,9 @@ label_110:
             if (this.sides[index].LuckyChant == (byte) 0)
             {
               if (index == 0)
-                this.pbDisplay(Game._INTL("Your team's Lucky Chant faded!"));
+                this.Display(Game._INTL("Your team's Lucky Chant faded!"));
               if (index == 1)
-                this.pbDisplay(Game._INTL("The opposing team's Lucky Chant faded!"));
+                this.Display(Game._INTL("The opposing team's Lucky Chant faded!"));
               if (index == 0)
                 GameDebug.Log("[End of effect] Lucky Chant ended on the player's side");
               if (index == 1)
@@ -9302,9 +9278,9 @@ label_110:
             if (this.sides[index].Swamp == (byte) 0)
             {
               if (index == 0)
-                this.pbDisplay(Game._INTL("The swamp around your team disappeared!"));
+                this.Display(Game._INTL("The swamp around your team disappeared!"));
               if (index == 1)
-                this.pbDisplay(Game._INTL("The swamp around the opposing team disappeared!"));
+                this.Display(Game._INTL("The swamp around the opposing team disappeared!"));
               if (index == 0)
                 GameDebug.Log("[End of effect] Grass Pledge's swamp ended on the player's side");
               if (index == 1)
@@ -9317,9 +9293,9 @@ label_110:
             if (this.sides[index].SeaOfFire == (byte) 0)
             {
               if (index == 0)
-                this.pbDisplay(Game._INTL("The sea of fire around your team disappeared!"));
+                this.Display(Game._INTL("The sea of fire around your team disappeared!"));
               if (index == 1)
-                this.pbDisplay(Game._INTL("The sea of fire around the opposing team disappeared!"));
+                this.Display(Game._INTL("The sea of fire around the opposing team disappeared!"));
               if (index == 0)
                 GameDebug.Log("[End of effect] Fire Pledge's sea of fire ended on the player's side");
               if (index == 1)
@@ -9332,9 +9308,9 @@ label_110:
             if (this.sides[index].Rainbow == (byte) 0)
             {
               if (index == 0)
-                this.pbDisplay(Game._INTL("The rainbow around your team disappeared!"));
+                this.Display(Game._INTL("The rainbow around your team disappeared!"));
               if (index == 1)
-                this.pbDisplay(Game._INTL("The rainbow around the opposing team disappeared!"));
+                this.Display(Game._INTL("The rainbow around the opposing team disappeared!"));
               if (index == 0)
                 GameDebug.Log("[End of effect] Water Pledge's rainbow ended on the player's side");
               if (index == 1)
@@ -9347,7 +9323,7 @@ label_110:
           --this.field.Gravity;
           if (this.field.Gravity == (byte) 0)
           {
-            this.pbDisplay(Game._INTL("Gravity returned to normal."));
+            this.Display(Game._INTL("Gravity returned to normal."));
             GameDebug.Log("[End of effect] Strong gravity ended");
           }
         }
@@ -9356,7 +9332,7 @@ label_110:
           --this.field.TrickRoom;
           if (this.field.TrickRoom == (byte) 0)
           {
-            this.pbDisplay(Game._INTL("The twisted dimensions returned to normal."));
+            this.Display(Game._INTL("The twisted dimensions returned to normal."));
             GameDebug.Log("[End of effect] Trick Room ended");
           }
         }
@@ -9365,7 +9341,7 @@ label_110:
           --this.field.WonderRoom;
           if (this.field.WonderRoom == (byte) 0)
           {
-            this.pbDisplay(Game._INTL("Wonder Room wore off, and the Defense and Sp. public void stats returned to normal!"));
+            this.Display(Game._INTL("Wonder Room wore off, and the Defense and Sp. public void stats returned to normal!"));
             GameDebug.Log("[End of effect] Wonder Room ended");
           }
         }
@@ -9374,7 +9350,7 @@ label_110:
           --this.field.MagicRoom;
           if (this.field.MagicRoom == (byte) 0)
           {
-            this.pbDisplay(Game._INTL("The area returned to normal."));
+            this.Display(Game._INTL("The area returned to normal."));
             GameDebug.Log("[End of effect] Magic Room ended");
           }
         }
@@ -9383,7 +9359,7 @@ label_110:
           --this.field.MudSportField;
           if (this.field.MudSportField == (byte) 0)
           {
-            this.pbDisplay(Game._INTL("The effects of Mud Sport have faded."));
+            this.Display(Game._INTL("The effects of Mud Sport have faded."));
             GameDebug.Log("[End of effect] Mud Sport ended");
           }
         }
@@ -9392,7 +9368,7 @@ label_110:
           --this.field.WaterSportField;
           if (this.field.WaterSportField == (byte) 0)
           {
-            this.pbDisplay(Game._INTL("The effects of Water Sport have faded."));
+            this.Display(Game._INTL("The effects of Water Sport have faded."));
             GameDebug.Log("[End of effect] Water Sport ended");
           }
         }
@@ -9401,7 +9377,7 @@ label_110:
           --this.field.ElectricTerrain;
           if (this.field.ElectricTerrain == (byte) 0)
           {
-            this.pbDisplay(Game._INTL("The electric current disappeared from the battlefield."));
+            this.Display(Game._INTL("The electric current disappeared from the battlefield."));
             GameDebug.Log("[End of effect] Electric Terrain ended");
           }
         }
@@ -9410,7 +9386,7 @@ label_110:
           --this.field.GrassyTerrain;
           if (this.field.GrassyTerrain == (byte) 0)
           {
-            this.pbDisplay(Game._INTL("The grass disappeared from the battlefield."));
+            this.Display(Game._INTL("The grass disappeared from the battlefield."));
             GameDebug.Log("[End of effect] Grassy Terrain ended");
           }
         }
@@ -9419,7 +9395,7 @@ label_110:
           --this.field.MistyTerrain;
           if (this.field.MistyTerrain == (byte) 0)
           {
-            this.pbDisplay(Game._INTL("The mist disappeared from the battlefield."));
+            this.Display(Game._INTL("The mist disappeared from the battlefield."));
             GameDebug.Log("[End of effect] Misty Terrain ended");
           }
         }
@@ -9433,35 +9409,35 @@ label_110:
               {
                 GameDebug.Log("[Lingering effect triggered] Uproar woke up #" + battler4.ToString(true));
                 if (battler4 is IBattlerEffect battlerEffect)
-                  battlerEffect.pbCureStatus(false);
-                this.pbDisplay(Game._INTL("{1} woke up in the uproar!", (object) battler4.ToString(false)));
+                  battlerEffect.CureStatus(false);
+                this.Display(Game._INTL("{1} woke up in the uproar!", (object) battler4.ToString(false)));
               }
             }
             --battler3.effects.Uproar;
             if (battler3.effects.Uproar == 0)
             {
-              this.pbDisplay(Game._INTL("{1} calmed down.", (object) battler3.ToString(false)));
+              this.Display(Game._INTL("{1} calmed down.", (object) battler3.ToString(false)));
               GameDebug.Log("[End of effect] #" + battler3.ToString(false) + " is no longer uproaring");
             }
             else
-              this.pbDisplay(Game._INTL("{1} is making an uproar!", (object) battler3.ToString(false)));
+              this.Display(Game._INTL("{1} is making an uproar!", (object) battler3.ToString(false)));
           }
         }
         foreach (IBattler attacker in this.priority)
         {
           if (!attacker.isFainted())
           {
-            if (attacker.turncount > 0 && attacker.hasWorkingAbility(Abilities.SPEED_BOOST) && attacker is IBattlerEffect battlerEffect1 && battlerEffect1.pbIncreaseStatWithCause(Stats.SPEED, 1, attacker, Game._INTL(attacker.Ability.ToString(TextScripts.Name))))
+            if (attacker.turncount > 0 && attacker.hasWorkingAbility(Abilities.SPEED_BOOST) && attacker is IBattlerEffect battlerEffect1 && battlerEffect1.IncreaseStatWithCause(Stats.SPEED, 1, attacker, Game._INTL(attacker.Ability.ToString(TextScripts.Name))))
               GameDebug.Log("[Ability triggered] #" + attacker.ToString(false) + "'s #" + Game._INTL(attacker.Ability.ToString(TextScripts.Name)));
-            if (attacker.Status == Status.SLEEP && !attacker.hasWorkingAbility(Abilities.MAGIC_GUARD) && (attacker.pbOpposing1.hasWorkingAbility(Abilities.BAD_DREAMS) || attacker.pbOpposing2.hasWorkingAbility(Abilities.BAD_DREAMS)))
+            if (attacker.Status == Status.SLEEP && !attacker.hasWorkingAbility(Abilities.MAGIC_GUARD) && (attacker.Opposing1.hasWorkingAbility(Abilities.BAD_DREAMS) || attacker.Opposing2.hasWorkingAbility(Abilities.BAD_DREAMS)))
             {
               GameDebug.Log("[Ability triggered] #" + attacker.ToString(false) + "'s opponent's Bad Dreams");
-              if (attacker.pbReduceHP((int) Math.Floor((double) attacker.TotalHP / 8.0), true) > 0)
-                this.pbDisplay(Game._INTL("{1} is having a bad dream!", (object) attacker.ToString(false)));
+              if (attacker.ReduceHP((int) Math.Floor((double) attacker.TotalHP / 8.0), true) > 0)
+                this.Display(Game._INTL("{1} is having a bad dream!", (object) attacker.ToString(false)));
             }
             if (attacker.isFainted())
             {
-              if (!attacker.pbFaint())
+              if (!attacker.Faint())
                 return;
             }
             else
@@ -9492,18 +9468,18 @@ label_110:
                     attacker.pokemon.itemInitial = items;
                     this.battlers[index1].pokemon.itemInitial = Items.NONE;
                   }
-                  this.pbDisplay(Game._INTL("{1} found one {2}!", (object) attacker.ToString(false), (object) Game._INTL(items.ToString(TextScripts.Name))));
-                  attacker.pbBerryCureCheck(true);
+                  this.Display(Game._INTL("{1} found one {2}!", (object) attacker.ToString(false), (object) Game._INTL(items.ToString(TextScripts.Name))));
+                  attacker.BerryCureCheck(true);
                 }
               }
-              if (attacker.hasWorkingAbility(Abilities.HARVEST) && attacker.Item <= Items.NONE && attacker.pokemon.itemRecycle > Items.NONE && Kernal.ItemData[attacker.pokemon.itemRecycle].IsBerry && (this.pbWeather == Weather.SUNNYDAY || this.pbWeather == Weather.HARSHSUN || this.pbRandom(10) < 5))
+              if (attacker.hasWorkingAbility(Abilities.HARVEST) && attacker.Item <= Items.NONE && attacker.pokemon.itemRecycle > Items.NONE && Kernal.ItemData[attacker.pokemon.itemRecycle].IsBerry && (this.Weather == Weather.SUNNYDAY || this.Weather == Weather.HARSHSUN || this.Random(10) < 5))
               {
                 attacker.Item = attacker.pokemon.itemRecycle;
                 attacker.pokemon.itemRecycle = Items.NONE;
                 if (attacker.pokemon.itemInitial == Items.NONE)
                   attacker.pokemon.itemInitial = attacker.Item;
-                this.pbDisplay(Game._INTL("{1} harvested one {2}!", (object) attacker.ToString(false), (object) Game._INTL(attacker.Item.ToString(TextScripts.Name))));
-                attacker.pbBerryCureCheck(true);
+                this.Display(Game._INTL("{1} harvested one {2}!", (object) attacker.ToString(false), (object) Game._INTL(attacker.Item.ToString(TextScripts.Name))));
+                attacker.BerryCureCheck(true);
               }
               if (attacker.hasWorkingAbility(Abilities.MOODY))
               {
@@ -9521,17 +9497,17 @@ label_110:
                 };
                 foreach (Stats stat in statsArray)
                 {
-                  if (attacker is IBattlerEffect battlerEffect2 && battlerEffect2.pbCanIncreaseStatStage(stat, attacker))
+                  if (attacker is IBattlerEffect battlerEffect2 && battlerEffect2.CanIncreaseStatStage(stat, attacker))
                     statsList1.Add(stat);
-                  if (attacker is IBattlerEffect battlerEffect3 && battlerEffect3.pbCanReduceStatStage(stat, attacker))
+                  if (attacker is IBattlerEffect battlerEffect3 && battlerEffect3.CanReduceStatStage(stat, attacker))
                     statsList2.Add(stat);
                 }
                 if (statsList1.Count > 0)
                 {
                   GameDebug.Log("[Ability triggered] #" + attacker.ToString(false) + "'s Moody (raise stat)");
-                  int index3 = this.pbRandom(statsList1.Count);
+                  int index3 = this.Random(statsList1.Count);
                   if (attacker is IBattlerEffect battlerEffect4)
-                    battlerEffect4.pbIncreaseStatWithCause(statsList1[index3], 2, attacker, Game._INTL(attacker.Ability.ToString(TextScripts.Name)));
+                    battlerEffect4.IncreaseStatWithCause(statsList1[index3], 2, attacker, Game._INTL(attacker.Ability.ToString(TextScripts.Name)));
                   for (int index4 = 0; index4 < statsList2.Count; ++index4)
                   {
                     if (statsList2[index4] == statsList1[index3])
@@ -9544,9 +9520,9 @@ label_110:
                 if (statsList2.Count > 0)
                 {
                   GameDebug.Log("[Ability triggered] #" + attacker.ToString(false) + "'s Moody (lower stat)");
-                  int index = this.pbRandom(statsList2.Count);
+                  int index = this.Random(statsList2.Count);
                   if (attacker is IBattlerEffect battlerEffect5)
-                    battlerEffect5.pbReduceStatWithCause(statsList2[index], 1, attacker, Game._INTL(attacker.Ability.ToString(TextScripts.Name)));
+                    battlerEffect5.ReduceStatWithCause(statsList2[index], 1, attacker, Game._INTL(attacker.Ability.ToString(TextScripts.Name)));
                 }
               }
             }
@@ -9556,40 +9532,40 @@ label_110:
         {
           if (!pkmn.isFainted())
           {
-            if (pkmn.hasWorkingItem(Items.TOXIC_ORB) && pkmn.Status == Status.NONE && pkmn is IBattlerEffect battlerEffect6 && battlerEffect6.pbCanPoison((IBattler) null, false))
+            if (pkmn.hasWorkingItem(Items.TOXIC_ORB) && pkmn.Status == Status.NONE && pkmn is IBattlerEffect battlerEffect6 && battlerEffect6.CanPoison((IBattler) null, false))
             {
               GameDebug.Log("[Item triggered] #" + pkmn.ToString(false) + "'s Toxic Orb");
-              battlerEffect6.pbPoison((IBattler) null, Game._INTL("{1} was badly poisoned by its {2}!", (object) pkmn.ToString(false), (object) Game._INTL(pkmn.Item.ToString(TextScripts.Name))), true);
+              battlerEffect6.Poison((IBattler) null, Game._INTL("{1} was badly poisoned by its {2}!", (object) pkmn.ToString(false), (object) Game._INTL(pkmn.Item.ToString(TextScripts.Name))), true);
             }
-            if (pkmn.hasWorkingItem(Items.FLAME_ORB) && pkmn.Status == Status.NONE && pkmn is IBattlerEffect battlerEffect7 && battlerEffect7.pbCanBurn((IBattler) null, false))
+            if (pkmn.hasWorkingItem(Items.FLAME_ORB) && pkmn.Status == Status.NONE && pkmn is IBattlerEffect battlerEffect7 && battlerEffect7.CanBurn((IBattler) null, false))
             {
               GameDebug.Log("[Item triggered] #" + pkmn.ToString(false) + "'s Flame Orb");
-              battlerEffect7.pbBurn((IBattler) null, Game._INTL("{1} was burned by its {2}!", (object) pkmn.ToString(false), (object) Game._INTL(pkmn.Item.ToString(TextScripts.Name))));
+              battlerEffect7.Burn((IBattler) null, Game._INTL("{1} was burned by its {2}!", (object) pkmn.ToString(false), (object) Game._INTL(pkmn.Item.ToString(TextScripts.Name))));
             }
             if (pkmn.hasWorkingItem(Items.STICKY_BARB) && !pkmn.hasWorkingAbility(Abilities.MAGIC_GUARD))
             {
               GameDebug.Log("[Item triggered] #" + pkmn.ToString(false) + "'s Sticky Barb");
-              (this.scene as IPokeBattle_DebugSceneNoGraphics).pbDamageAnimation(pkmn, TypeEffective.Ineffective);
-              pkmn.pbReduceHP((int) Math.Floor((double) pkmn.TotalHP / 8.0));
-              this.pbDisplay(Game._INTL("{1} is hurt by its {2}!", (object) pkmn.ToString(false), (object) Game._INTL(pkmn.Item.ToString(TextScripts.Name))));
+              (this.scene as IPokeBattle_DebugSceneNoGraphics).DamageAnimation(pkmn, TypeEffective.Ineffective);
+              pkmn.ReduceHP((int) Math.Floor((double) pkmn.TotalHP / 8.0));
+              this.Display(Game._INTL("{1} is hurt by its {2}!", (object) pkmn.ToString(false), (object) Game._INTL(pkmn.Item.ToString(TextScripts.Name))));
             }
-            if (pkmn.isFainted() && !pkmn.pbFaint())
+            if (pkmn.isFainted() && !pkmn.Faint())
               return;
           }
         }
         for (int index = 0; index < this.battlers.Length; ++index)
         {
           if (!this.battlers[index].isFainted())
-            this.battlers[index].pbCheckForm();
+            this.battlers[index].CheckForm();
         }
-        this.pbGainEXP();
-        this.pbSwitch(false);
+        this.GainEXP();
+        this.Switch(false);
         if (this.decision > BattleResults.ABORTED)
           return;
         foreach (IBattler battler in this.priority)
         {
           if (!battler.isFainted())
-            battler.pbAbilitiesOnSwitchIn(false);
+            battler.AbilitiesOnSwitchIn(false);
         }
         for (int index = 0; index < this.battlers.Length; ++index)
         {
@@ -9635,7 +9611,7 @@ label_110:
       }
     }
 
-    public BattleResults pbEndOfBattle(bool canlose = false)
+    public BattleResults EndOfBattle(bool canlose = false)
     {
       if (this.decision == BattleResults.WON)
       {
@@ -9643,18 +9619,18 @@ label_110:
         GameDebug.Log("***Player won***");
         if ((uint) this.opponent.Length > 0U)
         {
-          (this.scene as IPokeBattle_DebugSceneNoGraphics).pbTrainerBattleSuccess();
+          (this.scene as IPokeBattle_DebugSceneNoGraphics).TrainerBattleSuccess();
           if ((uint) this.opponent.Length > 0U)
-            this.pbDisplayPaused(Game._INTL("{1} defeated {2} and {3}!", (object) this.pbPlayer().name, (object) this.opponent[0].name, (object) this.opponent[1].name));
+            this.DisplayPaused(Game._INTL("{1} defeated {2} and {3}!", (object) this.Player().name, (object) this.opponent[0].name, (object) this.opponent[1].name));
           else
-            this.pbDisplayPaused(Game._INTL("{1} defeated\r\n{2}!", (object) this.pbPlayer().name, (object) this.opponent[0].name));
-          (this.scene as IPokeBattle_DebugSceneNoGraphics).pbShowOpponent(0);
-          this.pbDisplayPaused(this.endspeech.Replace("/\\[Pp][Nn]/", this.pbPlayer().name));
+            this.DisplayPaused(Game._INTL("{1} defeated\r\n{2}!", (object) this.Player().name, (object) this.opponent[0].name));
+          (this.scene as IPokeBattle_DebugSceneNoGraphics).ShowOpponent(0);
+          this.DisplayPaused(this.endspeech.Replace("/\\[Pp][Nn]/", this.Player().name));
           if ((uint) this.opponent.Length > 0U)
           {
-            (this.scene as IPokeBattle_DebugSceneNoGraphics).pbHideOpponent();
-            (this.scene as IPokeBattle_DebugSceneNoGraphics).pbShowOpponent(1);
-            this.pbDisplayPaused(this.endspeech2.Replace("/\\[Pp][Nn]/", this.pbPlayer().name));
+            (this.scene as IPokeBattle_DebugSceneNoGraphics).HideOpponent();
+            (this.scene as IPokeBattle_DebugSceneNoGraphics).ShowOpponent(1);
+            this.DisplayPaused(this.endspeech2.Replace("/\\[Pp][Nn]/", this.Player().name));
           }
           if (this.internalbattle)
           {
@@ -9664,7 +9640,7 @@ label_110:
             {
               int num3 = 0;
               int num4 = 0;
-              int num5 = this.pbSecondPartyBegin(1);
+              int num5 = this.SecondPartyBegin(1);
               for (int index = 0; index < num5; ++index)
               {
                 if (this.party2[index].IsNotNullOrNone() && num3 < this.party2[index].Level)
@@ -9688,10 +9664,10 @@ label_110:
               num2 *= 2;
             if (this.doublemoney)
               num2 *= 2;
-            int money = this.pbPlayer().Money;
-            this.pbPlayer().Money += num2;
-            if (this.pbPlayer().Money - money > 0)
-              this.pbDisplayPaused(Game._INTL("{1} got ${2}\r\nfor winning!", (object) this.pbPlayer().name, (object) num2.ToString()));
+            int money = this.Player().Money;
+            this.Player().Money += num2;
+            if (this.Player().Money - money > 0)
+              this.DisplayPaused(Game._INTL("{1} got ${2}\r\nfor winning!", (object) this.Player().name, (object) num2.ToString()));
           }
         }
         if (this.internalbattle && this.extramoney > 0)
@@ -9700,19 +9676,19 @@ label_110:
             this.extramoney *= 2;
           if (this.doublemoney)
             this.extramoney *= 2;
-          int money = this.pbPlayer().Money;
-          this.pbPlayer().Money += this.extramoney;
-          if (this.pbPlayer().Money - money > 0)
-            this.pbDisplayPaused(Game._INTL("{1} picked up ${2}!", (object) this.pbPlayer().name, (object) this.extramoney.ToString()));
+          int money = this.Player().Money;
+          this.Player().Money += this.extramoney;
+          if (this.Player().Money - money > 0)
+            this.DisplayPaused(Game._INTL("{1} picked up ${2}!", (object) this.Player().name, (object) this.extramoney.ToString()));
         }
         foreach (int index in this.snaggedpokemon)
         {
           IPokemon pokemon = this.party2[index];
-          this.pbStorePokemon(pokemon);
-          if (this.pbPlayer().shadowcaught == null)
-            this.pbPlayer().shadowcaught = (IList<Pokemons>) new List<Pokemons>();
-          if (!this.pbPlayer().shadowcaught.Contains(pokemon.Species))
-            this.pbPlayer().shadowcaught.Add(pokemon.Species);
+          this.StorePokemon(pokemon);
+          if (this.Player().shadowcaught == null)
+            this.Player().shadowcaught = (IList<Pokemons>) new List<Pokemons>();
+          if (!this.Player().shadowcaught.Contains(pokemon.Species))
+            this.Player().shadowcaught.Add(pokemon.Species);
         }
         this.snaggedpokemon.Clear();
       }
@@ -9725,8 +9701,8 @@ label_110:
           GameDebug.Log("***Player drew with opponent***");
         if (this.internalbattle)
         {
-          this.pbDisplayPaused(Game._INTL("{1} is out of usable Pokémon!", (object) this.pbPlayer().name));
-          int num7 = this.pbMaxLevelFromIndex(0);
+          this.DisplayPaused(Game._INTL("{1} is out of usable Pokémon!", (object) this.Player().name));
+          int num7 = this.MaxLevelFromIndex(0);
           int[] numArray = new int[9]
           {
             8,
@@ -9739,45 +9715,45 @@ label_110:
             100,
             120
           };
-          if (num7 * numArray[Math.Min(numArray.Length - 1, this.pbPlayer().badges.Length)] > this.pbPlayer().Money)
+          if (num7 * numArray[Math.Min(numArray.Length - 1, this.Player().badges.Length)] > this.Player().Money)
           {
-            int money1 = this.pbPlayer().Money;
+            int money1 = this.Player().Money;
           }
           int num8 = 0;
-          int money2 = this.pbPlayer().Money;
-          this.pbPlayer().Money -= num8;
-          int num9 = money2 - this.pbPlayer().Money;
+          int money2 = this.Player().Money;
+          this.Player().Money -= num8;
+          int num9 = money2 - this.Player().Money;
           if ((uint) this.opponent.Length > 0U)
           {
             if ((uint) this.opponent.Length > 0U)
-              this.pbDisplayPaused(Game._INTL("{1} lost against {2} and {3}!", (object) this.pbPlayer().name, (object) this.opponent[0].name, (object) this.opponent[1].name));
+              this.DisplayPaused(Game._INTL("{1} lost against {2} and {3}!", (object) this.Player().name, (object) this.opponent[0].name, (object) this.opponent[1].name));
             else
-              this.pbDisplayPaused(Game._INTL("{1} lost against\r\n{2}!", (object) this.pbPlayer().name, (object) this.opponent[0].name));
+              this.DisplayPaused(Game._INTL("{1} lost against\r\n{2}!", (object) this.Player().name, (object) this.opponent[0].name));
             if (num8 > 0)
             {
-              this.pbDisplayPaused(Game._INTL("{1} paid ${2}\r\nas the prize money...", (object) this.pbPlayer().name, (object) num9.ToString()));
+              this.DisplayPaused(Game._INTL("{1} paid ${2}\r\nas the prize money...", (object) this.Player().name, (object) num9.ToString()));
               if (!canlose)
-                this.pbDisplayPaused(Game._INTL("..."));
+                this.DisplayPaused(Game._INTL("..."));
             }
           }
           else if (num8 > 0)
           {
-            this.pbDisplayPaused(Game._INTL("{1} panicked and lost\r\n${2}...", (object) this.pbPlayer().name, (object) num9.ToString()));
+            this.DisplayPaused(Game._INTL("{1} panicked and lost\r\n${2}...", (object) this.Player().name, (object) num9.ToString()));
             if (!canlose)
-              this.pbDisplayPaused(Game._INTL("..."));
+              this.DisplayPaused(Game._INTL("..."));
           }
           if (!canlose)
-            this.pbDisplayPaused(Game._INTL("{1} blacked out!", (object) this.pbPlayer().name));
+            this.DisplayPaused(Game._INTL("{1} blacked out!", (object) this.Player().name));
         }
         else if (this.decision == BattleResults.LOST)
         {
-          (this.scene as IPokeBattle_DebugSceneNoGraphics).pbShowOpponent(0);
-          this.pbDisplayPaused(this.endspeechwin.Replace("/\\[Pp][Nn]/", this.pbPlayer().name));
+          (this.scene as IPokeBattle_DebugSceneNoGraphics).ShowOpponent(0);
+          this.DisplayPaused(this.endspeechwin.Replace("/\\[Pp][Nn]/", this.Player().name));
           if ((uint) this.opponent.Length > 0U)
           {
-            (this.scene as IPokeBattle_DebugSceneNoGraphics).pbHideOpponent();
-            (this.scene as IPokeBattle_DebugSceneNoGraphics).pbShowOpponent(1);
-            this.pbDisplayPaused(this.endspeechwin2.Replace("/\\[Pp][Nn]/", this.pbPlayer().name));
+            (this.scene as IPokeBattle_DebugSceneNoGraphics).HideOpponent();
+            (this.scene as IPokeBattle_DebugSceneNoGraphics).ShowOpponent(1);
+            this.DisplayPaused(this.endspeechwin2.Replace("/\\[Pp][Nn]/", this.Player().name));
           }
         }
       }
@@ -9810,7 +9786,7 @@ label_110:
           }
           else
             num10 = 0;
-          if (num10 != 0 && this.pbRandom(3) == 0)
+          if (num10 != 0 && this.Random(3) == 0)
             Game.GameData.Trainer.party[index - 1].GivePokerus(pokerusStrain);
           int num11;
           if (index < Game.GameData.Trainer.party.Length - 1)
@@ -9820,14 +9796,14 @@ label_110:
           }
           else
             num11 = 0;
-          if (num11 != 0 && this.pbRandom(3) == 0)
+          if (num11 != 0 && this.Random(3) == 0)
             Game.GameData.Trainer.party[index + 1].GivePokerus(pokerusStrain);
         }
       }
-      (this.scene as IPokeBattle_DebugSceneNoGraphics).pbEndBattle(this.decision);
+      (this.scene as IPokeBattle_DebugSceneNoGraphics).EndBattle(this.decision);
       foreach (IBattler battler in this.battlers)
       {
-        battler.pbResetForm();
+        battler.ResetForm();
         if (battler.hasWorkingAbility(Abilities.NATURAL_CURE))
           battler.Status = Status.NONE;
       }
@@ -9893,17 +9869,17 @@ label_110:
       info.AddValue("peer", (object) this.peer, typeof (IBattlePeer));
     }
 
-    IEnumerator IBattle.pbDebugUpdate() => throw new NotImplementedException();
+    IEnumerator IBattle.DebugUpdate() => throw new NotImplementedException();
 
-    int IBattle.pbAIRandom(int x) => throw new NotImplementedException();
+    int IBattle.AIRandom(int x) => throw new NotImplementedException();
 
-    //void IBattle.pbAddToPlayerParty(IBattler pokemon) => throw new NotImplementedException();
+    //void IBattle.AddToPlayerParty(IBattler pokemon) => throw new NotImplementedException();
 
-    bool IBattle.pbCanShowCommands(int idxPokemon) => throw new NotImplementedException();
+    bool IBattle.CanShowCommands(int idxPokemon) => throw new NotImplementedException();
 
-    bool IBattle.pbCanShowFightMenu(int idxPokemon) => throw new NotImplementedException();
+    bool IBattle.CanShowFightMenu(int idxPokemon) => throw new NotImplementedException();
 
-    bool IBattle.pbCanChooseMove(
+    bool IBattle.CanChooseMove(
       int idxPokemon,
       int idxMove,
       bool showMessages,
@@ -9911,12 +9887,12 @@ label_110:
     {
       throw new NotImplementedException();
     }
-    bool IBattle.pbOnActiveOne(IBattler pkmn, bool onlyabilities, bool moldbreaker) => throw new NotImplementedException();
+    bool IBattle.OnActiveOne(IBattler pkmn, bool onlyabilities, bool moldbreaker) => throw new NotImplementedException();
 
 
-    //void IBattle.pbSendOut(int index, IBattler pokemon) => throw new NotImplementedException();
+    //void IBattle.SendOut(int index, IBattler pokemon) => throw new NotImplementedException();
     //
-    //void IBattleCommon.pbThrowPokeBall(
+    //void IBattleCommon.ThrowPokeBall(
     //  int idxPokemon,
     //  Items ball,
     //  int? rareness,
@@ -9925,64 +9901,64 @@ label_110:
     //  throw new NotImplementedException();
     //}
 
-    public bool pbUseItemOnPokemon(
+    public bool UseItemOnPokemon(
       Items item,
       int pkmnIndex,
       IBattler userPkmn,
       IHasDisplayMessage scene)
     {
-      return ((IBattleShadowPokemon) this).pbUseItemOnPokemon(item, pkmnIndex, userPkmn, scene);
+      return ((IBattleShadowPokemon) this).UseItemOnPokemon(item, pkmnIndex, userPkmn, scene);
     }
 
-    bool IBattleShadowPokemon.pbUseItemOnPokemon(
+    bool IBattleShadowPokemon.UseItemOnPokemon(
       Items item,
       int pkmnIndex,
       IBattler userPkmn,
       IHasDisplayMessage scene)
     {
       if (!(this.party1[pkmnIndex] is IPokemonShadowPokemon pokemonShadowPokemon) || !pokemonShadowPokemon.hypermode)
-        return ((IBattle) this).pbUseItemOnPokemon(item, pkmnIndex, userPkmn, scene);
-      scene.pbDisplay(Game._INTL("This item can't be used on that Pokemon."));
+        return ((IBattle) this).UseItemOnPokemon(item, pkmnIndex, userPkmn, scene);
+      scene.Display(Game._INTL("This item can't be used on that Pokemon."));
       return false;
     }
 
-    public virtual BattleResults pbDecisionOnDraw() => ((IBattleClause) this).pbDecisionOnDraw();
+    public virtual BattleResults DecisionOnDraw() => ((IBattleClause) this).DecisionOnDraw();
 
-    BattleResults IBattleClause.pbDecisionOnDraw()
+    BattleResults IBattleClause.DecisionOnDraw()
     {
       if (!this.rules["selfkoclause"])
-        return ((IBattle) this).pbDecisionOnDraw();
+        return ((IBattle) this).DecisionOnDraw();
       if (this.lastMoveUser < 0)
         return BattleResults.DRAW;
-      return this.pbIsOpposing(this.lastMoveUser) ? BattleResults.LOST : BattleResults.WON;
+      return this.IsOpposing(this.lastMoveUser) ? BattleResults.LOST : BattleResults.WON;
     }
 
-    public virtual void pbJudgeCheckpoint(IBattler attacker, IBattleMove move = null)
+    public virtual void JudgeCheckpoint(IBattler attacker, IBattleMove move = null)
     {
       if (this.rules["drawclause"])
       {
-        if (move.IsNotNullOrNone() && move.Effect == PokemonUnity.Attack.Data.Effects.x15A || !this.pbAllFainted(this.party1) || !this.pbAllFainted(this.party2))
+        if (move.IsNotNullOrNone() && move.Effect == PokemonUnity.Attack.Data.Effects.x15A || !this.AllFainted(this.party1) || !this.AllFainted(this.party2))
           return;
-        this.decision = this.pbIsOpposing(attacker.Index) ? BattleResults.WON : BattleResults.LOST;
+        this.decision = this.IsOpposing(attacker.Index) ? BattleResults.WON : BattleResults.LOST;
       }
       else
       {
-        if (!this.rules["modifiedselfdestructclause"] || !move.IsNotNullOrNone() || move.Effect != PokemonUnity.Attack.Data.Effects.x008 || !this.pbAllFainted(this.party1) || !this.pbAllFainted(this.party2))
+        if (!this.rules["modifiedselfdestructclause"] || !move.IsNotNullOrNone() || move.Effect != PokemonUnity.Attack.Data.Effects.x008 || !this.AllFainted(this.party1) || !this.AllFainted(this.party2))
           return;
-        this.decision = this.pbIsOpposing(attacker.Index) ? BattleResults.WON : BattleResults.LOST;
+        this.decision = this.IsOpposing(attacker.Index) ? BattleResults.WON : BattleResults.LOST;
       }
     }
 
-    public virtual void pbEndOfRoundPhase() => ((IBattleClause) this).pbEndOfRoundPhase();
+    public virtual void EndOfRoundPhase() => ((IBattleClause) this).EndOfRoundPhase();
 
-    void IBattleClause.pbEndOfRoundPhase()
+    void IBattleClause.EndOfRoundPhase()
     {
-      ((IBattle) this).pbEndOfRoundPhase();
+      ((IBattle) this).EndOfRoundPhase();
       if (!this.rules["suddendeath"] || this.decision != BattleResults.ABORTED)
         return;
-      if (this.pbPokemonCount(this.party1) > this.pbPokemonCount(this.party2))
+      if (this.PokemonCount(this.party1) > this.PokemonCount(this.party2))
         this.decision = BattleResults.LOST;
-      else if (this.pbPokemonCount(this.party1) < this.pbPokemonCount(this.party2))
+      else if (this.PokemonCount(this.party1) < this.PokemonCount(this.party2))
         this.decision = BattleResults.WON;
     }
   }
