@@ -2710,6 +2710,7 @@ namespace PokemonUnity.Combat
 		#region Judging
 		//protected void _pbJudgeCheckpoint(IBattler attacker,IBattleMove move=null) {
 		void IBattle.JudgeCheckpoint(IBattler attacker,IBattleMove move=null) {
+			JudgeCheckpoint(attacker, move);
 		}
 
 		public BattleResults DecisionOnTime() {
@@ -4683,21 +4684,6 @@ namespace PokemonUnity.Combat
 		int IBattle.AIRandom(int x)
 		{
 			return Random(x);
-		}
-
-		bool IBattle.CanShowCommands(int idxPokemon)
-		{
-			return CanShowCommands(idxPokemon);
-		}
-
-		bool IBattle.CanShowFightMenu(int idxPokemon)
-		{
-			return CanShowFightMenu(idxPokemon);
-		}
-
-		bool IBattle.CanChooseMove(int idxPokemon, int idxMove, bool showMessages, bool sleeptalk)
-		{
-			return CanChooseMove(idxPokemon, idxMove, showMessages, sleeptalk);
 		}
 		#endregion
 #pragma warning restore 0162

@@ -1601,7 +1601,7 @@ namespace PokemonUnity
 			if (last == null || last?.Year!=now.Year || last?.Month!=now.Month || last?.Day!=now.Day) {
 				if (Trainer != null && Trainer.party != null) {
 					foreach (IPokemon i in Trainer.pokemonParty) {
-						i.lowerPokerusCount();
+						i.LowerPokerusCount();
 					}
 					Global.pokerusTime=now;
 				}

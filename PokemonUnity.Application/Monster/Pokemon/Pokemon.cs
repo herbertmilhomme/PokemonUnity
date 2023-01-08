@@ -216,7 +216,7 @@ namespace PokemonUnity.Monster
 			PersonalId |= Core.Rand.Next(256) << 16;
 			PersonalId |= Core.Rand.Next(256) << 24;
 			Ability = Abilities.NONE;
-			Nature = (Natures)(Core.Rand.Next(Kernal.NatureData.Count));//Kernal.NatureData.Keys.ToArray()[Core.Rand.Next(Kernal.NatureData.Keys.Count) + 1];
+			natureFlag = (Natures)(Core.Rand.Next(Kernal.NatureData.Count));//Kernal.NatureData.Keys.ToArray()[Core.Rand.Next(Kernal.NatureData.Keys.Count) + 1];
 			shinyFlag = IsShiny; //isShiny(); 
 			//Gender = isMale();
 			//IV = new int[] { 10, 10, 10, 10, 10, 10 };
@@ -261,7 +261,7 @@ namespace PokemonUnity.Monster
 			//_base = PokemonData.GetPokemon(pokemon);
 			pokemons = pokemon;
 			eggSteps = 0;
-			Ability = abilityFlag;
+			Ability = rollAbilityFlag();
 			gender = getGender();
 			if (Core.Rand.Next(65356) < Core.POKERUSCHANCE) GivePokerus();//pokerus
 			Heal();
@@ -490,7 +490,7 @@ namespace PokemonUnity.Monster
 			formId = form;
 
 			Ability = ability;
-			Nature = nature;
+			natureFlag = nature;
 
 			PersonalId = personalId;
 
@@ -1217,35 +1217,34 @@ namespace PokemonUnity.Monster
 		/// <summary>
 		/// RNG forces the first/second/hidden (0/1/2) ability
 		/// </summary>
-		private Abilities abilityFlag
+		protected Abilities rollAbilityFlag()
 		{
-			get
+			if (isEgg && hasHiddenAbility())
 			{
-				if (isEgg && hasHiddenAbility())
+				if (_base.Ability[1] != Abilities.NONE)
 				{
-					if (_base.Ability[1] != Abilities.NONE)
-					{
-						return _base.Ability[Core.Rand.Next(0, 3)];
-					}
-					else
-					{
-						return _base.Ability[Core.Rand.Next(0, 2) == 1 ? 2 : 0];
-					}
+					return _base.Ability[Core.Rand.Next(0, 3)];
 				}
 				else
 				{
-					if (_base.Ability[1] != Abilities.NONE)
-					{
-						return _base.Ability[Core.Rand.Next(0, 2)];
-					}
-					return _base.Ability[0];
+					return _base.Ability[Core.Rand.Next(0, 2) == 1 ? 2 : 0];
 				}
 			}
+			else
+			{
+				if (_base.Ability[1] != Abilities.NONE)
+				{
+					return _base.Ability[Core.Rand.Next(0, 2)];
+				}
+				return _base.Ability[0];
+			}
 		}
+		
+		protected Abilities abilityFlag;
 		/// <summary>
 		/// Returns the ID of the Pokemons Ability.
 		/// </summary>
-		public Abilities Ability { get; set; }//{ get { return abilityFlag; } set { abilityFlag = value; } }
+		public Abilities Ability { get { return abilityFlag; } set { abilityFlag = value; } }
 
 		/// <summary>
 		/// Returns whether this Pokemon has a particular ability
@@ -1296,11 +1295,12 @@ namespace PokemonUnity.Monster
 		#endregion
 
 		#region Nature
+		protected Natures natureFlag;
 		/// <summary>
 		/// Returns the ID of this Pokemon's nature or
 		/// Sets this Pokemon's nature to a particular nature (and calculates the stat modifications).
 		/// </summary>
-		public Natures Nature { get; private set; }
+		public Natures Nature { get { return natureFlag; } }
 
 		/// <summary>
 		/// Returns whether this Pokemon has a particular nature
@@ -1309,10 +1309,10 @@ namespace PokemonUnity.Monster
 		/// <returns></returns>
 		public bool hasNature(Natures nature = 0) //None
 		{
-			if ((int)nature < 1) return (int)this.Nature >= 1;
+			if ((int)nature < 1) return (int)this.natureFlag >= 1;
 			else
 			{
-				return this.Nature == nature;
+				return this.natureFlag == nature;
 			}
 		}
 
@@ -1324,7 +1324,7 @@ namespace PokemonUnity.Monster
 		public void setNature(Natures nature = 0) //None
 		{
 			//if ((int)nature < 1) return;
-			this.Nature = nature;
+			this.natureFlag = nature;
 		}
 		#endregion
 
@@ -1366,7 +1366,7 @@ namespace PokemonUnity.Monster
 		/// <summary>
 		/// Forces the shininess
 		/// </summary>
-		private bool? shinyFlag { get; set; }
+		private bool? shinyFlag;
 
 		/// <summary>
 		/// Randomize Personal Id of pokemon, which will affect shiny flag
@@ -1932,7 +1932,7 @@ namespace PokemonUnity.Monster
 
 		#region Contest attributes, ribbons
 		//ToDo: This is actually a hashset, and not list, because only store one of each
-		private List<Ribbons> ribbons { get; set; }
+		private List<Ribbons> ribbons;
 		/// <summary>
 		/// Each region/ribbon sprite should have it's own Ribbon.EnumId
 		/// </summary>
@@ -2925,7 +2925,7 @@ namespace PokemonUnity.Monster
 #pragma warning restore 0162 //Warning CS0162  Unreachable code detected 
 
 		//ToDo: Finish migrating interface implementation
-		#region Explicit Interface Implemenation
+		#region Explicit Interface Implementation
 		int IPokemon.trainerID { get; set; }
 		IMail IPokemon.mail { get; set; }
 		IPokemon[] IPokemon.fused { get; set; }
@@ -2937,27 +2937,20 @@ namespace PokemonUnity.Monster
 		int IPokemon.language { get; }
 		string IPokemon.ot { get; set; }
 		int IPokemon.otgender { get; set; }
-		int IPokemon.abilityflag { get; set; }
-		bool IPokemon.genderflag { get; set; }
-		int IPokemon.natureflag { get; set; }
-		bool IPokemon.shinyflag { get; set; }
-		IList<Ribbons> IPokemon.ribbons { get; set; }
-		int IPokemon.cool { get; set; }
-		int IPokemon.beauty { get; set; }
-		int IPokemon.cute { get; set; }
-		int IPokemon.smart { get; set; }
-		int IPokemon.tough { get; set; }
-		int IPokemon.sheen { get; set; }
+		int IPokemon.abilityflag { get { return (int)abilityFlag; } set { abilityFlag = (Abilities)value; } }
+		bool IPokemon.genderflag { get { return gender == true; } set { gender = value; } }
+		int IPokemon.natureflag { get { return (int)natureFlag; } set { natureFlag = (Natures)value; } }
+		bool IPokemon.shinyflag { get { return shinyFlag == true; } set { shinyFlag = value; } }
+		IList<Ribbons> IPokemon.ribbons { get { return ribbons; }set { ribbons = value.ToList(); } }
 		int IPokemon.publicID { get; }
 		DateTime? IPokemon.timeReceived { get; set; }
 		DateTime? IPokemon.timeEggHatched { get; set; }
-		bool IPokemon.isSingleGendered { get; }
-		char IPokemon.unownShape { get; }
+		char IPokemon.unownShape { get { return UnknownShape(); } }
 		float IPokemon.height { get; }
 		float IPokemon.weight { get; }
 		int[] IPokemon.evYield { get; }
 		string IPokemon.kind { get; }
-		string IPokemon.dexEntry { get; }
+		string IPokemon.dexEntry { get { if (Species == Pokemons.NONE) return string.Empty; if (isEgg) return "Egg"; return IsNicknamed ? name : Game._INTL(Species.ToString(TextScripts.Description)); } }
 
 		bool IPokemon.isForeign(ITrainer trainer)
 		{
@@ -2976,50 +2969,20 @@ namespace PokemonUnity.Monster
 
 		bool IPokemon.hasNature(Natures? value)
 		{
-			throw new NotImplementedException();
-		}
-
-		void IPokemon.resetPokerusTime()
-		{
-			throw new NotImplementedException();
-		}
-
-		void IPokemon.lowerPokerusCount()
-		{
-			throw new NotImplementedException();
-		}
-
-		void IPokemon.DeleteMove(Moves move)
-		{
-			throw new NotImplementedException();
-		}
-
-		void IPokemon.DeleteMoveAtIndex(int index)
-		{
-			throw new NotImplementedException();
-		}
-
-		void IPokemon.DeleteAllMoves()
-		{
-			throw new NotImplementedException();
+			return hasNature(value??(Natures)0);
 		}
 
 		int IPokemon.ribbonCount()
 		{
-			throw new NotImplementedException();
+			return ribbonCount;
 		}
 
 		int IPokemon.upgradeRibbon(params Ribbons[] arg)
 		{
-			throw new NotImplementedException();
+			return (int)upgradeRibbon(arg);
 		}
 
 		void IPokemon.changeHappiness(HappinessMethods method)
-		{
-			throw new NotImplementedException();
-		}
-
-		void IPokemon.calcStat(int _base, int level, int iv, int ev, int pv)
 		{
 			throw new NotImplementedException();
 		}

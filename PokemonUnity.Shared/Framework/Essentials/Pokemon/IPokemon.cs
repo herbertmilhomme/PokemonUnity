@@ -196,27 +196,27 @@ namespace PokemonEssentials.Interface.PokeBattle
 		/// <summary>
 		/// Contest stats
 		/// </summary>
-		int cool { get; set; }
+		int Cool { get; }
 		/// <summary>
 		/// Contest stats
 		/// </summary>
-		int beauty { get; set; }
+		int Beauty { get; }
 		/// <summary>
 		/// Contest stats
 		/// </summary>
-		int cute { get; set; }
+		int Cute { get; }
 		/// <summary>
 		/// Contest stats
 		/// </summary>
-		int smart { get; set; }
+		int Smart { get; }
 		/// <summary>
 		/// Contest stats
 		/// </summary>
-		int tough { get; set; }
+		int Tough { get; }
 		/// <summary>
 		/// Contest stats
 		/// </summary>
-		int sheen { get; set; }
+		int Sheen { get; }
 
 		// ###############################################################################
 		// Ownership, obtained information
@@ -294,7 +294,7 @@ namespace PokemonEssentials.Interface.PokeBattle
 		/// Returns whether this Pokémon species is restricted to only ever being one
 		/// gender (or genderless).
 		/// </summary>
-		bool isSingleGendered { get; }
+		bool IsSingleGendered { get; }
 
 		/// <summary>
 		/// Returns whether this Pokémon is male.
@@ -406,12 +406,12 @@ namespace PokemonEssentials.Interface.PokeBattle
 		/// <summary>
 		/// Resets the infection time for this Pokemon's Pokérus (even if cured).
 		/// </summary>
-		void resetPokerusTime();
+		void ResetPokerusTime();
 
 		/// <summary>
 		/// Reduces the time remaining for this Pokemon's Pokérus (if infected).
 		/// </summary>
-		void lowerPokerusCount();
+		void LowerPokerusCount();
 
 		/// <summary>
 		/// Returns the Pokérus infection stage for this Pokemon.
@@ -661,7 +661,7 @@ namespace PokemonEssentials.Interface.PokeBattle
 		/// <param name="iv"></param>
 		/// <param name="ev"></param>
 		/// <param name="pv"></param>
-		void calcStat(int _base, int level, int iv, int ev, int pv);
+		int calcStat(int _base, int level, int iv, int ev, int pv);
 
 		/// <summary>
 		/// Recalculates this Pokémon's stats.

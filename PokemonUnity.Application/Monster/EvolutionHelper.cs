@@ -289,7 +289,7 @@ namespace PokemonUnity.Monster
 					}
 					break;
 				case EvolutionMethod.Beauty: // Feebas
-					if (pokemon.beauty>=level) return poke;
+					if (pokemon.Beauty>=level) return poke;
 					break;
 				case EvolutionMethod.Trade: case EvolutionMethod.TradeItem: case EvolutionMethod.TradeSpecies:
 					return Pokemons.NONE; //-1;

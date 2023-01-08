@@ -594,7 +594,7 @@ namespace PokemonEssentials.Interface
 		void fadein(float duration);
 		/// <summary>
 		/// Fixes the current screen in preparation for transitions.
-		/// Screen rewrites are prohibited until the transition method is called.
+		/// Screen rewrites are prohibited until the <see cref="transition(float, string, int)"/> method is called.
 		/// </summary>
 		void freeze();
 		/// <summary>
@@ -602,7 +602,7 @@ namespace PokemonEssentials.Interface
 		/// </summary>
 		void frame_reset();
 		/// <summary>
-		/// Carries out a transition from the screen fixed in Graphics.freeze to the current screen.
+		/// Carries out a transition from the screen fixed in <see cref="freeze"/> to the current screen.
 		/// </summary>
 		/// <param name="duration">duration is the number of frames the transition will last. When omitted, this value is set to 8.</param>
 		/// <param name="filename">filename specifies the transition graphic file name. When not specified, a standard fade will be used.</param>

@@ -784,7 +784,8 @@ namespace PokemonUnity
 
 	public partial class RestrictedSpeciesRestriction : IBattleTeamRestriction, PokemonEssentials.Interface.Battle.IRestrictedSpeciesRestriction
 	{
-		string IBattleTeamRestriction.errorMessage { get; }
+		string IBattleTeamRestriction.errorMessage { get { return errorMessage; } }
+		protected string errorMessage;
 		private int maxValue;
 		private Pokemons[] specieslist;
 		public RestrictedSpeciesRestriction(int maxValue, params Pokemons[] specieslist)

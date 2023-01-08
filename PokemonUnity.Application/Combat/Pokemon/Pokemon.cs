@@ -3473,7 +3473,12 @@ namespace PokemonUnity.Combat
 
 		bool IBattler.HasMove(Moves id)
 		{
-			throw new NotImplementedException();
+			if (id == Moves.NONE || id < 0) return false;
+			for (int i = 0; i < moves.Length; i++)
+			{
+				if (moves[i].id == id) return true;
+			}
+			return false;
 		}
 
 		bool IBattler.HasMoveFunction(int code)
