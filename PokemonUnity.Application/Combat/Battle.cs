@@ -210,28 +210,32 @@ namespace PokemonUnity.Combat
 		/// Counter to track number of turns for battle
 		/// </summary>
 		public int turncount { get; set; }
-		public IBattler[] priority { get; protected set; }
-		public List<int> snaggedpokemon { get; protected set; }
+		//public IBattler[] Priority { get { return priority; } }
+		protected IBattler[] priority;
+		protected List<int> snaggedpokemon;
 		/// <summary>
 		/// Each time you use the option to flee, the counter goes up.
 		/// </summary>
-		public int runCommand { get; protected set; }
+		protected int runCommand;
 		/// <summary>
 		/// Another counter that has something to do with tracking items picked up during a battle
 		/// </summary>
 		public int nextPickupUse { get { pickupUse+=1; return pickupUse; } }
 		protected int pickupUse;
-		public bool controlPlayer { get; set; }
-		public bool usepriority { get; set; }
-		public IBattlePeer peer { get; set; }
+		protected bool controlPlayer;
+		protected bool usepriority;
+		protected IBattlePeer peer;
 		#endregion
 
 		#region Constructor
 		/// <summary>
+		/// using this to override constructor behavior on inherited...
 		/// </summary>
+		protected Battle() { }
 		public Battle(IScene scene, IPokemon[] p1, IPokemon[] p2, ITrainer player, ITrainer opponent)
+			: this (scene, p1, p2, player == null ? null : new ITrainer[] { player }, opponent == null ? null : new ITrainer[] { opponent })
 		{
-			(this as IBattle).initialize(scene, p1, p2, player, opponent);
+			//(this as IBattle).initialize(scene, p1, p2, player, opponent);
 		}
 		public Battle(IScene scene, IPokemon[] p1, IPokemon[] p2, ITrainer[] player, ITrainer[] opponent)
 		{
@@ -663,11 +667,12 @@ namespace PokemonUnity.Combat
 			return true;
 		}
 
-		public Weather Weather { get //()
+		public virtual Weather Weather { get //()
 			{
 				for (int i = 0; i < battlers.Length; i++) {
-					if (@battlers[i].hasWorkingAbility(Abilities.CLOUD_NINE) ||
-						@battlers[i].hasWorkingAbility(Abilities.AIR_LOCK)) {
+					if (@battlers[i].IsNotNullOrNone() && (
+						@battlers[i].hasWorkingAbility(Abilities.CLOUD_NINE) ||
+						@battlers[i].hasWorkingAbility(Abilities.AIR_LOCK))) {
 						return Weather.NONE;
 					}
 				}
@@ -1145,9 +1150,11 @@ namespace PokemonUnity.Combat
 		/// </summary>
 		/// <param name="idxPokemon"></param>
 		/// <returns></returns>
-		public bool CanShowCommands(int idxPokemon)
+		public virtual bool CanShowCommands(int idxPokemon)
 		{
-			IBattler thispkmn = @battlers[idxPokemon];
+			if (@battlers.Length <= idxPokemon) return false; //Outside of index boundary...
+			IBattler thispkmn = @battlers[idxPokemon] as IBattler;
+			if (!thispkmn.IsNotNullOrNone()) return false;
 			if (thispkmn.isFainted()) return false;
 			if (thispkmn.effects.TwoTurnAttack > 0) return false;
 			if (thispkmn.effects.HyperBeam > 0) return false;
@@ -2147,7 +2154,7 @@ namespace PokemonUnity.Combat
 			if (@battlers[index].pokemon is IPokemonMegaEvolution p) p.makeMega();
 			@battlers[index].form=@battlers[index].pokemon is IPokemonMultipleForms f ? f.form : 0;
 			@battlers[index].Update(true);
-			if (@scene is IPokeBattle_Scene s0) s0.ChangePokemon(@battlers[index],(@battlers[index] as Pokemon).Form.Id);
+			if (@scene is IPokeBattle_Scene s0) s0.ChangePokemon(@battlers[index],@battlers[index].pokemon);
 			CommonAnimation("MegaEvolution2",@battlers[index],null);
 			string meganame=@battlers[index].pokemon.Name; //megaName rescue null
 			if (string.IsNullOrEmpty(meganame)) {
@@ -2177,7 +2184,7 @@ namespace PokemonUnity.Combat
 			if (@battlers[index].pokemon is IPokemonMegaEvolution p) p.makePrimal();
 			@battlers[index].form=@battlers[index].pokemon is IPokemonMultipleForms f ? f.form : 0;
 			@battlers[index].Update(true);
-			if (@scene is IPokeBattle_Scene s0) s0.ChangePokemon(@battlers[index],(@battlers[index] as Pokemon).Form.Id);
+			if (@scene is IPokeBattle_Scene s0) s0.ChangePokemon(@battlers[index],@battlers[index].pokemon);
 			if (@battlers[index].pokemon.Species == Pokemons.KYOGRE) {
 				CommonAnimation("PrimalKyogre2",@battlers[index],null);
 			}
@@ -2519,9 +2526,9 @@ namespace PokemonUnity.Combat
 						return;
 					}
 					else if (DisplayConfirm(Game._INTL("Should {1} stop learning {2}?",pkmnname,movename))) {
-					DisplayPaused(Game._INTL("{1} did not learn {2}.",pkmnname,movename));
-					return;
-				}
+						DisplayPaused(Game._INTL("{1} did not learn {2}.",pkmnname,movename));
+						return;
+					}
 				}
 				else if (DisplayConfirm(Game._INTL("Should {1} stop learning {2}?",pkmnname,movename))) {
 					DisplayPaused(Game._INTL("{1} did not learn {2}.",pkmnname,movename));
@@ -2709,7 +2716,7 @@ namespace PokemonUnity.Combat
 
 		#region Judging
 		//protected void _pbJudgeCheckpoint(IBattler attacker,IBattleMove move=null) {
-		void IBattle.JudgeCheckpoint(IBattler attacker,IBattleMove move=null) {
+		void IBattle.JudgeCheckpoint(IBattler attacker,IBattleMove move) {
 			JudgeCheckpoint(attacker, move);
 		}
 
@@ -2751,19 +2758,19 @@ namespace PokemonUnity.Combat
 			foreach (var i in @party1) {
 				if (!i.IsNotNullOrNone()) continue;
 				if (i.HP>0 && !i.isEgg) {
-				count1+=1;
-				hptotal1+=(i.HP*100/i.TotalHP);
+					count1+=1;
+					hptotal1+=(i.HP*100/i.TotalHP); //the difference between the first and second function is this line...
 				}
 			}
 			if (count1>0) hptotal1/=count1;
 			foreach (var i in @party2) {
 				if (!i.IsNotNullOrNone()) continue;
 				if (i.HP>0 && !i.isEgg) {
-				count2+=1;
-				hptotal2+=(i.HP*100/i.TotalHP);
+					count2+=1;
+					hptotal2+=(i.HP*100/i.TotalHP);
 				}
 			}
-			if (count2>0) hptotal2/=count2;
+			if (count2>0) hptotal2/=count2; //and this line...
 			if (count1>count2    ) return BattleResults.WON;	// win
 			if (count1<count2    ) return BattleResults.LOST;	// loss
 			if (hptotal1>hptotal2) return BattleResults.WON;	// win

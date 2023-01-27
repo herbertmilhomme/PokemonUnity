@@ -123,7 +123,7 @@ namespace PokemonEssentials.Interface.Screen
 	{
 		IBattler battler		{ get; }
 		new int selected		{ get; set; }
-		bool appearing			{ get; }
+		//bool appearing			{ get; }
 		bool animatingHP		{ get; }
 		bool animatingEXP		{ get; }
 
@@ -143,7 +143,7 @@ namespace PokemonEssentials.Interface.Screen
 
 		//void appear();
 
-		void refresh();
+		//void refresh();
 
 		//void update();
 	}
@@ -222,6 +222,7 @@ namespace PokemonEssentials.Interface.Screen
 
 		void update();
 	}
+	#endregion
 	
 	/// <summary>
 	/// Shows the player's Poké Ball being thrown to capture a Pokémon.
@@ -236,8 +237,6 @@ namespace PokemonEssentials.Interface.Screen
 	/// <param name="showplayer"></param>
 	//void pokeballThrow(Items ball, int shakes, bool critical, IBattler targetBattler, IScene scene, IBattler battler, int burst = -1, bool showplayer = false);
 
-	#endregion
-
 	#region Pokemon Battle
 	/// <summary>
 	/// 
@@ -246,6 +245,7 @@ namespace PokemonEssentials.Interface.Screen
 	{
 		void Chatter(IBattler attacker,IBattler opponent);
 	}
+
 	public interface IPokeBattle_Scene : IScene, ISceneHasChatter, IPokeBattle_DebugScene
 	{
 		//event EventHandler<PokeballThrowTargetArgs> OnPokeballThrown;
@@ -319,7 +319,7 @@ namespace PokemonEssentials.Interface.Screen
 		/// <param name="battlerindex"></param>
 		/// <param name="pkmn"></param>
 		void SendOut(int battlerindex, IPokemon pkmn);
-		void TrainerWithdraw(IBattle battle, IBattler pkmn);
+		//void TrainerWithdraw(IBattle battle, IBattler pkmn);
 		//void Withdraw(IBattle battle, IBattler pkmn);
 		//new string MoveString(string move);
 		//new void BeginAttackPhase();
@@ -371,7 +371,7 @@ namespace PokemonEssentials.Interface.Screen
 		string NameEntry(string helptext, IPokemon pokemon);
 		void SelectBattler(int index, int selectmode = 1);
 		//int FirstTarget(int index, int targettype);
-		int FirstTarget(int index, PokemonUnity.Attack.Data.Targets targettype);
+		//int FirstTarget(int index, PokemonUnity.Attack.Data.Targets targettype);
 		void UpdateSelected(int index);
 		/// <summary>
 		/// Use this method to make the player choose a target 
@@ -421,14 +421,14 @@ namespace PokemonEssentials.Interface.Screen
 		//new void TrainerBattleSuccess();
 		//new void EXPBar(IBattler battler, IPokemon pokemon, int startexp, int endexp, int tempexp1, int tempexp2);
 		void ShowPokedex(Pokemons species, int form = 0);
-		//void ChangePokemon(IBattler attacker, IPokemon pokemon);
-		void ChangePokemon(IBattler attacker, PokemonUnity.Monster.Forms pokemon);
+		void ChangePokemon(IBattler attacker, IPokemon pokemon);
+		//void ChangePokemon(IBattler attacker, PokemonUnity.Monster.Forms pokemon);
 		void SaveShadows(Action action = null);
-		void FindAnimation(Moves moveid, int userIndex, int hitnum);
+		KeyValuePair<string, bool>? FindAnimation(Moves moveid, int userIndex, int hitnum);
 		void CommonAnimation(string animname, IBattler user, IBattler target, int hitnum = 0);
 		//new void Animation(Moves moveid, IBattler user, IBattler target, int hitnum = 0);
 		void AnimationCore(string animation, IBattler user, IBattler target, bool oppmove = false);
-		void LevelUp(IPokemon pokemon, IBattler battler, int oldtotalhp, int oldattack, int olddefense, int oldspeed, int oldspatk, int oldspdef);
+		//void LevelUp(IBattler battler, IPokemon pokemon, int oldtotalhp, int oldattack, int olddefense, int oldspeed, int oldspatk, int oldspdef);
 		void ThrowAndDeflect(Items ball, int targetBattler);
 		void Throw(Items ball, int shakes, bool critical, int targetBattler, bool showplayer = false);
 		void ThrowSuccess();
@@ -497,11 +497,16 @@ namespace PokemonEssentials.Interface.Screen
 		/// </summary>
 		/// <param name="index"></param>
 		//new void ItemMenu(int index);
+
+		//void FirstTarget(int index,int targettype);
 		/// <summary>
+		/// Returns the first selectable target of attack type 
+		/// from pool of pokemons active in battle scene
 		/// </summary>
 		/// <param name="index"></param>
 		/// <param name="targettype"></param>
-		void FirstTarget(int index,int targettype);
+		/// <returns>retuns the index slot of battler</returns>
+		int FirstTarget(int index, PokemonUnity.Attack.Data.Targets targettype);
 		void NextTarget(int cur,int index);
 		void PrevTarget(int cur,int index);
 		/// <summary>
@@ -628,10 +633,10 @@ namespace PokemonEssentials.Interface.Screen
 		/// <param name="battle"></param>
 		void StartBattle(IBattle battle);
 		void EndBattle(BattleResults result);
-		void TrainerSendOut(IBattle battle, IPokemon pkmn);
-		void SendOut(IBattle battle, IPokemon pkmn);
-		void TrainerWithdraw(IBattle battle, IPokemon pkmn);
-		void Withdraw(IBattle battle, IPokemon pkmn);
+		//void TrainerSendOut(IBattle battle, IPokemon pkmn);
+		//void SendOut(IBattle battle, IPokemon pkmn);
+		void TrainerWithdraw(IBattle battle, IBattler pkmn);
+		void Withdraw(IBattle battle, IBattler pkmn);
 		/// <summary>
 		/// Called whenever a Pokémon should forget a move.  It should return -1 if the
 		/// selection is canceled, or 0 to 3 to indicate the move to forget.
